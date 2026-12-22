@@ -1,0 +1,302 @@
+---
+name: lidar
+license: MIT
+description: Competitive feature gap analysis for this repo — keeps an approved list of competitors and a feature matrix checked against THIS project's code, and on each run reports what is missing, what closed and what could not be verified. Use for "/lidar", "what are we missing", "compare us with X", "feature parity", "gap analysis", or when the user names a competitor or pastes a competitor's URL.
+---
+
+# lidar
+
+Feature gap analysis for the current repo, kept as state. The bundled CLI
+holds the competitor list and the feature matrix, refuses claims without
+evidence, and works out what changed. Your job is everything that needs
+judgment: reading this project's code, reading competitors' sites, and
+deciding what a feature is.
+
+All data lives in the consuming repo under `.lidar/` (git-tracked JSON).
+Run every command from the repo root.
+
+```bash
+node <skill-dir>/scripts/lidar.js <command>  # or `bun` — needed if node is older than 22.18
+```
+
+The CLI never goes to the network. Anything about a competitor comes from a
+page you or your subagent opened in this session with a web tool.
+
+## Which flow
+
+Run `lidar.js competitor list --json` (after `lidar.js init` if `.lidar/`
+does not exist; `init` never overwrites).
+
+- **The list is empty** → [First run](#first-run-propose-competitors).
+- **The user named a competitor or gave a URL** → [A named competitor](#a-named-competitor).
+- **Otherwise** → [The analysis run](#the-analysis-run).
+
+## First run: propose competitors
+
+1. Read what this project is: README, AGENTS.md/CLAUDE.md, the package
+   manifest, the routes or screens. Write down for yourself, in two or
+   three sentences, what it does and for whom.
+2. Search for competitors with your web tools: `<domain> alternatives`,
+   `<product> vs`, and the listing sites for the domain (G2, AlternativeTo,
+   Product Hunt, or the niche equivalent). Prefer products with the same
+   users over products with the same technology.
+3. **Propose three to six candidates and stop.** For each: name, URL, and
+   one line on why it competes with THIS project. A specialist in one part
+   of it is a good candidate, often the best at that part: say which part, so
+   that the user approves both, and put it in `--why`. Open each URL before
+   you propose it: a listing site's link can be dead or point somewhere
+   else, and once cells are recorded a competitor's URL cannot be changed
+   without dropping its column. The URL is the product's own site; a help
+   centre, store page or listing is evidence, cited in the cell it
+   supports. If the product has no site, use the page its maker keeps for it
+   (a store page, a repository). Ask the user which to track, and whether
+   they know one you missed. End your turn there.
+
+Do not add a competitor, add a feature or record anything in this turn.
+The list is curated: a competitor enters it only when the user said so.
+Once they answer, add each approved one and go on to the analysis run:
+
+```bash
+lidar.js competitor add <id> --name "<name>" --url <url> --why "<why it competes>"
+```
+
+If you have no web tool in this session, say so and ask the user for the
+names instead. Do not propose competitors from memory as if you had looked.
+
+## A named competitor
+
+The user naming a competitor is the approval to track it. If they gave a
+name without a URL, find the product's site and state which one you took
+it to be, so a wrong match is visible. If they gave a help, store or listing
+page, register the product's own site (First run, step 3) and say so. Add
+it, then run the analysis: our side as step 2 says, their side for that
+competitor's column only.
+
+## The analysis run
+
+### 1. See what needs work
+
+```bash
+lidar.js plan --json
+```
+
+`items` is the work list, each with a `reason`. `current` is what needs no
+work this run. Relay any `warnings` to the user before you start: they say
+when the plan could not tell what changed.
+
+For our side, run `plan` once, at the start: recording does not shrink that
+part reliably within a session (see the dirty-tree warning), so do not loop
+on it. Step 3 runs it again, for the competitors' side only.
+
+When the user asks for a fresh look at the competitors, run this first plan
+as `plan --json --max-age 0`: it lists every competitor cell not checked
+today. Read the rows checked today as well if the user means those too. The
+plan in step 3 stays without the flag.
+
+If the matrix has no features yet, this is the first analysis: build the
+feature list in step 2 before anything else.
+
+### 2. Our side: check the code
+
+For a first analysis, list every user-facing capability this project has,
+as concrete rows: "CSV export of orders", not "exports". Read routes or
+endpoints, screens and components, models, and service logic. Add each:
+
+```bash
+lidar.js feature add <id> --name "<name>" --area "<area>"
+lidar.js competitor areas <id> "<area>" ["<area>"]...   # the full list; `--all` lifts it
+```
+
+Every row gets an area: few and broad, the parts of the product as the user
+would name them, spelled as in `feature list`. Once the rows exist, limit
+each specialist to the part the user approved. **Only the user sets or widens
+areas**, and a row's area is never changed or left out to get a cell recorded.
+
+On a later run, one for a named competitor too, look first for what this
+project gained: no item in the plan says so. `codeChanged` has the commit of
+the last check (`since`) and how many `files` changed. Read `git diff <since>
+--stat` and `git status --short`, open what could hold something new, and add
+a row for each new user-facing capability that `feature list` does not have.
+With 0 files there is nothing to look for; with `null`, go over the routes,
+screens and commands instead.
+
+**Do this before you record anything of ours, outside a full run too**: the
+user says "we shipped X, mark it", or says yes to an area on a later day. Run
+`plan --json` first. One recorded cell moves `since` to today's commit, and
+no later plan points at what was shipped before it.
+
+For each `ours` item in the plan, and each row you added, read the code and
+record what is true now. `since` on an item is the commit it was last checked
+at: `git diff <since> --stat` shows where to look first.
+
+```bash
+lidar.js record ours <feature> have    --evidence <path> [--evidence <path>]...
+lidar.js record ours <feature> partial --evidence <path> --note "<what is missing>"
+lidar.js record ours <feature> missing [--note "<where you looked>"]
+lidar.js record ours <feature> unknown --note "<what stopped you>"
+```
+
+Evidence is a file or directory in this repo, relative to the root, with
+no line number. Record only what you read: if you did not open the code,
+the status is `unknown`.
+
+Record more than a few cells, of either side, in one call:
+
+```bash
+lidar.js record --from - <<'JSON'
+[
+  { "feature": "csv-export", "status": "have", "evidence": ["src/export.ts"] },
+  { "feature": "csv-export", "competitor": "acme", "status": "partial", "evidence": ["https://…"], "basis": "seen", "note": "<what is missing>" }
+]
+JSON
+```
+
+No `competitor` means our side; the other fields are the flags above and in
+step 3, under the same rules. One bad cell and nothing is recorded: the
+output names each one, so fix those and send the whole array again. If you
+use a file instead (`--from <file>`), keep it outside the repo: `plan` reads
+a new file in it as changed code.
+
+### 3. Their side: read the product
+
+If you read with subagents, give each one competitor, its items in `plan`
+(`feature` is the row id, `name` its name), the meanings of status and basis
+below, what to do with a page that ends early, and the rules "Unknown",
+"Nothing from memory" and "Do not get past a wall": it does not see this
+file. It records nothing and hands back a JSON array, one object per finding
+on an existing row: `feature` (row id), `competitor` (id), `status`,
+`evidence` (the exact URLs it opened), `basis` (only with `have` and
+`partial`), `note`; a field with nothing to say is left out. That is the
+array `record --from` reads (step 2). Outside the array,
+two lists: findings that match none of its rows (a proposed name and the same facts),
+and rows it did not look for. You match names to rows, add rows and record;
+without a URL a finding is at most `unknown`. Before the report, open the
+page yourself where one cell decides the outcome: the only `have` or
+`partial` behind a gap, the only `missing` behind an edge. Where the agent tool
+lets you choose, these subagents may run on a cheaper model than yours.
+
+For each `theirs` item, fetch the competitor's own pages: features, docs,
+help centre, pricing, changelog. Then record:
+
+```bash
+lidar.js record theirs <feature> <competitor> have    --evidence <url> --basis <seen|claimed|reported>
+lidar.js record theirs <feature> <competitor> partial --evidence <url> --basis <...> --note "<what is missing>"
+lidar.js record theirs <feature> <competitor> missing --evidence <url-you-checked> [--evidence <url>]...
+lidar.js record theirs <feature> <competitor> unknown --note "<what stopped you>"
+```
+
+`--basis` says how you know:
+
+- `seen` — you saw the feature itself: the product's UI, its docs or help
+  pages describing how it works, a screenshot.
+- `claimed` — the vendor says so on a marketing or pricing page.
+- `reported` — someone else says so: a review, a forum, a comparison site.
+
+A page that ends early has not been read yet. Before you record `unknown` or
+`missing` from it, look for the rest: your tool's next part, the text behind
+a "show more", the raw source, the page's own sub-pages. A sign-in is still a
+wall.
+
+While reading, you will find features the competitor has that are not in
+the matrix. For each, **look at `lidar.js feature list` first** and map it
+to an existing row if one means the same thing. Only when none does, add a
+row, then record both sides: the competitor's, and ours after checking the
+code.
+
+A feature outside a competitor's areas is not recorded, and gets no row for
+its sake: report it with its URL and ask whether to add the area. After a
+yes, in this order: on a later day, step 2's look at what we gained; the row
+with its area, `competitor areas` with the full list, the cell.
+
+When a competitor turns out to cover one part only and nobody has said so,
+do not stop to ask: read the rows of that part, leave its others unrecorded,
+not `missing`, and ask in the report whether to limit it.
+
+A row added on the way is still empty at the other competitors. When the
+listed items are done, run `plan --json` again, look for each `theirs` item
+with reason `never-checked` on that competitor's pages, and record what you
+find. Repeat until none is left; with a named competitor, none of its own.
+Rows of a part it does not cover stay unrecorded, as said above.
+
+Leave a competitor cell nobody looked for unrecorded, never `unknown`: the
+next `plan` lists it again, while `unknown` counts as checked. The note of
+an `unknown` says what you looked at and what stopped you. If you have to
+stop early, tell the user how many cells were not checked.
+
+### 4. Report
+
+```bash
+lidar.js diff      # what changed since the matrix git has committed
+lidar.js report    # gaps, edges, unknowns
+```
+
+Tell the user, in this order:
+
+1. **What changed since last time**: new gaps, gaps that closed and why.
+   On a first run there is no "last time"; skip this and say so.
+   `no-longer-compared` and `compared-again`: the areas moved, no product did.
+   But a status change printed under such a count (`recorded` in the JSON) is
+   news about the product: report it.
+   `new-row`: the last matrix did not have the row, so nobody is known to have
+   shipped anything. List these gaps apart from those that opened on known
+   rows. A changed competitor cell, or a gap it opened, is news about the
+   product only when the page shows that the product changed; otherwise say
+   that the reading got fuller.
+2. **Gaps**, most widespread first: the feature, how many competitors have
+   it and which, how many were not checked, and where it would go here.
+   Counts are out of the competitors compared on that row: say who is
+   compared only in part, and that "1 of 1" is weak pressure.
+3. **Edges**: what this project has that no checked competitor does.
+4. **What could not be verified**, as its own list, with the reason for
+   each. Never leave this out and never fold it into the lists above.
+5. **Competitors you came across** that are not tracked: name, URL, why.
+   Ask whether to add them. Do not add them yourself.
+   Then the features you found outside a competitor's areas, asked likewise.
+
+Then tell the user to commit `.lidar/`. The next run's diff is measured
+against what git has, so an uncommitted run is invisible to it.
+
+## Rules
+
+- **Unknown is not partial and not missing.** A page behind a login, a
+  checkout you cannot reach, a site that would not load, code you could not
+  make sense of: `unknown`, with the reason. `partial` means you saw part
+  of the feature. `missing` means you read the pages where it would be and
+  it was not there. If the product hands the feature to another page,
+  module or tool, read that too before you call it missing; if you
+  cannot, it is `unknown`.
+- **Areas say what a product is about**, never "could not tell". A single row
+  inside them that makes no sense for one product (importing from a product,
+  asked of that product) is `missing`, with the page you read and a note on
+  why it does not apply. Word new rows to fit all: "import from another app".
+- **Nothing from memory.** What you remember about a product is not
+  evidence, and may be years old. A competitor cell comes from a page you
+  or your subagent opened in this session. Without one it is `unknown` if
+  the site stopped you or you could not tell, unrecorded if nobody tried or
+  the block is on our side (no web tool, a sandbox).
+- **Do not get past a wall.** No signing up, no logging in, no placing an
+  order, no submitting forms on a competitor's site. What is behind the
+  wall is `unknown`.
+- **One row, one meaning, forever.** A row's id is its identity across
+  runs. Reuse the existing row when the feature is the same; never rename
+  an id, and never add a second row for the same thing under a new name.
+  If `feature add` prints similar rows, check them before you go on.
+- **Same grain on both sides.** Write competitor features at the same
+  level of detail as ours. Split a row that is a category; merge nothing
+  the user would see as two features.
+- **User-facing only.** CI, monitoring, hosting and internal tooling are
+  not rows.
+- **Never edit `.lidar/*.json` by hand.** Use the CLI: it is what refuses
+  a claim without evidence. If a command refuses, fix the claim, not the
+  file.
+- **Not every gap should be closed.** Say which gaps look like table
+  stakes (most competitors have it) and which are one competitor's
+  speciality. Do not turn the list into a roadmap unless asked.
+
+## Out of scope
+
+Pricing, tech stacks, positioning and effort estimates. If the user asks
+for one of these, answer it as a normal question, outside the matrix.
+This limits what you analyse, not which rows exist: when a competitor's
+product offers one of these to its users, that is a feature row like any
+other.

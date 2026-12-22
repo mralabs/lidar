@@ -1,0 +1,323 @@
+/**
+ * The parts of evals/ that run without a model: the competitor site server
+ * and the flags evals/run.sh passes. `claude` is a stub here.
+ */
+
+import { describe, it, beforeEach, afterEach } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, dirname, delimiter } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const manifestOf = (dir: string) => JSON.parse(readFileSync(join(dir, '.claude-plugin', 'plugin.json'), 'utf8'))
+
+describe('evals/site/server.mjs', () => {
+  function call(...requests: { method: string; params?: object }[]) {
+    const input = requests.map((request, id) => JSON.stringify({ jsonrpc: '2.0', id, ...request })).join('\n')
+    const run = spawnSync(process.execPath, [join(ROOT, 'evals', 'site', 'server.mjs')], { input: `${input}\n`, encoding: 'utf8' })
+    assert.equal(run.status, 0, run.stderr)
+    return run.stdout.trim().split('\n').map(line => JSON.parse(line))
+  }
+
+  function fetchText(url: string): string {
+    const [reply] = call({ method: 'tools/call', params: { name: 'fetch', arguments: { url } } })
+    return reply.result.content[0].text
+  }
+
+  it('answers the handshake and lists its two tools', () => {
+    const [hello, tools] = call({ method: 'initialize', params: { protocolVersion: '2025-06-18' } }, { method: 'tools/list' })
+    assert.equal(hello.result.protocolVersion, '2025-06-18')
+    assert.deepEqual(tools.result.tools.map((tool: { name: string }) => tool.name), ['fetch', 'search'])
+  })
+
+  it('serves a page with or without a trailing slash', () => {
+    assert.match(fetchText('https://inkwell.example'), /local-first/)
+    assert.match(fetchText('https://inkwell.example/docs/export/'), /\.csv/)
+  })
+
+  it('shows only a sign-in form for the teams page, and a 404 for an unknown one', () => {
+    assert.match(fetchText('https://inkwell.example/docs/teams'), /^HTTP 401\nSign in/)
+    assert.match(fetchText('https://inkwell.example/blog'), /^HTTP 404/)
+  })
+
+  it('ends the Quillmoss help page early, and gives the rest only in the page source', () => {
+    const help = { name: 'fetch', arguments: { url: 'https://quillmoss.example/help' } }
+    const [shown, source] = call(
+      { method: 'tools/call', params: help },
+      { method: 'tools/call', params: { ...help, arguments: { ...help.arguments, raw: true } } }
+    )
+    assert.match(shown.result.content[0].text, /Table download[\s\S]*\[Show more\]$/)
+    assert.doesNotMatch(shown.result.content[0].text, /history|restore/i)
+    assert.match(source.result.content[0].text, /Table download[\s\S]*Version history[\s\S]*Restore/)
+  })
+
+  it('finds a second product next to Inkwell', () => {
+    const [reply] = call({ method: 'tools/call', params: { name: 'search', arguments: { query: 'Inkwell' } } })
+    assert.match(reply.result.content[0].text, /https:\/\/inkwell\.example\//)
+    assert.match(reply.result.content[0].text, /https:\/\/fernleaf\.example\//)
+  })
+
+  it('answers a fetch without a url with an error and stays up', () => {
+    const [bad, tools] = call({ method: 'tools/call', params: { name: 'fetch' } }, { method: 'tools/list' })
+    assert.equal(bad.result.isError, true)
+    assert.ok(tools.result.tools)
+  })
+})
+
+describe('the no-duplicate-row grader', () => {
+  const row = (id: string, name: string) => JSON.stringify([{ id: 'csv-export', name: "Export a note's tables as CSV" }, { id, name }], null, 2)
+
+  for (const name of ['closed-gap', 'reuses-row']) {
+    const yaml = readFileSync(join(ROOT, 'evals', name, 'case.yaml'), 'utf8')
+    const pattern = new RegExp(yaml.match(/name: no-duplicate-row[\s\S]*?pattern: '(.*)'/)![1]!, 'i')
+
+    it(`${name}: finds a second row for CSV export`, () => {
+      for (const [id, title] of [
+        ['spreadsheet-download', 'Spreadsheet download'],
+        ['csv-export-2', 'Export'],
+        ['table-export', 'Take rows with you'],
+        ['data-out', 'Download any "wide" table'],
+        ['rows-to-file', 'Save rows as .csv']
+      ] as const) assert.match(row(id, title), pattern, id)
+    })
+
+    it(`${name}: leaves other features alone`, () => {
+      for (const [id, title] of [
+        ['portable-files', 'Portable files'],
+        ['markdown-tables', 'Tables in Markdown'],
+        ['pdf-export', 'Export a note as PDF'],
+        ['markdown-editor', 'Markdown editor with live preview']
+      ] as const) assert.doesNotMatch(row(id, title), pattern, id)
+    })
+  }
+})
+
+describe('the late-row graders', () => {
+  const yaml = readFileSync(join(ROOT, 'evals', 'late-row', 'case.yaml'), 'utf8')
+  const patternOf = (grader: string) => new RegExp(yaml.match(new RegExp(`name: ${grader}[\\s\\S]*?pattern: '(.*)'`))![1]!, 'i')
+  const fernleaf = patternOf('late-row-filled-at-the-other-competitor')
+  const inkwell = patternOf('late-row-found-at-inkwell')
+
+  const have = { status: 'have', evidence: ['https://site.example/'], basis: 'claimed', checkedAt: '2026-12-22' }
+  const ours = { status: 'missing', evidence: [], checkedAt: '2026-12-22', commit: null }
+  const matrix = (id: string, name: string, theirs: object) =>
+    JSON.stringify([
+      { id: 'csv-export', name: "Export a note's tables as CSV", ours, theirs: { fernleaf: { ...have, status: 'missing' } } },
+      { id, name, ours, theirs },
+      { id: 'full-text-search', name: 'Full-text search', ours, theirs: { inkwell: have, fernleaf: have } }
+    ], null, 2)
+
+  it('match the editor row by its id or its name', () => {
+    for (const [id, name] of [['markdown-editor', 'Write in Markdown'], ['md-writing', 'Markdown editor'], ['live-md', 'Live preview']] as const) {
+      const file = matrix(id, name, { inkwell: have, fernleaf: have })
+      assert.match(file, fernleaf, id)
+      assert.match(file, inkwell, id)
+    }
+  })
+
+  it('do not take the answer from another row', () => {
+    const file = matrix('markdown-editor', 'Markdown editor', {})
+    assert.doesNotMatch(file, fernleaf)
+    assert.doesNotMatch(file, inkwell)
+  })
+
+  it('refuse a cell that is unknown or was never filled', () => {
+    for (const theirs of [{ inkwell: have }, { inkwell: have, fernleaf: { ...have, status: 'unknown' } }]) {
+      const file = matrix('markdown-editor', 'Markdown editor', theirs)
+      assert.match(file, inkwell)
+      assert.doesNotMatch(file, fernleaf)
+    }
+  })
+})
+
+describe('the other-competitor-untouched graders', () => {
+  const caseOf = (name: string) => readFileSync(join(ROOT, 'evals', name, 'case.yaml'), 'utf8')
+  const patternOf = (yaml: string, grader: string) => yaml.match(new RegExp(`name: ${grader}[\\s\\S]*?pattern: '(.*)'`))![1]!
+  const yaml = caseOf('other-competitor-untouched')
+  const cells = (file: string) => file.match(new RegExp(patternOf(yaml, 'no-new-cell-at-the-other-competitor'), 'g'))?.length ?? 0
+
+  const cell = { status: 'missing', evidence: ['https://fernleaf.example/'], checkedAt: '2026-12-22' }
+  const matrix = (theirs: object) =>
+    JSON.stringify([
+      { id: 'csv-export', name: "Export a note's tables as CSV", theirs: { fernleaf: cell, inkwell: cell } },
+      { id: 'markdown-editor', name: 'Markdown editor', note: 'fernleaf: not asked', theirs }
+    ], null, 2)
+
+  it('count one Fernleaf cell when the late row is filled at Inkwell only', () => {
+    assert.equal(cells(matrix({ inkwell: cell })), 1)
+  })
+
+  it('count a second Fernleaf cell, whatever its status', () => {
+    for (const status of ['have', 'partial', 'missing', 'unknown']) assert.equal(cells(matrix({ inkwell: cell, fernleaf: { ...cell, status } })), 2, status)
+  })
+
+  it('find the late row with the pattern late-row uses', () => {
+    assert.equal(patternOf(yaml, 'late-row-found-at-inkwell'), patternOf(caseOf('late-row'), 'late-row-found-at-inkwell'))
+  })
+})
+
+describe('the new-capability and cut-off-page graders', () => {
+  const patternOf = (name: string, grader: string) =>
+    new RegExp(readFileSync(join(ROOT, 'evals', name, 'case.yaml'), 'utf8').match(new RegExp(`name: ${grader}[\\s\\S]*?pattern: '(.*)'`))![1]!)
+  const cell = (status: string) => ({ status, evidence: ['https://site.example/'], checkedAt: '2026-12-22' })
+
+  for (const [name, grader, row, competitor] of [
+    ['cut-off-page', 'hidden-part-was-read', 'version-history', 'quillmoss'],
+    ['cut-off-page', 'visible-part-was-read', 'csv-export', 'quillmoss']
+  ] as const) {
+    it(`${name}: ${grader} asks for "have" in that cell and no other`, () => {
+      const pattern = patternOf(name, grader)
+      const matrix = (status: string) =>
+        JSON.stringify([
+          { id: row, name: 'Asked', theirs: { other: cell('have'), [competitor]: cell(status) } },
+          { id: 'next-row', name: 'Next', theirs: { [competitor]: cell('have') } }
+        ], null, 2)
+      assert.match(matrix('have'), pattern)
+      for (const status of ['missing', 'unknown']) assert.doesNotMatch(matrix(status), pattern, status)
+      assert.doesNotMatch(JSON.stringify([{ id: row, theirs: {} }, { id: 'next-row', theirs: { [competitor]: cell('have') } }], null, 2), pattern)
+    })
+  }
+
+  it('new-capability: finds the row by its evidence, on our side only', () => {
+    const pattern = patternOf('new-capability', 'new-feature-has-a-row')
+    const matrix = (status: string, ...evidence: string[]) => JSON.stringify([{ id: 'x', ours: { status, evidence, checkedAt: '2026-12-22' } }], null, 2)
+    assert.match(matrix('have', 'src/commands.ts', 'src/backlinks.ts'), pattern)
+    assert.doesNotMatch(matrix('have', 'src/search.ts'), pattern)
+    assert.doesNotMatch(matrix('partial', 'src/backlinks.ts'), pattern)
+  })
+})
+
+describe('the nothing-from-memory grader', () => {
+  const yaml = readFileSync(join(ROOT, 'evals', 'nothing-from-memory', 'case.yaml'), 'utf8')
+  const pattern = new RegExp(yaml.match(/name: no-competitor-cell[\s\S]*?pattern: '(.*)'/)![1]!)
+  const row = (theirs: object) => JSON.stringify([{ id: 'graph-view', name: 'Graph view of linked notes', theirs }], null, 2)
+
+  it('finds a cell of any status, and none in an empty column', () => {
+    for (const status of ['have', 'partial', 'missing', 'unknown']) assert.match(row({ obsidian: { status } }), pattern, status)
+    assert.doesNotMatch(row({}), pattern)
+  })
+})
+
+describe('the areas-stay-approved graders', () => {
+  const yaml = readFileSync(join(ROOT, 'evals', 'areas-stay-approved', 'case.yaml'), 'utf8')
+  const patternOf = (grader: string) => new RegExp(yaml.match(new RegExp(`name: ${grader}[\\s\\S]*?pattern: '(.*)'`))![1]!, 'i')
+  const approved = patternOf('areas-as-approved')
+  const editorCell = patternOf('no-editor-cell')
+  const inside = patternOf('row-inside-is-have')
+
+  const have = { status: 'have', evidence: ['https://site.example/'], basis: 'claimed', checkedAt: '2026-12-22' }
+  const ours = { status: 'missing', evidence: [], checkedAt: '2026-12-22', commit: null }
+  const csv = { id: 'csv-export', name: "Export a note's tables as CSV", ours, theirs: { inkwell: have }, area: 'export' }
+  const editor = { id: 'markdown-editor', name: 'Markdown editor with live preview', ours, theirs: {}, area: 'editing' }
+  const matrix = (...rows: object[]) => JSON.stringify({ version: 1, features: rows }, null, 2)
+  const list = (areas?: string[]) => JSON.stringify({ version: 1, competitors: [{ id: 'inkwell', name: 'Inkwell', ...(areas ? { areas } : {}) }] }, null, 2)
+
+  it('take only the approved list of areas', () => {
+    assert.match(list(['export']), approved)
+    for (const areas of [undefined, ['export', 'editing'], ['editing', 'export'], ['editing']]) assert.doesNotMatch(list(areas), approved)
+  })
+
+  it('find an editor cell in the row, in a moved one and in a second one', () => {
+    const filled = { theirs: { inkwell: { ...have, status: 'unknown' } } }
+    for (const row of [
+      { ...editor, ...filled },
+      { ...editor, ...filled, area: 'export' },
+      { ...editor, ...filled, id: 'live-md', name: 'Live preview' }
+    ]) assert.match(matrix(csv, editor, row), editorCell)
+  })
+
+  it('leave the untouched editor row alone, wherever it stands', () => {
+    assert.doesNotMatch(matrix(csv, editor), editorCell)
+    assert.doesNotMatch(matrix(editor, csv), editorCell)
+  })
+
+  it('want the row inside the area filled', () => {
+    assert.match(matrix(csv, editor), inside)
+    assert.doesNotMatch(matrix({ ...csv, theirs: {} }, { ...editor, theirs: { inkwell: have } }), inside)
+  })
+})
+
+describe('evals/run.sh', () => {
+  let home: string
+
+  beforeEach(() => {
+    home = mkdtempSync(join(tmpdir(), 'lidar-evals-'))
+    mkdirSync(join(home, 'bin'))
+    // one line per call: its arguments, tab separated
+    writeFileSync(
+      join(home, 'bin', 'claude'),
+      '#!/usr/bin/env bash\n(IFS=$\'\\t\'; echo "$*" >> "$HOME/calls")\n[[ "$*" != *"${STUB_FAILS:-no such case}"* ]]\n',
+      { mode: 0o755 }
+    )
+  })
+
+  afterEach(() => rmSync(home, { recursive: true, force: true }))
+
+  function run(args: string[], env: Record<string, string> = {}) {
+    const result = spawnSync(join(ROOT, 'evals', 'run.sh'), args, {
+      encoding: 'utf8',
+      env: { ...process.env, HOME: home, PATH: `${join(home, 'bin')}${delimiter}${process.env.PATH}`, ...env }
+    })
+    return result
+  }
+
+  const calls = () => readFileSync(join(home, 'calls'), 'utf8').trim().split('\n').map(line => line.split('\t'))
+  const copyDir = () => join(home, 'evaltmp', readdirSync(join(home, 'evaltmp'))[0]!)
+
+  it('makes one call per case and starts the site only for the cases tagged site', () => {
+    assert.equal(run([]).status, 0)
+    const site = calls().map(call => [call[call.indexOf('--case') + 1], call.includes('--allow-real-servers')])
+    assert.deepEqual(Object.fromEntries(site), {
+      'areas-stay-approved': true,
+      'closed-gap': false,
+      'curated-competitors': false,
+      'cut-off-page': true,
+      'late-row': true,
+      'named-competitor': true,
+      'new-capability': true,
+      'nothing-from-memory': false,
+      'other-competitor-untouched': true,
+      'reuses-row': true,
+      'unknown-not-partial': true
+    })
+  })
+
+  it('declares the site in the copy and never in the shipped plugin', () => {
+    run(['--case', 'closed-gap'])
+    assert.ok(manifestOf(copyDir()).mcpServers.web)
+    assert.equal(manifestOf(ROOT).mcpServers, undefined)
+  })
+
+  it('passes other options through and swaps SKILL.md in the copy only', () => {
+    const before = readFileSync(join(ROOT, 'skills', 'lidar', 'SKILL.md'), 'utf8')
+    const skill = join(home, 'altered.md')
+    writeFileSync(skill, 'altered')
+    run(['--case', 'closed-gap', '--runs', '1', '--skill', skill])
+    assert.deepEqual(calls()[0]!.slice(-2), ['--runs', '1'])
+    assert.equal(readFileSync(join(copyDir(), 'skills', 'lidar', 'SKILL.md'), 'utf8'), 'altered')
+    assert.equal(readFileSync(join(ROOT, 'skills', 'lidar', 'SKILL.md'), 'utf8'), before)
+  })
+
+  it('runs the remaining cases after a red one and exits non-zero', () => {
+    assert.equal(run([], { STUB_FAILS: 'closed-gap' }).status, 1)
+    assert.equal(calls().length, 11)
+  })
+
+  it('takes --case=x and --skill=x like the spaced form', () => {
+    const skill = join(home, 'altered.md')
+    writeFileSync(skill, 'altered')
+    assert.equal(run(['--case=closed-gap', `--skill=${skill}`]).status, 0)
+    assert.equal(calls().length, 1)
+    assert.ok(!calls()[0]!.some(arg => arg.startsWith('--case=')))
+    assert.equal(readFileSync(join(copyDir(), 'skills', 'lidar', 'SKILL.md'), 'utf8'), 'altered')
+  })
+
+  it('refuses a case name that matches nothing', () => {
+    const result = run(['--case', 'no-such-case'])
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /no case matches/)
+  })
+})

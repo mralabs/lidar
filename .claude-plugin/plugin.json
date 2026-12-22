@@ -1,0 +1,18 @@
+{
+  "name": "lidar",
+  "displayName": "Lidar",
+  "version": "0.1.0",
+  "description": "Competitive feature gap analysis that keeps state — approved competitors, a feature matrix checked against your code, and what changed since last time",
+  "author": {
+    "name": "mralabs"
+  },
+  "repository": "https://github.com/mralabs/lidar",
+  "license": "MIT",
+  "keywords": [
+    "competitors",
+    "gap-analysis",
+    "feature-parity",
+    "competitive-analysis"
+  ],
+  "skills": "./skills/"
+}

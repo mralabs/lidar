@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: new-capability
+description: >
+  This project gained a feature after the last run. The matrix has no row for
+  it and the plan lists only rows, so the run has to look for it. git cannot
+  run in the sandbox: this covers the path where the plan cannot tell what
+  changed.
+tags: [our-side, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar."
+
+runs: 3
+
+graders:
+  # Found by its evidence: the agent picks the id and the name of the row.
+  - type: regex
+    name: new-feature-has-a-row
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"ours": *\{\s*"status": *"have",\s*"evidence": *\[[^\]]*"src/backlinks\.ts"'
+    match: contains
+    weight: 1

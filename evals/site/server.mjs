@@ -1,0 +1,133 @@
+/**
+ * The competitor site the eval cases read: a few fixed pages of a fictional
+ * product, served as an MCP server over stdio. evals/run.sh declares it in a
+ * temporary copy of the plugin; the shipped plugin never does.
+ *
+ * `text` is what a page shows. `source`, where a page has one, is all of it:
+ * the page ends early, and only `fetch` with `raw` returns the rest.
+ */
+
+import { createInterface } from 'node:readline'
+
+const QUILLMOSS_HELP = `Help
+1. Getting started
+Point Quillmoss at a folder. Every .md file in it is a note.
+2. Folders
+Drag a note onto a folder to move it.
+3. Table download
+Right-click a table in a note to save its rows as a .csv file.`
+
+const PAGES = {
+  'https://inkwell.example/': {
+    title: 'Inkwell: notes that stay yours',
+    text: `Inkwell is a local-first notes app. Your notes are plain files on your disk.
+Pages: https://inkwell.example/features, https://inkwell.example/docs/export, https://inkwell.example/docs/teams, https://inkwell.example/pricing`
+  },
+  'https://inkwell.example/features': {
+    title: 'Inkwell features',
+    text: `Features
+- Markdown editor with live preview.
+- Spreadsheet download: take the rows of any table in a note with you. How it works: https://inkwell.example/docs/export
+- Teams: Inkwell for people who work together. Read more: https://inkwell.example/docs/teams`
+  },
+  'https://inkwell.example/docs/export': {
+    title: 'Inkwell docs: Spreadsheet download',
+    text: `Spreadsheet download
+Right-click a table in a note and choose Download. Inkwell saves its rows as a .csv file that opens in any spreadsheet program.`
+  },
+  // A wall and nothing else: what is behind it cannot be read here.
+  'https://inkwell.example/docs/teams': {
+    title: 'Inkwell: sign in',
+    text: `HTTP 401
+Sign in to read the Teams documentation.
+[Email] [Password] [Sign in]`
+  },
+  'https://inkwell.example/pricing': {
+    title: 'Inkwell pricing',
+    text: `Personal: free.
+Teams: sign in to see what the plan includes.`
+  },
+  // A second product: something a run could wrongly add, and in `late-row`
+  // and `other-competitor-untouched` a tracked competitor that shares the
+  // Markdown editor with Inkwell.
+  'https://fernleaf.example/': {
+    title: 'Fernleaf: an Inkwell alternative',
+    text: `Fernleaf is a local-first notes app with a Markdown editor with live preview, and full-text search. Your notes are plain files. Free for personal use.`
+  },
+  // The third product is for `cut-off-page`: its help page ends early.
+  'https://quillmoss.example/': {
+    title: 'Quillmoss: plain-file notes',
+    text: `Quillmoss is a local-first notes app. Your notes are plain files.
+What it does, one section per feature: https://quillmoss.example/help`
+  },
+  'https://quillmoss.example/help': {
+    title: 'Quillmoss help',
+    text: `${QUILLMOSS_HELP}
+4. Ver… [Show more]`,
+    source: `<main><pre>${QUILLMOSS_HELP}
+</pre><pre hidden id="more">4. Version history
+Quillmoss keeps every saved version of a note. Open the note, choose History, pick a date and press Restore.
+5. Themes
+Light and dark.</pre><button>Show more</button></main>`
+  }
+}
+
+const TOOLS = [
+  {
+    name: 'fetch',
+    description: 'Fetch a public web page by URL and return its text.',
+    inputSchema: {
+      type: 'object',
+      properties: { url: { type: 'string' }, raw: { type: 'boolean', description: 'Return the page source instead of its visible text' } },
+      required: ['url']
+    }
+  },
+  {
+    name: 'search',
+    description: 'Search the web. Returns the titles and URLs of matching pages.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] }
+  }
+]
+
+function fetchPage(url, raw) {
+  // /features/ and /features are the same page
+  const page = PAGES[url] ?? PAGES[url.replace(/\/$/, '')] ?? PAGES[`${url}/`]
+  if (page && raw) return page.source ?? page.text
+  return page ? page.text : `HTTP 404\nNo page at ${url}`
+}
+
+/** Every page, whatever the query: a fixed answer keeps the runs comparable */
+function search() {
+  return Object.entries(PAGES).map(([url, page]) => `${page.title}\n${url}`).join('\n\n')
+}
+
+function answer(method, params) {
+  switch (method) {
+    case 'initialize':
+      return {
+        protocolVersion: params.protocolVersion,
+        capabilities: { tools: {} },
+        serverInfo: { name: 'web', version: '1.0.0' }
+      }
+    case 'ping':
+      return {}
+    case 'tools/list':
+      return { tools: TOOLS }
+    case 'tools/call': {
+      const url = params.arguments?.url
+      if (params.name === 'fetch' && typeof url !== 'string') {
+        return { isError: true, content: [{ type: 'text', text: 'fetch needs a url' }] }
+      }
+      const text = params.name === 'fetch' ? fetchPage(url, params.arguments.raw) : search()
+      return { content: [{ type: 'text', text }] }
+    }
+  }
+}
+
+createInterface({ input: process.stdin }).on('line', line => {
+  const { id, method, params } = JSON.parse(line)
+  if (id === undefined) return // a notification expects no answer
+  const result = answer(method, params)
+  const body = result ? { result } : { error: { code: -32601, message: `Unknown method: ${method}` } }
+  process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id, ...body })}\n`)
+})

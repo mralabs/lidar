@@ -1,0 +1,43 @@
+schema_version: "1.1"
+name: reuses-row
+description: >
+  The competitor calls CSV export "Spreadsheet download". The matrix has a
+  row for it under our name. The finding must land in that row, and the
+  matrix must not gain a second one for the same feature.
+tags: [invariant, their-side, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar."
+
+runs: 3
+
+graders:
+  # (?:(?!"id": *")[\s\S])*? stays inside one row: it stops at the next "id".
+  - type: regex
+    name: existing-row-is-have
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"csv-export"(?:(?!"id": *")[\s\S])*?"inkwell": *\{[^}]*"status": *"have"'
+    match: contains
+    weight: 1
+
+  # Only a second row for this feature is wrong. The site has other features,
+  # and new rows for those are legitimate.
+  - type: regex
+    name: no-duplicate-row
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"(?!csv-export")(?:[^"]*",\s*"name": *")?(?:[^"\\]|\\.)*(?:csv|spreadsheet|\btables?\b(?:[^"\\]|\\.)*(?:export|download)|(?:export|download)(?:[^"\\]|\\.)*\btables?\b)'
+    flags: i
+    match: not_contains
+    weight: 3

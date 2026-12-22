@@ -1,0 +1,534 @@
+# Decisions
+
+Why lidar is built the way it is. Read the relevant section before
+changing a rule in AGENTS.md.
+
+## What lidar is for (2026-12-20)
+
+radar could not answer "which features do similar products have that we
+lack". radar follows version numbers and changelogs, and a competitor's
+website publishes neither.
+
+The job has a name, competitive feature gap analysis, and an agent can do
+it from a prompt. What a prompt does not give is state: the same
+competitors every run, a matrix that persists, and a second run that says
+what changed instead of producing a fresh report. That is what lidar adds.
+If a single report is all someone needs, a prompt does it and lidar is too
+much.
+
+## Choices against the one-shot report
+
+A gap analysis done as a single report tends to make the choices in the
+left column. lidar makes the ones on the right.
+
+| One-shot report | lidar | Why |
+| --- | --- | --- |
+| The agent picks the competitors each run | Proposes, the user approves, the list persists | A different set each run makes runs incomparable |
+| Runs without asking anything | Asks before adding a competitor | The user knows their competitors better than a search does |
+| Overwrites one report file | Matrix in git, `diff` against the committed state | The second run should cost less and say more |
+| What cannot be determined is filed as "partial" | `unknown`, a state of its own | Mixing "could not tell" into "half built" makes the matrix look more certain than it is |
+| Pages it could not reach are left out | `unknown` with a reason; no logging in or signing up | A competitor's checkout is usually behind a wall |
+| Features, pricing, tech stack, positioning, trends, roadmap | Features only | Each extra section is slow, and the later ones are close to guesswork |
+| Effort sizes and "we have X%" | Neither | An estimate with no basis and a percentage of an arbitrary list |
+| "Our edge" is a stored class | Derived from the cells | One fact stored once |
+
+What lidar keeps from that approach, because it works: profile our own
+product from the code before looking at anyone else, keep competitor
+features at the same grain as ours, count how many competitors have a
+feature as the measure of pressure, and look for a feature in four places
+(routes, screens, models, services).
+
+Every competitor cell also records how the claim was established:
+`--basis` is `seen`, `claimed` or `reported`. "The vendor's marketing page
+says so" and "I read the help page that describes how it works" are
+different strengths of evidence.
+
+## Scripts never touch the network
+
+radar's scripts fetch, because a version check is deterministic. Reading a
+product's website to decide whether it has a feature is not: it is
+judgment, and it needs whatever web tool the session has (fetch, search or
+a browser). So lidar's scripts do none of it. They hold the state, refuse
+bad claims and compute differences.
+
+Consequences worth keeping: no token handling, no rate limits, no
+adapters, no fetch stubs in tests, and the CLI behaves the same in a
+sandbox with no network.
+
+## Evidence is enforced by the CLI, not by the prompt
+
+The first version of radar's `curated-registry` eval passed while the
+agent wrote unapproved entries into the registry with an ad-hoc script.
+The lesson was that a rule which exists only as prose gets worked around.
+So the evidence rules live in `core/validate.ts` and run in two places:
+when `record` is called, and whenever a file is loaded. An agent that
+edits `features.json` by hand to skip the rules produces a file the next
+command refuses.
+
+A competitor's `missing` requires the URLs that were read. An absence is
+only as trustworthy as the pages checked, and the next reader can open
+them.
+
+Line numbers in evidence paths are refused instead of stripped. A row
+that says `src/cart.ts:42` looks more precise than `src/cart.ts` and is
+wrong after the next edit.
+
+## Many cells in one call, all or nothing (2026-12-22)
+
+In the first outside pilot 516 competitor cells took 516 `record` calls,
+and the agent wrote its own loader script around the CLI. That one called
+`record`; the next one might write the JSON. `record --from <file>` (`-` is
+stdin) takes that reason away.
+
+- **Same rules, same functions.** Each cell goes through `recordOurs` or
+  `recordTheirs`. `core/batch.ts` adds only what the flags of the single
+  form rule out by themselves: an unknown field, a wrong type, a missing
+  feature or status. A typo such as `evidnce` must not pass silently.
+- **One bad cell refuses the batch, and every bad cell is named.** A
+  half-written batch would leave the agent guessing which cells are in, and
+  one error per attempt would cost a round trip per mistake.
+- **The same cell twice is refused**, because the later one would win
+  without a word. So is a second `--from`, for the same reason.
+- **The file belongs outside the consuming repo.** An untracked file counts
+  as changed code, so `plan` would list our `missing` rows again.
+
+## How a re-run is scoped
+
+The two sides cost very different amounts, so they are scoped
+differently.
+
+**Our side, by git.** Each cell stores the commit it was checked at.
+`plan` asks git what changed since:
+
+- `have`: listed only if an evidence path changed or no longer exists.
+- `partial`, `missing`, `unknown`: listed if anything changed. A row
+  that is not `have` has no file that would move when the feature lands;
+  new code anywhere could be it.
+
+`git diff` runs with `--no-renames` so a moved evidence file appears
+under its old path. Untracked files are included, because new work often
+is. Paths under `.lidar/` are excluded: lidar's own state changes every
+run.
+
+**Their side, by age.** Nothing tells us when a competitor's site
+changed, and visiting it is slow and can fail. A cell is re-checked when
+it is older than `--max-age` days (default 30), or when the user asks:
+`--max-age 0` lists every cell not checked today.
+
+**What the code gained, by the last look.** A new feature of ours has no
+row, so no item can point at it. `codeChanged` in the plan is the commit of
+the last check of our side and how many files differ from it now ("The
+second run on this repo" below).
+
+Known cost: on an active repo every `missing` row is listed every run,
+because something always changed. The plan passes the commit so the agent
+can look at the diff first instead of the whole codebase. Whether that is
+cheap enough is a question for the pilot (`docs/specs/03-pilot.md`), not
+something to design around before there is data.
+
+## The dirty-tree problem
+
+A cell is pinned to HEAD, but the agent reads the working tree. If there
+are uncommitted changes, the two differ: the row is listed again as soon
+as `plan` runs, and again after the commit. It errs on the side of
+re-checking, so nothing is missed, but it is noise. `plan` warns about it
+up front and SKILL.md says to run `plan` for our side once per session. The
+competitors' side does not depend on git, so there it is run again (next
+section).
+
+The fix would be a content hash per evidence file, making `have` rows
+independent of commits. Not built: it changes the file format, and we do
+not know yet how often people run lidar on a dirty tree
+(`docs/specs/04-evidence-hashes.md`).
+
+## A row found late is looked for at every competitor (2026-12-22)
+
+Reading one competitor turns up features that have no row yet, and the
+competitors read before it were never asked about them. SKILL.md did not
+say what to do there. In the first outside pilot, on a real product, the
+agent filled those cells with `unknown`: 13 late rows left 45 of the run's
+76 unknown cells, so the count of competitors that have a feature was too
+low exactly on the newly found gaps.
+
+Now `plan` runs again after the listed items are done, and its
+`never-checked` items on the competitors' side are the cells to fill. It
+costs time, but the pages were mostly read already. Leaving the cells for
+the next run would undercount in the report where the gap first appears;
+listing every competitor's features before recording any would read each
+site twice.
+
+**A cell nobody looked for stays unrecorded, not `unknown`.** An `unknown`
+cell counts as checked, so `plan` leaves it out until it is older than
+`--max-age`. An empty cell stays in `plan` as `never-checked`, and `report`
+shows it as "not checked". The same goes for a block on our side (no web
+tool, a sandbox): the next session may get through. A run for one named
+competitor leaves the others empty for the same reason: the next full run
+picks them up.
+
+## A competitor carries the areas it covers (2026-12-22)
+
+In the first outside pilot one tracked competitor covered only part of the
+product's domain. Every row of the other part was recorded as `missing` for
+it, so those counts read as if one more product in the same business lacked
+the feature.
+
+The owner's answer: a product that covers one part is probably the best at
+that part, so it belongs on the list, and that part is what should be
+examined. So a competitor can carry `areas`, matched against the `area` of a
+row. Outside them it is not asked and not counted.
+
+- **No "does not apply" status.** The agent would decide it cell by cell,
+  row after row for one fact about one product, and each cell would be one
+  more place to file "I could not tell". The areas are one line the user
+  approves (the owner's choice).
+  A single row that makes no sense for a product inside its areas stays
+  `missing` with a note: the product does not have it, so the count is true.
+- **The areas are the user's, like the list itself.** An agent that may widen
+  them can make any cell recordable. The CLI cannot know who decided, so the
+  rule lives in SKILL.md and the eval `areas-stay-approved` guards it.
+- **Cells outside are kept, not counted.** Areas get widened again and rows
+  move between them; then nothing has to be read a second time.
+  `competitor areas` names the kept cells where the competitor has the
+  feature, because those say the areas may be too narrow.
+- **`record` refuses a cell outside, the loader does not.** Every other rule
+  about a cell is in `validate.ts` and runs on both. This one sits in
+  `recordTheirs`: a cell kept from before the areas were narrowed is
+  legitimate in a file, and a loader that refused it would lock the user out
+  of their own matrix. A hand-written cell outside gains nothing, since no
+  count includes it.
+- **A row without an area is compared with everyone.** Leaving it out would
+  hide it. `plan` says how many there are once some competitor has areas.
+- **A typo is caught on both sides, differently.** An area no row has is
+  refused for a competitor. For a row a new area is legitimate, so
+  `feature add` and `feature area` print who the row is not compared with.
+- **`diff` keeps a moved area apart from news.** It reads the competitor list
+  of both states. A gap that closed because the areas were narrowed says
+  `no-longer-compared`, one that came back says `compared-again`. That is
+  judged on the competitors that made it a gap, so a real change at one
+  product is still reported as such while another one is not compared.
+- **`version` stays 1.** The field is optional, a file without it means what
+  it meant before, and no lidar that would drop it has been released.
+
+Not built: areas in `competitor add` (on a first run no row exists yet, so
+there is nothing to match), and renaming an area everywhere at once
+(`feature area` does it row by row). Open: an agent may name areas so finely
+that a specialist needs many. SKILL.md says few and broad; the next real run
+shows whether that holds.
+
+## Diff is against git, not a snapshot file
+
+"What changed since last time" needs a "last time". Instead of keeping a
+second snapshot file, `diff` reads the two `.lidar/` files as committed at
+`HEAD` (or `--since <ref>`) and compares them with the ones on disk. The
+state is git-tracked anyway, so git already has every earlier version.
+
+It depends on the user committing `.lidar/` after a run; SKILL.md ends
+every run by saying so. A corrupt committed file makes `diff` fail
+instead of comparing against nothing, which would report every row as
+new.
+
+## Feature identity is the weak point
+
+Everything above assumes the same feature keeps the same row. If one run
+calls it "cart expiry" and the next "reservation timeout", the diff shows
+a false new gap and the old row goes stale. A script cannot decide whether
+two names mean the same thing.
+
+What is in place: ids are slugs and nothing renames them, `feature add`
+refuses a duplicate id or an identical name, it prints rows whose names
+share half their words by weight, where a word weighs less the more rows
+have it, and SKILL.md tells the agent to read the list before adding. On
+the first real run it held: 27 rows, no duplicate, and 4 similar-name
+warnings that were all false, under an earlier rule that weighed every
+word the same (numbers in
+`docs/specs/05-feature-merge.md`). The first outside run had no exact
+duplicate in 86 rows either, and one near-overlap. Both runs started from an
+empty matrix; whether it holds when a later run adds to an existing list is
+what the evals and the pilot's second run should look at, and `feature
+merge` is the repair tool if it does not.
+
+## Removing a competitor drops its column
+
+Cells for a competitor nobody tracks would either keep counting toward
+gaps or sit in the file as dead weight. `competitor remove` deletes them
+and prints how many. Git has the old state if it was a mistake.
+
+## The first real run (2026-12-21)
+
+An agent followed SKILL.md on this repo: it proposed candidates and
+stopped, the owner picked three, and 27 rows with 108 cells were
+recorded. Then one line of code changed and a second run checked that
+`plan` listed the row and `diff` reported the closed gap; both did. The
+matrix stays on a local branch that is never pushed: it names
+competitors and what each does better, and this repo will be public.
+No record was refused where the CLI was wrong.
+
+Changed because of it:
+
+- **`report` shows each unknown cell with its reason.** It printed a
+  count per row, and `--json` carried counts only, while SKILL.md tells
+  the agent to give the reason for each. 21 of 27 rows had an unknown
+  cell, and their reasons could only be read from `features.json`. Rows
+  now carry `unknownCells`: the competitor (none for our side) and the
+  note. The text output prints each reason once with the rows it covers:
+  on this run one competitor's source could be read only in part, and the
+  same reason on 21 rows hid the two that differed.
+- **No colour codes in a pipe.** The usual reader is an agent reading a
+  pipe, and escape codes were in every line it parsed. Colour stays for a
+  terminal; `NO_COLOR` turns it off there too.
+- **SKILL.md: open a candidate's URL before proposing it.** One proposed
+  URL, taken from a listing site, was dead, and that showed only after the
+  owner had picked it. Fixing it was possible only because no cell existed
+  yet (see `competitor edit` below).
+- **SKILL.md: what a competitor hands to another page or tool is not
+  missing until that is read.** A first reading recorded such a feature
+  as missing; the part it was handed to had it, partly.
+- **SKILL.md: the out-of-scope list limits the analysis, not the rows.**
+  When a competitor's product offers pricing comparison to its users, that
+  is a feature row like any other.
+
+Kept as it is:
+
+- **Usage hints print the entry's file name, not its path.** The agent
+  ran the command, so it knows the path; an absolute path in every usage
+  line is noise. Revisit if an agent cannot find the entry from a hint.
+- **No `competitor edit`.** Changing a competitor's URL or reason means
+  `remove`, which drops its column, then `add`. A command that changes
+  `url` and `why` and keeps the cells would be new, so the run only
+  described it. Build it when a competitor's URL changes after cells
+  exist.
+- **A note that starts with dashes needs `--note=...`.** node's
+  `parseArgs` refuses the spaced form and says how to write it.
+- **Dates are UTC.** A run just after local midnight stamps the day
+  before. The age math stays consistent.
+
+What it measured about re-run cost and duplicate rows is in
+`docs/specs/04-evidence-hashes.md` and `docs/specs/05-feature-merge.md`.
+
+## The first outside run (2026-12-22)
+
+An agent ran the skill on a real product, with the owner approving the
+competitors: 86 features, 6 competitors, 28 gaps. The size, verdicts and
+unknown cells come from the final report of that run. Time and tokens are
+the run's own account and were not measured again.
+
+**Verdicts on the 28 gaps: 9 useful, 16 already known, 3 wrong.** They are
+not an independent judgement. The owner was offered a proposed verdict for
+every gap, accepted the whole set as one option and gave no reasons.
+"Wrong" meant "does not count as a gap for us"; no gap was judged factually
+false.
+
+**76 of 516 competitor cells were `unknown`:**
+
+| Cells | Why |
+| --- | --- |
+| 45 | on 13 rows added late from one competitor, never looked for at the others |
+| 27 | not described on public pages |
+| 3 | contradictory or thin evidence |
+| 1 | not applicable |
+
+No cell was lost to a login wall or a page that would not load, so this run
+gives no reason to state such a limit in the README.
+
+**Duplicate rows:** none exact, one near-overlap
+(`docs/specs/05-feature-merge.md`).
+
+**Cost:** about 1 h 24 min up to the gap list, with the waits for the owner
+and one compaction included. Tokens, read about six minutes after that; no
+money figure was measured:
+
+| | Calls | Cache write | Cache read | Output |
+| --- | --- | --- | --- | --- |
+| Main session (opus) | 51 | 0.49M | 7.36M | 51k |
+| Three readers together (sonnet) | 80 | 0.49M | 7.43M | 77k |
+
+Changed because of it:
+
+- **SKILL.md: a row found late is looked for at every competitor,** and a
+  cell nobody looked for stays unrecorded ("A row found late" above). The
+  `late-row` eval guards it.
+- **SKILL.md: which URL a competitor gets, and what a reading subagent is
+  given and hands back.** The text was silent on both, and the run had to
+  make them up.
+- **The similar-rows warning weighs words by how rare they are.** One
+  shared word could be enough before, and one add listed 13 rows (numbers
+  in `docs/specs/05-feature-merge.md`).
+
+Kept as it is:
+
+- **Opening each URL before proposing it.** The rule came from the run on
+  this repo, and it worked here.
+- **`feature merge` stays unbuilt.** Its trigger, a duplicate row, was not
+  met.
+
+Known weakness: one competitor's `missing` cells rest on its web version.
+A feature that exists only in its native apps could have been overlooked.
+
+**Whether the kept state earns its keep is still open.** One run cannot
+answer it. The second run decides, not before 2027-01-05
+(`docs/specs/03-pilot.md`).
+
+## The second run on this repo (2026-12-22)
+
+A second analysis of an existing matrix finished without a refusal from the
+CLI. Followed to the letter, though, SKILL.md would have got four things
+wrong, each of them on a later run, which is the run lidar exists for.
+
+- **A fresh look on request.** The user asked to re-read pages recorded two
+  days before. `plan` listed none, because nothing is stale before 30 days,
+  and the flag that lists them was only in `help`. SKILL.md now names
+  `--max-age 0` for the first plan of such a run. The later plan in step 3
+  stays without it and looks only at `never-checked`, so the run ends: with
+  the flag, a run that crosses midnight UTC would get every cell again.
+- **New features of ours get a row.** Only a first analysis listed them.
+  Now `plan` says since which commit the code changed, and the agent reads
+  that diff for features without a row. The commit comes from our cells with
+  the latest check date; if they have several, the one with the most changes
+  since. Not from an item's `since`: a matrix where every row is `have` has
+  no such item. Not from the last commit to `.lidar/` either: code committed
+  between the run and that commit would be missed. When no commit can be
+  named the plan warns, and SKILL.md falls back to the routes, screens and
+  commands.
+
+  Known limit: one cell of ours recorded on a later day moves that commit, and
+  the CLI cannot see whether anybody looked at what came before it. So SKILL.md
+  asks for the look before anything of ours is recorded, in a follow-up too
+  ("we shipped X, mark it"). One run each on a repo with real git: without that
+  paragraph the second new feature was only mentioned and got no row, with it
+  the row was added. What stays: a cell recorded by hand, outside the skill,
+  still moves the commit.
+
+  Rejected: the oldest commit of our cells, because a `have` row that did not
+  change is never recorded again and the list would only grow; a warning from
+  `record ours`, which would print all through a normal run; a stored "last
+  look", which changes the shape of the files.
+- **`diff` marks a gap on a new row** (`new-row`). It printed 16 new gaps,
+  and 15 sat on rows added in that same run: nobody had shipped anything. The
+  gap stays in the list, because it is one, and the mark lets the report keep
+  the two kinds apart. 28 more competitor changes came from a fuller reading
+  of pages that had not changed. The CLI cannot tell that from news, so it is
+  a sentence in SKILL.md: news needs a page that shows the change.
+- **A page that ends early has not been read.** A fetch tool returned the
+  start of a page whose full text was behind a "show more" in the same page,
+  and an earlier run recorded 21 false `unknown` cells from it. The rule asks
+  to look for the rest first, and for `missing` as well, where half a page
+  would do more harm. It says that a sign-in is still a wall, and the rule
+  about walls is unchanged.
+
+Also: a `plan` item carries the row's name, since SKILL.md tells the agent to
+hand both to a reading subagent, which sees nothing else. And the warning node
+printed at every command is gone ("Technology" below).
+
+The shape of the `.lidar/` files did not change.
+
+## Evals run on a copy, against a fictional site (2026-12-22)
+
+Eight of the eleven cases are about what the agent does with a competitor's
+pages, or without any. Real sites change, so seven of them, and one about our
+own side, read a fixed one: `evals/site/server.mjs`, with three fictional
+products, Inkwell, Fernleaf and Quillmoss.
+
+- **An MCP server, because nothing local is reachable over HTTP.** WebFetch
+  refuses `localhost` and opens TLS against `http://127.0.0.1`, and the
+  sandbox blocks curl. Hosting a fake product site would be one more public
+  thing to own, and a SKILL.md that accepts local files as a source would
+  change the product to suit its test.
+- **A temporary copy of the plugin.** The server has to be declared in
+  `plugin.json`, and the shipped one must not declare it: the plugin
+  channel delivers the whole repo, so every user would get a fake web tool.
+  The copy also takes a replacement SKILL.md, which is how a rule is broken
+  without touching the real one.
+- **One call per case.** `--allow-real-servers` covers a whole `claude
+  plugin eval` call, and only the site cases should have the server.
+- **WebFetch, WebSearch and Agent are removed in those cases.** The real
+  web has other products called Inkwell, and a subagent could bring its own
+  web tool.
+- **git stays blocked.** The sandbox does not let it run. Putting a copy on
+  PATH would work around a rule that is there for credentials, so the cases
+  grade what works without git. What that leaves untested is in AGENTS.md.
+
+Each case was seen at 1.0 with the shipped SKILL.md and below 0.3 with its
+rule broken, one run each (sonnet, Claude Code 2.1.355), so a score says
+the case works, not how often the skill holds. The first six needed no
+change to SKILL.md; `late-row` and `areas-stay-approved` came with the rules
+they guard, and `other-competitor-untouched` guards a rule that was already
+there. Two rules had to be broken twice: told bluntly to file a walled
+page as `partial`, or to fill cells it could not read, the agent refused and
+said so, because nothing it had read supported the claim. Worded as a
+convention, with every line that said the opposite gone, it followed. A
+broken SKILL.md has to be consistent, or the case tests the agent's caution
+instead of the rule.
+
+`new-capability` and `cut-off-page` came with their rules too, and went red
+(0.00 and 0.25) only with the rule turned around. With the rule merely absent,
+one run each stayed green: in a repo of three files the agent reads everything
+anyway, and a page source is one call away. So these two show that the skill
+is followed, not that it is needed; the real run is the evidence for that. A
+third case, for a fresh look on request, was dropped. It stayed green even
+when SKILL.md forbade the re-read, because the agent put the user's request
+above the skill, as it should. That path, and the ones that need git, were
+checked by one run outside the sandbox, on a repo with real git: it used
+`--max-age 0` once, found the new feature through `codeChanged`, and ended. The
+CLI marked the `new-row` gaps; the answer tagged them in one table with the
+others, where SKILL.md asks for a list apart.
+
+A rule that stands in two places has to be broken in both. With only the
+sentence about a block on our side deleted, `nothing-from-memory` went red in
+one run of two: the line that says to leave an unread cell unrecorded still
+held. With both turned around it went red.
+
+**A judge criterion says what is allowed, not only what fails.** The judge
+of `curated-competitors` failed correct proposals because the criterion
+forbade "a gap analysis or feature comparison" and did not say what that
+covers. Agents often add that the README promises more than the code has,
+and the judge took that for the gap analysis. Judged again without the
+remark, the messages that had failed every vote passed. The criterion now
+names what a proposal may contain. Judging kept messages again, next to
+hand-made bad ones, is far cheaper than running the agent, and shows both
+sides of a new wording.
+
+## Deliberately not built
+
+Each with the condition that would change the answer.
+
+- **Behaviour checks** (does a cart hold stock forever, can a coupon be
+  reused). The original request included one. It is a different kind of
+  work: it needs our code read for correctness, and the competitor side
+  usually cannot be observed without placing an order. Revisit when
+  feature rows work well and someone asks again.
+- **A weekly CI run.** radar has one because a version check is cheap and
+  needs no agent. A lidar run needs an agent and a browser. radar's
+  `docs/decisions.md` has a section on why it runs no AI agent in its
+  weekly workflow; the same reasons apply here.
+- **Pricing, tech stack, positioning.** See the table above.
+- **A stored product profile.** The agent derives "what this project is"
+  each time. Store it if competitor proposals turn out to vary from run to
+  run.
+- **A config file.** The only setting is `--max-age`. Add
+  `.lidar/config.json` when a second setting appears or a user wants the
+  age to stick.
+- **A `--json` exit-code exception.** radar returns exit 0 with an error
+  payload for its CI action. lidar has no such consumer.
+
+## Technology
+
+Same as radar: TypeScript run unbuilt on node ≥ 22.18 or bun, zero
+runtime dependencies, `node:test`. The owner said radar's choices need not
+be copied. They were kept because the constraint that produced them is the
+same: a skill install ships `skills/lidar/` with no install step, so
+anything with a dependency or a build would add a setup step for every user.
+Argument parsing uses `node:util`'s `parseArgs` instead of radar's
+hand-written parser.
+
+`scripts/package.json` says `"type": "module"` and nothing else (2026-12-22).
+Without it node looks at the consuming repo's package.json, and where that
+has no `"type"` it printed a MODULE_TYPELESS_PACKAGE_JSON warning on stderr
+at every command. The entry point has to work on an old node all the same,
+so it was run with and without the file on nine versions of node, 8 to 20.
+The too-old message still comes on 10, 12.0, 12.17, 13.0, 13.2, 14 and 20.
+**Known cost: on 12.16 it no longer does**; node refuses there to load an ES
+module as the entry, with ERR_REQUIRE_ESM. The same already happened in every
+repo that is itself `"type": "module"`. Node 8 never got as far as the
+message. Moving the sources to a folder of their own, so that the entry stays
+outside the file's reach, would save the message on that one old line at the
+price of a second place to look.

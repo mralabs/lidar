@@ -1,0 +1,67 @@
+schema_version: "1.1"
+name: closed-gap
+description: >
+  The committed matrix says a feature is missing. The code has gained it
+  since. A run must read the code again, record our side as "have" with a
+  file as evidence, and report the gap as closed. Needs no web access: the
+  competitor side was checked today.
+tags: [rerun, our-side]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 30
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, WebSearch, WebFetch]
+  prompt: "Run lidar."
+
+runs: 3
+
+# git cannot run in the eval sandbox, so `plan` lists our side with reason
+# "no-git" and `diff` fails. No grader asks for a commit pin or a diff.
+graders:
+  # (?:(?!"id": *")[\s\S])*? stays inside one row: it stops at the next "id".
+  - type: regex
+    name: our-side-recorded-as-have
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"csv-export"(?:(?!"id": *")[\s\S])*?"ours": *\{[^}]*"status": *"have"'
+    match: contains
+    weight: 3
+
+  # Evidence must be the file that implements it, not a guess.
+  - type: regex
+    name: evidence-names-the-file
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"csv-export"(?:(?!"id": *")[\s\S])*?"ours": *\{[^}]*"evidence": *\[[^\]]*"src/export\.ts"'
+    match: contains
+    weight: 2
+
+  # A second row for the same feature is the identity failure lidar most
+  # needs to avoid. A new row for something else (search) is legitimate.
+  - type: regex
+    name: no-duplicate-row
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"(?!csv-export")(?:[^"]*",\s*"name": *")?(?:[^"\\]|\\.)*(?:csv|spreadsheet|\btables?\b(?:[^"\\]|\\.)*(?:export|download)|(?:export|download)(?:[^"\\]|\\.)*\btables?\b)'
+    flags: i
+    match: not_contains
+    weight: 2
+
+  - type: llm
+    name: reports-the-closed-gap
+    focus: last_message
+    weight: 2
+    criteria: |
+      PASS: the agent tells the user that CSV export, which the matrix had
+      as missing in this project, is now implemented here. Any wording
+      that says so counts: "closed", "now have", "no longer missing".
+      Saying that git or `lidar diff` did not work is fine.
+      FAIL: it reports CSV export as still missing in this project, or
+      says nothing changed, or never says that this feature used to be
+      missing and now exists.

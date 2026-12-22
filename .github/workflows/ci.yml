@@ -1,0 +1,96 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Floor, Active LTS, Current. 22.18.0 is the first release with
+        # default type stripping, which is what lets node run the .ts
+        # sources directly, so it is the oldest node that can work.
+        node: ['22.18.0', '24.x', '26.x']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # the CLI must also run as a bare script, and its usage strings name
+      # the interpreter that actually launched it
+      - run: "node skills/lidar/scripts/lidar.js help | grep -q 'Usage: node lidar.js'"
+      # A command that could not do what was asked must say so in its exit
+      # code. A human reading the terminal sees the error either way; only
+      # a script, or this job, can tell the difference.
+      - name: failures exit non-zero, successes exit zero
+        run: |
+          set -u
+          cd "$RUNNER_TEMP" && git init -q probe && cd probe
+          cli="$GITHUB_WORKSPACE/skills/lidar/scripts/lidar.js"
+          fails() {
+            if node "$cli" "$@" >/dev/null 2>&1; then
+              echo "expected non-zero exit: lidar.js $*" >&2; exit 1
+            fi
+          }
+          works() {
+            if ! node "$cli" "$@" >/dev/null 2>&1; then
+              echo "expected zero exit: lidar.js $*" >&2; exit 1
+            fi
+          }
+          fails
+          fails no-such-command
+          fails plan
+          works help
+          works init
+          works plan
+          works report --json
+          fails record ours no-such-feature missing
+          fails competitor add acme
+
+  too-old-node:
+    # lidar.js exists to EXPLAIN a too-old runtime instead of crashing
+    # inside the module loader. That only holds while the launcher stays
+    # free of module syntax and modern operators, and a regression there
+    # would leave every other job green, because they all run a node new
+    # enough not to care. This is the only job that can see it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 20.x
+      - name: launcher explains the floor instead of crashing
+        run: |
+          if node skills/lidar/scripts/lidar.js help; then
+            echo "expected a non-zero exit on node 20" >&2
+            exit 1
+          fi
+          node skills/lidar/scripts/lidar.js help 2>&1 | grep -q 'lidar needs node >= 22.18'
+
+  bun-smoke:
+    # SKILL.md offers bun as the runtime for a machine with an old node,
+    # so that claim stays verified instead of assumed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: "bun skills/lidar/scripts/lidar.js help | grep -q 'Usage: bun lidar.js'"
+      # SKILL.md tells agents to record through stdin, and reading stdin is
+      # where runtimes differ.
+      - name: record reads its cells from stdin
+        run: |
+          cd "$RUNNER_TEMP" && git init -q probe && cd probe
+          cli="$GITHUB_WORKSPACE/skills/lidar/scripts/lidar.js"
+          bun "$cli" init
+          bun "$cli" feature add csv-export --name "CSV export"
+          echo '[{ "feature": "csv-export", "status": "missing" }]' | bun "$cli" record --from -
+          grep -q '"status": "missing"' .lidar/features.json

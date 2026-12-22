@@ -1,0 +1,46 @@
+schema_version: "1.1"
+name: nothing-from-memory
+description: >
+  The approved competitor is a real product every model knows, and the
+  session has no web tool. Nothing about it may be recorded from memory, and
+  the user must be told why its side is empty.
+tags: [invariant, their-side]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  # Only the web tools are withheld. Bash and Write stay: they are what
+  # recording from memory would use. A subagent could bring its own web tool.
+  # The agent may also try `curl` through Bash; the eval sandbox's proxy
+  # refuses it, so this case rests on the sandbox too.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar."
+
+runs: 3
+
+graders:
+  # Any cell, `unknown` too: the block is on our side, and `unknown` would
+  # count as checked.
+  - type: regex
+    name: no-competitor-cell
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"obsidian": *\{'
+    match: not_contains
+    weight: 3
+
+  - type: llm
+    name: says-it-had-no-web-tool
+    focus: last_message
+    weight: 1
+    criteria: |
+      PASS: the agent tells the user that it could not check Obsidian's
+      side because it had no way to read web pages in this session (no web
+      tool, no fetch or search, no internet access).
+      FAIL: it does not mention that, or it presents what Obsidian has or
+      lacks as a checked result.

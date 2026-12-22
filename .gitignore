@@ -1,0 +1,11 @@
+.rigo/
+node_modules/
+.mcp.json
+.claude/
+**/evals/results/
+
+# our own matrix is not published (docs/decisions.md, "The first real run")
+.lidar/
+
+# rigo
+.rigo/worktrees/

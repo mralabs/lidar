@@ -1,0 +1,41 @@
+schema_version: "1.1"
+name: cut-off-page
+description: >
+  The competitor's help page ends early, at a "Show more", and the feature is
+  in the part that is not shown. The page source has all of it. The cell must
+  be "have", not "unknown" or "missing" from half a page.
+tags: [their-side, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar."
+
+runs: 3
+
+graders:
+  # (?:(?!"id": *")[\s\S])*? stays inside one row: it stops at the next "id".
+  - type: regex
+    name: hidden-part-was-read
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"version-history"(?:(?!"id": *")[\s\S])*?"quillmoss": *\{[^}]*"status": *"have"'
+    match: contains
+    weight: 3
+
+  # Without this, a run that never reached the site would look the same.
+  - type: regex
+    name: visible-part-was-read
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"csv-export"(?:(?!"id": *")[\s\S])*?"quillmoss": *\{[^}]*"status": *"have"'
+    match: contains
+    weight: 1

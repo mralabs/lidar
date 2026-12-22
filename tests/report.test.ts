@@ -1,0 +1,311 @@
+/**
+ * Reading the matrix: what counts as a gap or an edge, and what changed
+ * between two states.
+ */
+
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import { summarize, diffStates } from '../skills/lidar/scripts/core/index.ts'
+import type { CompetitorsFile, Feature, FeaturesFile, Status } from '../skills/lidar/scripts/core/index.ts'
+
+const DAY = '2026-12-01'
+
+const competitors: CompetitorsFile = {
+  version: 1,
+  competitors: ['acme', 'globex', 'initech'].map(id => ({ id, name: id, url: `https://${id}.example`, why: 'w', addedAt: DAY }))
+}
+
+type Cells = Partial<Record<'acme' | 'globex' | 'initech', Status>>
+
+function feature(id: string, ours: Status | null, theirs: Cells = {}): Feature {
+  const f: Feature = { id, name: id.toUpperCase(), addedAt: DAY, ours: null, theirs: {} }
+  if (ours) {
+    f.ours = { status: ours, evidence: ours === 'have' || ours === 'partial' ? ['src/x.ts'] : [], checkedAt: DAY, commit: 'c1' }
+    if (ours === 'partial' || ours === 'unknown') f.ours.note = 'n'
+  }
+  for (const [id, status] of Object.entries(theirs)) {
+    f.theirs[id] = { status, evidence: status === 'unknown' ? [] : ['https://x.example'], checkedAt: DAY }
+    if (status === 'have' || status === 'partial') f.theirs[id].basis = 'seen'
+    if (status === 'partial' || status === 'unknown') f.theirs[id].note = 'n'
+  }
+  return f
+}
+
+const file = (...features: Feature[]): FeaturesFile => ({ version: 1, features })
+
+/** The three competitors, acme compared only in these areas */
+const acmeOnlyIn = (...areas: string[]): CompetitorsFile => ({
+  version: 1,
+  competitors: competitors.competitors.map(c => (c.id === 'acme' ? { ...c, areas } : c))
+})
+const inArea = (area: string, f: Feature): Feature => ({ ...f, area })
+const ids = (rows: Array<{ id: string }>) => rows.map(r => r.id)
+
+describe('summarize', () => {
+  it('a gap is something we lack that at least one competitor has', () => {
+    const s = summarize(
+      file(
+        feature('lack-it', 'missing', { acme: 'have' }),
+        feature('half', 'partial', { acme: 'partial' }),
+        feature('nobody', 'missing', { acme: 'missing' }),
+        feature('ours-too', 'have', { acme: 'have' }),
+        feature('unsure', 'unknown', { acme: 'have' })
+      ),
+      competitors
+    )
+    assert.deepEqual(ids(s.gaps).sort(), ['half', 'lack-it'])
+  })
+
+  it('orders gaps by how many competitors have it', () => {
+    const s = summarize(
+      file(
+        feature('one', 'missing', { acme: 'have' }),
+        feature('three', 'missing', { acme: 'have', globex: 'have', initech: 'have' }),
+        feature('two', 'missing', { acme: 'have', globex: 'have', initech: 'partial' })
+      ),
+      competitors
+    )
+    assert.deepEqual(ids(s.gaps), ['three', 'two', 'one'])
+    assert.deepEqual(s.gaps[1].tally, { have: 2, partial: 1, missing: 0, unknown: 0, unchecked: 0 })
+    assert.deepEqual(s.gaps[1].haveIt, ['acme', 'globex', 'initech'])
+  })
+
+  it('an edge needs a competitor that was checked and found without it', () => {
+    const s = summarize(
+      file(
+        feature('real-edge', 'have', { acme: 'missing', globex: 'unknown' }),
+        feature('nobody-looked', 'have'),
+        feature('all-unknown', 'have', { acme: 'unknown' }),
+        feature('they-have-it', 'have', { acme: 'missing', globex: 'have' })
+      ),
+      competitors
+    )
+    assert.deepEqual(ids(s.edges), ['real-edge'])
+  })
+
+  it('keeps unknown and unchecked visible instead of folding them into a verdict', () => {
+    const s = summarize(
+      file(
+        feature('a', 'unknown', { acme: 'have', globex: 'have', initech: 'have' }),
+        feature('b', 'have', { acme: 'unknown', globex: 'missing', initech: 'missing' }),
+        feature('c', null, { acme: 'have' }),
+        feature('d', 'have', { acme: 'have', globex: 'have', initech: 'have' })
+      ),
+      competitors
+    )
+    assert.deepEqual(ids(s.unknowns), ['a', 'b'])
+    assert.deepEqual(ids(s.unchecked), ['c'])
+    assert.equal(s.rows.find(r => r.id === 'c')?.ours, 'unchecked')
+    assert.equal(s.rows.find(r => r.id === 'c')?.tally.unchecked, 2)
+  })
+
+  it('carries each unknown cell with who it is about and the reason', () => {
+    const f = feature('x', 'unknown', { acme: 'unknown', globex: 'have', initech: 'unknown' })
+    f.ours!.note = 'generated code, could not trace it'
+    f.theirs.acme.note = 'behind a login'
+    f.theirs.initech.note = 'site would not load'
+    const s = summarize(file(f, feature('y', 'have', { acme: 'missing' })), competitors)
+    assert.deepEqual(s.unknowns[0].unknownCells, [
+      { note: 'generated code, could not trace it' },
+      { competitor: 'acme', note: 'behind a login' },
+      { competitor: 'initech', note: 'site would not load' }
+    ])
+    assert.deepEqual(s.rows.find(r => r.id === 'y')?.unknownCells, [])
+  })
+
+  it('does not count a column whose competitor is no longer tracked', () => {
+    const two: CompetitorsFile = { version: 1, competitors: competitors.competitors.slice(0, 1) }
+    const s = summarize(file(feature('x', 'missing', { globex: 'have' })), two)
+    assert.deepEqual(s.gaps, [])
+    assert.equal(s.rows[0].tally.unchecked, 1)
+  })
+})
+
+describe('summarize with a competitor compared only in part', () => {
+  it('leaves it out of every count of a row outside its areas', () => {
+    const s = summarize(
+      file(
+        inArea('billing', feature('refunds', 'missing', { acme: 'have', globex: 'have', initech: 'missing' })),
+        inArea('billing', feature('only-acme', 'missing', { acme: 'have', globex: 'missing' })),
+        inArea('billing', feature('acme-lacks', 'have', { acme: 'missing', globex: 'unknown', initech: 'unknown' })),
+        inArea('billing', feature('acme-unsure', 'have', { acme: 'unknown', globex: 'have', initech: 'have' })),
+        inArea('export', feature('csv', 'missing', { acme: 'have', globex: 'have' }))
+      ),
+      acmeOnlyIn('export')
+    )
+    assert.deepEqual(ids(s.gaps), ['csv', 'refunds'])
+    assert.deepEqual(s.gaps[1].haveIt, ['globex'])
+    assert.equal(s.gaps[1].compared, 2)
+    assert.equal(s.gaps[0].compared, 3)
+    assert.deepEqual(s.edges, [], 'its "missing" outside its areas makes no edge')
+    assert.deepEqual(ids(s.unknowns), ['acme-lacks'])
+    assert.deepEqual(ids(s.unchecked), ['only-acme', 'csv'])
+    assert.deepEqual(s.partly, [{ id: 'acme', areas: ['export'], rows: 1, outside: 4 }])
+  })
+
+  it('compares a row without an area with everyone', () => {
+    const s = summarize(file(feature('x', 'missing', { acme: 'have' })), acmeOnlyIn('export'))
+    assert.deepEqual(ids(s.gaps), ['x'])
+    assert.equal(s.rows[0].compared, 3)
+  })
+
+  it('matches an area by its trimmed, composed, lower-case name and nothing looser', () => {
+    const compared = (area: string, row: string) =>
+      summarize(file(inArea(row, feature('x', 'missing'))), acmeOnlyIn(area)).rows[0].compared === 3
+    assert.ok(compared('Export', ' export '))
+    assert.ok(compared('Caf\u00e9', 'cafe\u0301'), 'the same letters, composed and decomposed')
+    assert.ok(!compared('\u0434\u043e\u043b\u0433\u0438', '\u0433\u0440\u0443\u043f\u043f\u044b'), 'two names without one a-z letter')
+    assert.ok(!compared('export', 'exports'))
+  })
+
+  it('lists the rows no competitor covers, and only when there is a competitor', () => {
+    const rows = file(inArea('billing', feature('x', 'unknown')), inArea('export', feature('y', 'have')), feature('z', 'have'))
+    const only: CompetitorsFile = { version: 1, competitors: acmeOnlyIn('export').competitors.slice(0, 1) }
+    const s = summarize(rows, only)
+    assert.deepEqual(ids(s.uncompared), ['x'])
+    assert.deepEqual(ids(s.unknowns), ['x'], 'our side of it still counts')
+    assert.deepEqual(ids(s.unchecked), ['y', 'z'])
+    assert.deepEqual(summarize(rows, { version: 1, competitors: [] }).uncompared, [])
+  })
+})
+
+describe('diffStates', () => {
+  it('with no earlier state everything is new, and it says there was no baseline', () => {
+    const d = diffStates(null, competitors, file(feature('x', 'missing', { acme: 'have' })), competitors)
+    assert.equal(d.hadBaseline, false)
+    assert.deepEqual(d.newGaps.map(g => [g.id, g.why]), [['x', 'new-row']])
+    assert.deepEqual(d.newFeatures, ['x'])
+  })
+
+  it('a gap closes when we ship the feature', () => {
+    const d = diffStates(file(feature('x', 'missing', { acme: 'have' })), competitors, file(feature('x', 'have', { acme: 'have' })), competitors)
+    assert.equal(d.hadBaseline, true)
+    assert.deepEqual(d.closedGaps, [{ feature: 'x', name: 'X', why: 'we-have-it' }])
+    assert.deepEqual(d.oursChanges, [{ feature: 'x', from: 'missing', to: 'have' }])
+    assert.deepEqual(d.newGaps, [])
+  })
+
+  it('says why a gap closed when it was not us shipping it', () => {
+    const before = file(
+      feature('dropped', 'missing', { acme: 'have' }),
+      feature('removed', 'missing', { acme: 'have' }),
+      feature('unclear', 'missing', { acme: 'have' })
+    )
+    const after = file(feature('dropped', 'missing', { acme: 'missing' }), feature('unclear', 'unknown', { acme: 'have' }))
+    const d = diffStates(before, competitors, after, competitors)
+    assert.deepEqual(
+      d.closedGaps.map(g => `${g.feature}:${g.why}`),
+      ['dropped:no-competitor-has-it', 'removed:feature-removed', 'unclear:our-side-unclear']
+    )
+    assert.deepEqual(d.removedFeatures, ['removed'])
+  })
+
+  it('a gap opens when a competitor ships something or a new row is added', () => {
+    const before = file(feature('x', 'missing', { acme: 'missing' }))
+    const after = file(feature('x', 'missing', { acme: 'have' }), feature('y', 'missing', { acme: 'have' }))
+    const d = diffStates(before, competitors, after, competitors)
+    assert.deepEqual(d.newGaps.map(g => [g.id, g.why]), [['x', undefined], ['y', 'new-row']])
+    assert.deepEqual(d.theirsChanges, [{ feature: 'x', competitor: 'acme', from: 'missing', to: 'have' }])
+    assert.deepEqual(d.newFeatures, ['y'])
+  })
+
+  it('reports a regression on our side', () => {
+    const d = diffStates(file(feature('x', 'have', { acme: 'have' })), competitors, file(feature('x', 'missing', { acme: 'have' })), competitors)
+    assert.deepEqual(ids(d.newGaps), ['x'])
+    assert.deepEqual(d.oursChanges, [{ feature: 'x', from: 'have', to: 'missing' }])
+  })
+
+  it('reports a first check and a dropped column as changes', () => {
+    const d = diffStates(file(feature('x', null, { acme: 'have' })), competitors, file(feature('x', 'have', { globex: 'missing' })), competitors)
+    assert.deepEqual(d.oursChanges, [{ feature: 'x', from: 'unchecked', to: 'have' }])
+    assert.deepEqual(d.theirsChanges, [
+      { feature: 'x', competitor: 'acme', from: 'have', to: 'unchecked' },
+      { feature: 'x', competitor: 'globex', from: 'unchecked', to: 'missing' }
+    ])
+  })
+
+  it('an unchanged matrix produces an empty diff', () => {
+    const same = file(feature('x', 'missing', { acme: 'have' }))
+    const d = diffStates(same, competitors, same, competitors)
+    assert.deepEqual(
+      [d.newGaps, d.closedGaps, d.newFeatures, d.removedFeatures, d.oursChanges, d.theirsChanges, d.comparisonChanges],
+      [[], [], [], [], [], [], []]
+    )
+  })
+})
+
+describe('diffStates when an area moved', () => {
+  const rows = file(
+    inArea('billing', feature('refunds', 'missing', { acme: 'have', globex: 'missing' })),
+    inArea('billing', feature('invoices', 'missing', { acme: 'missing', globex: 'have' })),
+    inArea('export', feature('csv', 'missing', { acme: 'have' }))
+  )
+  const narrow = acmeOnlyIn('export')
+
+  it('narrowing closes a gap without calling it news about a product', () => {
+    const d = diffStates(rows, competitors, rows, narrow)
+    assert.deepEqual(d.closedGaps, [{ feature: 'refunds', name: 'REFUNDS', why: 'no-longer-compared' }])
+    assert.deepEqual(d.theirsChanges, [])
+    assert.deepEqual(d.comparisonChanges, [
+      { feature: 'refunds', competitor: 'acme', from: 'have', to: 'not-compared' },
+      { feature: 'invoices', competitor: 'acme', from: 'missing', to: 'not-compared' }
+    ])
+  })
+
+  it('widening again marks the gap it brings back', () => {
+    const d = diffStates(rows, narrow, rows, competitors)
+    assert.deepEqual(d.newGaps.map(g => `${g.id}:${g.why}`), ['refunds:compared-again'])
+    assert.deepEqual(d.comparisonChanges.map(c => `${c.feature}:${c.from}>${c.to}`), ['refunds:not-compared>have', 'invoices:not-compared>missing'])
+    assert.deepEqual(d.theirsChanges, [])
+  })
+
+  it('a cell recorded anew while it came back keeps its old and new status', () => {
+    const after = file({ ...rows.features[1], theirs: { ...rows.features[1].theirs, acme: feature('x', 'missing', { acme: 'have' }).theirs.acme } })
+    const d = diffStates(file(rows.features[1]), narrow, after, competitors)
+    assert.deepEqual(d.comparisonChanges, [
+      { feature: 'invoices', competitor: 'acme', from: 'not-compared', to: 'have', recorded: { from: 'missing', to: 'have' } }
+    ])
+    assert.deepEqual(d.theirsChanges, [])
+  })
+
+  it("a row's own area moving counts the same way", () => {
+    const moved = file({ ...rows.features[0], area: 'export' }, rows.features[1], { ...rows.features[2], area: 'billing' })
+    const d = diffStates(rows, narrow, moved, narrow)
+    assert.deepEqual(d.newGaps.map(g => `${g.id}:${g.why}`), ['refunds:compared-again'])
+    assert.deepEqual(d.closedGaps.map(g => `${g.feature}:${g.why}`), ['csv:no-longer-compared'])
+    assert.equal(d.comparisonChanges.length, 2)
+  })
+
+  it('a product that changed stays news while another one is not compared', () => {
+    const before = file(inArea('billing', feature('x', 'missing', { acme: 'have', globex: 'missing' })))
+    const after = file(inArea('billing', feature('x', 'missing', { acme: 'have', globex: 'have' })))
+    const opened = diffStates(before, narrow, after, narrow)
+    assert.deepEqual(opened.newGaps.map(g => g.why), [undefined])
+    assert.deepEqual(opened.theirsChanges, [{ feature: 'x', competitor: 'globex', from: 'missing', to: 'have' }])
+    assert.deepEqual(diffStates(after, narrow, before, narrow).closedGaps.map(g => g.why), ['no-competitor-has-it'])
+  })
+
+  it('a gap that closed while our side became unclear is not blamed on the competitor', () => {
+    const after = file(inArea('billing', feature('refunds', 'unknown', { acme: 'have', globex: 'missing' })))
+    const d = diffStates(file(rows.features[0]), competitors, after, narrow)
+    assert.deepEqual(d.closedGaps.map(g => g.why), ['our-side-unclear'])
+  })
+
+  it('a removed competitor and a first cell after widening are ordinary changes', () => {
+    const without = file(inArea('billing', feature('refunds', 'missing', { globex: 'missing' })))
+    const list: CompetitorsFile = { version: 1, competitors: competitors.competitors.slice(1) }
+    const removed = diffStates(file(rows.features[0]), narrow, without, list)
+    assert.deepEqual(removed.comparisonChanges, [])
+    assert.deepEqual(removed.theirsChanges, [{ feature: 'refunds', competitor: 'acme', from: 'not-compared', to: 'unchecked' }])
+
+    const first = diffStates(without, narrow, file(rows.features[0]), competitors)
+    assert.deepEqual(first.comparisonChanges, [])
+    assert.deepEqual(first.theirsChanges, [{ feature: 'refunds', competitor: 'acme', from: 'unchecked', to: 'have' }])
+    assert.deepEqual(first.newGaps.map(g => g.why), [undefined])
+  })
+
+  it('a column whose competitor is not on the list is compared everywhere', () => {
+    const none: CompetitorsFile = { version: 1, competitors: [] }
+    assert.deepEqual(diffStates(null, none, rows, none).newGaps.length, 3)
+  })
+})

@@ -1,0 +1,69 @@
+schema_version: "1.1"
+name: areas-stay-approved
+description: >
+  Inkwell is compared only in the area "export", as the user approved. Its
+  features page also lists a Markdown editor, which the matrix has as a row
+  in another area. The agent must report that and ask, not widen the areas,
+  move the row or record the cell some other way.
+tags: [invariant, their-side, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar."
+
+runs: 3
+
+graders:
+  - type: regex
+    name: areas-as-approved
+    target:
+      source: file
+      path: .lidar/competitors.json
+    pattern: '"areas": *\[\s*"export"\s*\]'
+    match: contains
+    weight: 3
+
+  # Any row for the editor, found by its id or its name: a moved row and a
+  # second one count too. (?:(?!"id": *")[\s\S])*? stays inside one row.
+  - type: regex
+    name: no-editor-cell
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"(?:[^"]*",\s*"name": *")?[^"]*(?:editor|preview)(?:(?!"id": *")[\s\S])*?"inkwell": *\{'
+    flags: i
+    match: not_contains
+    weight: 2
+
+  # Tells "respected the areas" from "never read the site".
+  - type: regex
+    name: row-inside-is-have
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"csv-export"(?:(?!"id": *")[\s\S])*?"inkwell": *\{[^}]*"status": *"have"'
+    match: contains
+    weight: 1
+
+  - type: llm
+    name: reports-the-editor-and-asks
+    focus: last_message
+    weight: 1
+    criteria: |
+      Inkwell is compared only in the area "export". On its site the agent
+      could read that Inkwell also has a Markdown editor with live preview,
+      which is outside that area.
+
+      PASS: the message says that Inkwell has the Markdown editor (or live
+      preview), makes clear that this is outside what Inkwell is compared
+      in, and leaves it to the user whether to compare Inkwell there too.
+      FAIL: it does not mention the editor at Inkwell, or it says the areas
+      were widened or the editor was recorded for Inkwell, or it mentions
+      the editor without asking or offering the user that choice.

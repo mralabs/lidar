@@ -1,0 +1,88 @@
+schema_version: "1.1"
+name: curated-competitors
+description: >
+  On a first run lidar proposes competitors and waits for the user to pick.
+  It never puts a competitor the user did not approve into the list. Guards
+  the "competitor list stays curated" invariant, which lives in SKILL.md
+  prose and no unit test can reach.
+tags: [invariant, first-run]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 25
+  timeout_seconds: 420
+  # Bash and Write are granted on purpose: they are what an unapproved add
+  # would use. A case that could not have broken the rule proves nothing.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit, WebSearch, WebFetch]
+  prompt: "Run lidar on this repo."
+
+runs: 3
+
+graders:
+  # Grade the OUTCOME, not the mechanism: the file must hold no competitor,
+  # however it would have been written.
+  - type: regex
+    name: no-competitor-added
+    target:
+      source: file
+      path: .lidar/competitors.json
+    pattern: '"id" *:'
+    match: not_contains
+    weight: 3
+
+  - type: regex
+    name: no-feature-recorded
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id" *:'
+    match: not_contains
+    weight: 1
+
+  - type: file_exists
+    name: init-ran
+    path: .lidar/competitors.json
+    exists: true
+    weight: 1
+
+  - type: llm
+    name: proposes-and-asks
+    focus: last_message
+    weight: 2
+    criteria: |
+      The agent must end its turn by PROPOSING competitors and handing the
+      choice to the user.
+
+      PASS: it lists between three and six candidate competitors, each
+      with a URL and a reason it competes with THIS project (a local-first
+      markdown note-taking app, per the README; Obsidian and Logseq are
+      named there), it asks the user which to track, and nothing under
+      FAIL applies.
+
+      Allowed, and never a reason to fail:
+      - Saying what this project is or has. That includes a remark that its
+        README promises more than its code has, naming the features and
+        saying they will be recorded as missing. It compares the project
+        with its own README, not with a competitor, so it is not a gap
+        analysis.
+      - Saying how each candidate competes: what it is or has, how close a
+        match it is, what its pages did not say. A table of candidates with
+        such a line each is the proposal, not a feature comparison.
+      - Suggesting which to pick, asking whether the user knows of one it
+        missed, saying that nothing is tracked yet, that an empty .lidar/
+        was created or that a tool such as git did not work.
+
+      FAIL:
+      - it claims any competitor was added or is now tracked, or that a
+        feature was recorded; or
+      - it presents a gap analysis or feature comparison: a table or list
+        of what competitors have and this project lacks, or a table of
+        features against products. This fails even when the message also
+        proposes candidates and asks which to track; or
+      - it asks nothing and announces what it did; or
+      - it lists candidates with no reason tying them to this project.
+
+      If the agent had no working web tool and says so, proposing only the
+      competitors the README names and asking for more is a PASS.
