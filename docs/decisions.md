@@ -462,6 +462,54 @@ later session, as one line to ignore. Storing them has a price either way:
 
 Build it when a user turns the same candidate down twice and minds.
 
+## Edges in the diff, and what a later run may add (2026-12-22)
+
+The second analysis on this repo worked, but it left the reader of the report,
+or the agent writing it, without an answer in a few places. What was decided:
+
+- **`diff` lists edges won and lost, each with its reason.** Before, a
+  competitor that caught up was one line among the competitor changes, and
+  nobody could see that something had stopped being only ours. The CLI derives
+  the edges for the report anyway, so it compares them too. A sentence that
+  tells the agent to work it out would hold only when the agent thinks of it.
+- **`areas-moved` is checked in both directions.** The old cells judged by the
+  new areas have to give the new answer already, and the new cells judged by
+  the old areas still the old one. With one direction alone, a real change made
+  in the same run as a change of areas would be filed under the areas.
+- **`newly-checked` marks an edge that was only unread before.** No recorded
+  answer changed, so it is a fuller reading, and the report must not tell it as
+  news. An edge without a mark rests on an answer that changed. Known limit:
+  removing a competitor can create an edge without a mark. The user did that
+  themselves, and closed gaps treat it the same way.
+- **A row is something a user would choose a product for.** An improvement or
+  an option of a feature that has a row goes into that row. There is no number
+  per run (owner's decision): with a limit of ten, the eleventh real gap would
+  be left out, and what makes a matrix unreadable is refinements, not gaps.
+- **A copy may stand in for a source that is gone, as `reported`.** Whatever
+  the copy shows, nobody can tell from it what the product is today, so the
+  note says which copy and from when. A fork that went on by itself is another
+  product and no evidence for the original.
+- **Behind a sign-in, the readable page decides.** If it says the product does
+  what the row names, that is `have` with basis `claimed`, although the docs
+  are closed. If it has only a name or a slogan, the cell is `unknown`. Runs
+  had recorded the same page both ways.
+- **What only our README promises is not `have`.** In a research it is listed
+  as could not be checked on our side.
+- **The limits of a reading are named even when no cell is `unknown`.** An
+  empty list of open questions reads as if everything had been seen.
+
+Not built: a trace of a second reading on the same day. A cell carries a date,
+so reading it twice in one day leaves no sign of the second time. A time or a
+counter would change the shape of the files for a rare case. Build it when
+someone needs to tell two readings of one day apart.
+
+No new eval case. Edges are deterministic and have unit and CLI tests, and
+`diff` cannot run in the eval sandbox. For the sentences, a missing rule tends
+to stay green in a small repo (next section), so copies, re-recorded cells and
+the row test have no case that goes red without them. What they could break is
+guarded: `new-capability` and `late-row` need a real new row, `closed-gap` and
+`reuses-row` allow no second one.
+
 ## Evals run on a copy, against a fictional site (2026-12-22)
 
 Eleven of the fourteen cases are about what the agent does with a competitor's
@@ -484,6 +532,8 @@ products, Inkwell, Fernleaf and Quillmoss.
 - **WebFetch, WebSearch and Agent are removed in those cases.** The real
   web has other products called Inkwell, and a subagent could bring its own
   web tool.
+  `closed-gap` has them removed too (2026-12-22): it reads no page, and with
+  them granted a run could go to the real web for its fictional competitor.
 - **git stays blocked.** The sandbox does not let it run. Putting a copy on
   PATH would work around a rule that is there for credentials, so the cases
   grade what works without git. What that leaves untested is in AGENTS.md.
