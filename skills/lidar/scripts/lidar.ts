@@ -584,6 +584,11 @@ function cmdDiff(args: string[]): void {
       'diff compares against the matrix git has committed, and that is out of reach here: this is not a git repo, or git could not run or read it'
     )
   }
+  // show() answers null for an unknown ref and for a missing file alike. Only
+  // the default HEAD may be unknown: a repo without a commit has no last run.
+  if (values.since !== undefined && !git.knows(ref)) {
+    throw new Error(`--since ${ref}: git knows no commit by that name here`)
+  }
   const before = git.show(ref, FEATURES_REL)
   // A corrupt committed matrix throws here, on purpose: comparing against
   // "nothing" instead would report every row as new.

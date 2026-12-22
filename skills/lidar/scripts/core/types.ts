@@ -82,6 +82,8 @@ export interface GitInfo {
    * files included. null when git does not know the commit.
    */
   changedSince(commit: string): string[] | null
+  /** Whether git can resolve `ref` to a commit */
+  knows(ref: string): boolean
   /** Contents of `path` at `ref`, or null when it does not exist there */
   show(ref: string, path: string): string | null
 }

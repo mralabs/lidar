@@ -42,7 +42,11 @@ export function createGitInfo(cwd: string, run: GitRunner = defaultRunner(cwd)):
   const inside = run(['rev-parse', '--is-inside-work-tree'])
   if (inside === null || inside.trim() !== 'true') return null
 
+  const knows = (ref: string): boolean => run(['cat-file', '-e', `${ref}^{commit}`]) !== null
+
   return {
+    knows,
+
     head(): string | null {
       const out = run(['rev-parse', '--verify', 'HEAD'])
       return out === null ? null : out.trim()
@@ -51,7 +55,7 @@ export function createGitInfo(cwd: string, run: GitRunner = defaultRunner(cwd)):
     changedSince(commit: string): string[] | null {
       // A commit that was rebased away, or that a shallow clone never had,
       // is "unknown", which is a different answer from "nothing changed".
-      if (run(['cat-file', '-e', `${commit}^{commit}`]) === null) return null
+      if (!knows(commit)) return null
       // --no-renames: a moved file must show up under its OLD path too, or
       // a row whose evidence was renamed would look untouched.
       // --relative: evidence paths are relative to where lidar runs.

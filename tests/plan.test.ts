@@ -41,6 +41,7 @@ function fakeGit(changed: Record<string, string[]>, head: string | null = 'c9'):
   return {
     head: () => head,
     changedSince: commit => (commit in changed ? changed[commit] : null),
+    knows: () => true,
     show: () => null
   }
 }
