@@ -374,8 +374,8 @@ Write these parts, in this order:
    "X has, you do not" and "You have, X does not", at most three points in
    each, the most telling ones; at most two when you tell five competitors or
    more. A direction with nothing in it is left out.
-   - A point says what they do exactly, with the link; what this project does
-     today; what the difference means for its user. A feature explained under
+   - A point says all three: what they do exactly, with the link; what this
+     project does today; what the difference means for its user. A feature explained under
      an earlier competitor takes one line. Every point under "X has, you do
      not" has its own link, a one-line point too, even when all of them come
      from one page: a link in the line about the product does not count.
@@ -402,8 +402,8 @@ Write these parts, in this order:
    advice, from the comparison above and your README. I did not estimate
    effort." Each says **why** (who has it, and how it fits what this project
    says it is for) and **where** it would go here.
-   - An item is a feature from the comparison, not a bug you met in our code.
-     Use only recorded cells and this project's own documents. The number of
+   - An item starts from a recorded cell or this project's own documents, not
+     from a bug you met while reading the code. The number of
      competitors alone is no reason, and "1 of 1" is weak pressure.
    - If part 3 does not tell the feature in this run, tell the whole point
      here: what they do, with the link, what this project does, what it means.
