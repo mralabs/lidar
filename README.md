@@ -1,6 +1,13 @@
 # lidar
 
-Competitive feature gap analysis for a repo, kept as state.
+[![CI](https://github.com/mralabs/lidar/actions/workflows/ci.yml/badge.svg)](https://github.com/mralabs/lidar/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Agent skill for competitive feature gap analysis of a repo, kept as state.
+
+Works with any agent supporting the [Agent Skills spec](https://agentskills.io):
+Claude Code, Codex, Cursor, Gemini CLI, Copilot, OpenCode and more. So far
+it has been run in Claude Code and Codex; the others install the same files.
 
 Ask an agent "what are we missing compared to our competitors" and you get
 a report. Ask again next month and you get another report, with a
@@ -21,19 +28,56 @@ follows what tools release, lidar compares what products can do.
 
 ## Install
 
-```bash
-gh skill install mralabs/lidar lidar
-```
+lidar runs on your machine, inside a repo. It needs Node ≥ 22.18 or
+[bun](https://bun.sh), whichever is already installed, and an agent that
+can run shell commands and read web pages (fetch, search or a browser).
+Find your app below.
 
-Or as a Claude Code plugin from the mralabs catalog:
+| You use | Install |
+|---|---|
+| Claude Code (terminal or desktop app) | Plugin, see [Claude Code](#claude-code) |
+| Codex (CLI or desktop app) | `gh skill install mralabs/lidar lidar --agent codex` |
+| Cursor, Gemini CLI, GitHub Copilot, OpenCode | `gh skill install mralabs/lidar lidar --agent <agent>`, see [Other agents](#other-agents) |
+| An app that runs Claude Code or Codex for you | Install for the agent it runs |
+
+### Claude Code
 
 ```
 /plugin marketplace add mralabs/claude-plugins
 /plugin install lidar@mralabs
 ```
 
-Needs node ≥ 22.18 or bun, and nothing else. The agent you run it with
-needs a way to read web pages (fetch, search or a browser).
+Local sessions in the Claude desktop app read the same `~/.claude` as the
+terminal, so a plugin installed there is already available.
+
+### Other agents
+
+Through the GitHub CLI:
+
+```bash
+gh skill install mralabs/lidar lidar                       # interactive, pick your agent
+gh skill install mralabs/lidar lidar --agent codex
+gh skill install mralabs/lidar lidar --agent cursor
+gh skill install mralabs/lidar lidar --agent gemini-cli
+gh skill install mralabs/lidar lidar --agent github-copilot
+gh skill install mralabs/lidar lidar --agent opencode
+gh skill install mralabs/lidar lidar --agent claude-code   # skill only, no plugin
+# gh skill install --help lists the other agents
+```
+
+This installs into the current repo; add `--scope user` to install for
+every repo. In a repo, Codex, Cursor, Gemini CLI, Copilot and OpenCode all
+read `.agents/skills/`, so one install there serves all of them.
+
+Requires `gh` ≥ 2.90, the release that introduced `gh skill`. Before you
+run `gh skill update`, get ≥ 2.106: older versions could update a skill
+from a different repository with the same skill name
+([GHSA-q2rq-2r2v-2jm5](https://github.com/cli/cli/security/advisories/GHSA-q2rq-2r2v-2jm5)).
+No `gh`? Copying this repo's `skills/lidar/` into your agent's skills
+directory works the same.
+
+Not supported: uploading lidar as a skill to claude.ai chat. It needs a
+local repo for `.lidar/` and node or bun to run.
 
 ## Use
 
@@ -43,6 +87,9 @@ In the repo you want analysed:
   changed and reports.
 - `/lidar acme.com` or "compare us with Acme" — adds that competitor and
   analyses it.
+
+In Codex, type `$lidar` instead of `/lidar`. In any agent, asking "what are
+we missing compared to our competitors?" should start it too.
 
 After a run, commit `.lidar/`. The next run measures change against what
 git has.
