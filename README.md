@@ -103,18 +103,26 @@ git has.
 
 ## What a run tells you
 
-- **Gaps**: features a competitor has and you lack, most widespread
-  first.
-- **Edges**: features you have that no checked competitor does.
-- **Unknown**: what could not be established, with the reason. A checkout
-  behind a login is unknown, not missing.
-- **Since last time**: which gaps opened and which closed, and which edges
-  you won or lost, with the reason.
+One answer, in this order:
+
+- **The result**, in two or three sentences.
+- **What changed since last time**: which gaps opened and which closed, and
+  which things only you had no longer are, with the reason. Later runs only.
+- **Each competitor**: what it has and you do not, and what you have and it
+  does not, at most three points each way. A point says what they do, with
+  the link, what you do today, and what the difference means for your user.
+- **The counts**: how many gaps there are, and how many features could not be
+  verified. A checkout behind a login is unknown, not missing.
+- **What it would not add**, and why.
+- **What it would add**: at most five things, in order, each with a reason
+  and a place in your code.
+
+To see every gap and everything that could not be verified, say "show the
+full lists".
 
 A competitor can cover only part of what you do. Tell the agent which areas
-to compare it in, and the report leaves it out of the counts of every other
-row and says so at the top. Rows that no competitor covers get their own
-list.
+to compare it in. The report leaves it out of the counts of every other
+feature and says so, with that competitor and next to the counts.
 
 ## How it keeps runs cheap
 
@@ -129,7 +137,8 @@ re-read when the last look is older than 30 days, or when you ask.
 - Logging in, signing up or ordering on a competitor's site.
 - Visiting the web from its own scripts. The CLI only records and checks
   what the agent found.
-- Deciding what you should build. Not every gap is worth closing.
+- Deciding what you build. It recommends, from the comparison and your own
+  docs; you decide. It does not know what your users ask for.
 
 ## State
 

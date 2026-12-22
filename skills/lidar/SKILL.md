@@ -1,7 +1,7 @@
 ---
 name: lidar
 license: MIT
-description: Competitive feature gap analysis for this repo — keeps an approved list of competitors and a feature matrix checked against THIS project's code, and on each run reports what is missing, what closed and what could not be verified. Use for "/lidar", "/lidar <product or URL>" (compares with it and asks before tracking it), "/lidar discover" or "find new competitors" (proposes ones not tracked yet), "track X", "what are we missing", "compare us with X", "feature parity", "gap analysis", or when the user names a competitor or pastes a competitor's URL.
+description: Competitive feature gap analysis for this repo — keeps an approved list of competitors and a feature matrix checked against THIS project's code, and on each run reports how each competitor differs, what changed and what it would add. Use for "/lidar", "/lidar <product or URL>" (compares with it and asks before tracking it), "/lidar discover" or "find new competitors" (proposes ones not tracked yet), "track X", "what are we missing", "what should we add", "compare us with X", "feature parity", "gap analysis", or when the user names a competitor or pastes a competitor's URL.
 ---
 
 # lidar
@@ -32,17 +32,20 @@ show the user the message.
 
 Then take the first line that fits the request:
 
-1. **The user asks for new competitors** (`/lidar discover`, "find new
+1. **The user asks for the full lists behind a report** ("show the full
+   lists", "show all gaps", "what could not be verified?") →
+   [The full lists](#the-full-lists).
+2. **The user asks for new competitors** (`/lidar discover`, "find new
    competitors") → [Propose competitors](#propose-competitors).
-2. **The user says to track or add one** ("track X", "add X", a pick from
+3. **The user says to track or add one** ("track X", "add X", a pick from
    your proposal) → that is the approval, so do not ask again:
    [Track a competitor](#track-a-competitor).
-3. **The user names a product or gives a URL** (`/lidar X`, "compare us
+4. **The user names a product or gives a URL** (`/lidar X`, "compare us
    with X") → if it is tracked, [the analysis run](#the-analysis-run) for its
    column only. If not, [Research](#research-a-product-that-is-not-tracked):
    a name is a question about the product, not an approval to track it.
-4. **The list is empty** → [Propose competitors](#propose-competitors).
-5. **Otherwise** → [The analysis run](#the-analysis-run).
+5. **The list is empty** → [Propose competitors](#propose-competitors).
+6. **Otherwise** → [The analysis run](#the-analysis-run).
 
 A product is tracked when its id, its name or the site of its URL is in the
 list. On a host that many products share (a store, a code host), the page has
@@ -108,7 +111,9 @@ and write no file in the repo.
    not be checked on our side, and say that only the README says so. Without a
    matrix, list our capabilities from the code as step 2 of the analysis run
    says, in your answer only.
-4. **Answer**, leaving out a list that is empty:
+4. **Answer**, leaving out a list that is empty. A point in the first and the
+   third list has the form of a point in [the report](#4-report): what they
+   do, with the link; what this project does today; what it means for its user.
    - the product, its URL, and one line on why it competes with this project;
    - what they have and we do not, each with the URL you read;
    - what both have, each with the URL you read;
@@ -119,7 +124,8 @@ and write no file in the repo.
      such a row as something they lack.
 
    Where one side has a feature only in part, mark it as partial in the list it
-   is in and say what is missing.
+   is in and say what is missing. Recommend nothing here: the advice comes
+   with the report after a yes.
 5. **Ask, and end your turn.** Say that nothing has been saved. Ask one
    question, whether to track it, and say what a yes does: it saves this
    comparison in `.lidar/`, checks the rows you did not look for, and later
@@ -215,9 +221,9 @@ record what is true now. `since` on an item is the commit it was last checked
 at: `git diff <since> --stat` shows where to look first.
 
 ```bash
-lidar.js record ours <feature> have    --evidence <path> [--evidence <path>]... [--note "<...>"]
+lidar.js record ours <feature> have    --evidence <path> [--evidence <path>]... --note "<how it works here>"
 lidar.js record ours <feature> partial --evidence <path> --note "<what is missing>"
-lidar.js record ours <feature> missing [--note "<where you looked>"]
+lidar.js record ours <feature> missing --note "<what this project does instead; where you looked>"
 lidar.js record ours <feature> unknown --note "<what stopped you>"
 ```
 
@@ -225,12 +231,17 @@ Evidence is a file or directory in this repo, relative to the root, with
 no line number. Record only what you read: if you did not open the code,
 the status is `unknown`.
 
+The report is written from the notes, so each says in a few words what a
+reader needs: on `have`, on either side, how the feature works there (the
+command, the menu, what comes out); on our `missing`, what this project does
+instead.
+
 Record more than a few cells, of either side, in one call:
 
 ```bash
 lidar.js record --from - <<'JSON'
 [
-  { "feature": "csv-export", "status": "have", "evidence": ["src/export.ts"] },
+  { "feature": "csv-export", "status": "have", "evidence": ["src/export.ts"], "note": "`export-csv <note> <out>` saves the tables of a note" },
   { "feature": "csv-export", "competitor": "acme", "status": "partial", "evidence": ["https://…"], "basis": "seen", "note": "<what is missing>" }
 ]
 JSON
@@ -251,7 +262,7 @@ below, what to do with a page that ends early, and the rules "Unknown",
 file. It records nothing and hands back a JSON array, one object per finding
 on an existing row: `feature` (row id), `competitor` (id), `status`,
 `evidence` (the exact URLs it opened), `basis` (only with `have` and
-`partial`), `note`; a field with nothing to say is left out. That is the
+`partial`), `note` (on `have`: how the feature works there, in a few words); a field with nothing to say is left out. That is the
 array `record --from` reads (step 2). Outside the array,
 two lists: findings that match none of its rows (a proposed name and the same facts),
 and rows it did not look for. You match names to rows, add rows and record;
@@ -264,7 +275,7 @@ For each `theirs` item, fetch the competitor's own pages: features, docs,
 help centre, pricing, changelog. Then record:
 
 ```bash
-lidar.js record theirs <feature> <competitor> have    --evidence <url> --basis <seen|claimed|reported> [--note "<...>"]
+lidar.js record theirs <feature> <competitor> have    --evidence <url> --basis <seen|claimed|reported> --note "<how it works there>"
 lidar.js record theirs <feature> <competitor> partial --evidence <url> --basis <...> --note "<what is missing>"
 lidar.js record theirs <feature> <competitor> missing --evidence <url-you-checked> [--evidence <url>]... [--note "<...>"]
 lidar.js record theirs <feature> <competitor> unknown --note "<what stopped you>"
@@ -289,7 +300,9 @@ note alone says it. A fork that went on by itself is another product, and no
 evidence for the original. Tell the user that the original is gone.
 
 A cell you read again, on either side, is recorded again even when nothing
-changed: its date says when somebody last looked.
+changed: its date says when somebody last looked. Reading it again means
+checking whether its status still holds; passing the same files on the look for
+new features is not that, and leaves the cell as it is.
 
 A page that ends early has not been read yet. Before you record `unknown` or
 `missing` from it, look for the rest: your tool's next part, the text behind
@@ -325,15 +338,25 @@ stop early, tell the user how many cells were not checked.
 ### 4. Report
 
 ```bash
-lidar.js diff      # what changed since the matrix git has committed
-lidar.js report    # gaps, edges, unknowns
+lidar.js diff                       # what changed since the matrix git has committed
+lidar.js report                     # gaps, edges, unknowns: the numbers
+lidar.js report --competitor <id>   # one competitor, both directions, with notes and links
 ```
 
-Tell the user, in this order:
+Run the last one for each competitor that part 3 tells. The user reads one
+answer and decides from it what to build, so every point is concrete and the
+advice comes last. If a cell you are about to tell has no note on how the
+feature works, open its page or the code again and record the cell with one.
+If the page does not load, the recorded cell stays as it is.
 
-1. **What changed since last time**: new gaps, gaps that closed and why, edges
-   won, and edges lost: say who has it now, or what else ended it.
-   On a first run there is no "last time"; skip this and say so.
+Write these parts, in this order:
+
+1. **Result.** Two or three sentences: where this project stands, what you
+   would add first, what only it has. On a first run, one more sentence:
+   there is no "since last time" yet.
+2. **What changed since last time**, on later runs only: new gaps, gaps that
+   closed and why, edges won, and edges lost: say who has it now, or what
+   else ended it. When nothing changed, say so in one sentence.
    `no-longer-compared`, `compared-again` and `areas-moved`: the areas moved,
    no product did.
    But a status change printed under such a count (`recorded` in the JSON) is
@@ -344,26 +367,111 @@ Tell the user, in this order:
    A changed competitor cell, or a gap or an edge it opened or closed, is news
    about the product only when the page shows that the product changed;
    otherwise say that the reading got fuller.
-2. **Gaps**, most widespread first: the feature, how many competitors have
-   it and which, how many were not checked, and where it would go here.
-   Counts are out of the competitors compared on that row: say who is
-   compared only in part, and that "1 of 1" is weak pressure.
-3. **Edges**: what this project has that no checked competitor does.
-4. **What could not be verified**, as its own list, with the reason for
-   each. Never leave this out and never fold it into the lists above.
-   When no cell is `unknown`, still name the limits of the reading: what rests
-   only on `claimed` or `reported`, a copy read in place of the original, a
-   page that did not open.
-5. **Commit `.lidar/`**: ask the user to. The next run's diff is measured
-   against what git has, so an uncommitted run is invisible to it.
-6. **Competitors you came across** that are not tracked: name, URL, why.
-   Ask whether to add them. Do not add them yourself, and do not search for
-   them here: that is what `discover` is for.
-   Then the features you found outside a competitor's areas, asked likewise.
-7. **Last line, when the user asked for a plain run** (no product named, no
-   proposal just before): "To look for competitors you do not track yet:
-   `/lidar discover`", written the way this agent calls a skill (`$lidar
-   discover` in Codex).
+3. **Each competitor**, under its own heading: one line on what it is, then
+   "X has, you do not" and "You have, X does not", at most three points in
+   each, the most telling ones; at most two when you tell five competitors or
+   more. A direction with nothing in it is left out.
+   - A point says what they do exactly, with the link; what this project does
+     today; what the difference means for its user. A feature explained under
+     an earlier competitor takes one line.
+   - Say `claimed` and `reported` in words: "their own claim", "a review says".
+   - Say it here when a competitor is compared only in part, and in which.
+   - On a later run, tell only the competitors with a change: a cell of theirs
+     changed, or our side changed so that a gap or an edge with them opened or
+     closed. When nothing changed, leave this part out. A run for a named
+     competitor tells that one in full, and no other.
+4. **One line of counts**, as `report` counts them: gaps, things only this
+   project has, features that could not be verified, features not checked yet,
+   features no competitor is compared on. Leave out a zero, never the number
+   that could not be verified when there is one. End it with: To see them
+   all, say "show the full lists".
+   Under it, in one or two sentences with no heading and no list: who is
+   compared only in part, and the limits of the reading, also when nothing is
+   `unknown`: what rests only on `claimed` or `reported`, a copy read in place
+   of the original, a page that did not open.
+5. **What I would not add**: up to three gaps, the most widespread first, each
+   with the reason. A gap that contradicts what this project says it is for
+   belongs here, however many competitors have it.
+6. **What I would add**: at most five, the first one first. Open with: "My
+   advice, from the comparison above and your README. I did not estimate
+   effort." Each says **why** (who has it, and how it fits what this project
+   says it is for) and **where** it would go here.
+   - Use only recorded cells and this project's own documents. The number of
+     competitors alone is no reason, and "1 of 1" is weak pressure.
+   - If part 3 does not tell the feature in this run, tell the whole point
+     here: what they do, with the link, what this project does, what it means.
+   - If a feature that could not be verified could change an item, name it
+     there.
+   - Fewer than five is fine. If nothing fits, say so and why.
+7. **Next**, one line: commit `.lidar/`, because the next run measures change
+   against what git has. When the user asked for a plain run (no product
+   named, no proposal just before), it goes on: "To look for competitors you
+   do not track yet: `/lidar discover`", written the way this agent calls a
+   skill (`$lidar discover` in Codex).
+   If there is something to ask, put each question on its own line before this
+   one: a competitor you came across that is not tracked (name, URL, why), a
+   feature you found outside a competitor's areas (with its URL), a competitor
+   that turned out to cover one part only. Do not add a competitor yourself,
+   and do not search for more here: that is what `discover` is for.
+
+The form is the same in every app: a title, a heading per part or competitor,
+`---` between sections, short bullets, each link on a word. No tables. Never
+list features in a sentence with commas: a bullet each. Write in the user's
+language, headings included, and in the user's words: "edge", "cell", "row"
+and "basis" stay out of it. One competitor and one recommendation, as they
+should look:
+
+```markdown
+---
+
+## Inkwell
+
+Local-first notes in plain files, for the same people as notemesh.
+
+**Inkwell has, you do not**
+
+- **Table to CSV**
+  - They: right-click a table, choose Download, get a `.csv` file ([docs](https://inkwell.example/docs/export))
+  - You: no export; `notemesh` only has `search` and `backlinks`
+  - Your user: retypes or copies a table by hand to use it in a spreadsheet
+- **Editor with live preview**
+  - They: write Markdown and see the result as you type ([features](https://inkwell.example/features), their own claim)
+  - You: no editor; notes are written in any other app
+  - Your user: needs a second app to write
+
+**You have, Inkwell does not**
+
+- **Backlinks**
+  - You: `notemesh backlinks <note>` lists the notes that link to it
+  - They: not on their features or docs pages
+  - Your user: sees where an idea is used before changing it
+
+---
+
+## What I would add
+
+My advice, from the comparison above and your README. I did not estimate effort.
+
+1. **Table to CSV**
+   - Why: Inkwell and Quillmoss both have it, and your README promises files that stay the user's own. A table that cannot leave the note breaks that promise.
+   - Where: a new command next to `search` in `src/cli.ts`
+```
+
+## The full lists
+
+Run `lidar.js report` and print the lists the user asked for, all of them for
+"the full lists". No `plan`, no reading, nothing recorded, in a later session
+too. If nothing is tracked, say so and stop.
+
+- **All gaps**, grouped by how many competitors have the feature, most first:
+  "2 of 3 competitors:", then a bullet for each feature with who has it. The
+  second number is the competitors compared on that feature.
+- **Only you have**, a bullet each.
+- **Could not be verified**, grouped by competitor (or "this product") and
+  reason: "Inkwell, its docs are behind a sign-in:", then a bullet each.
+- **Not compared with anyone** and **Not checked yet**, when there are any.
+
+Each heading carries its number. The form rules of the report hold here too.
 
 ## Rules
 
@@ -403,7 +511,8 @@ Tell the user, in this order:
   file.
 - **Not every gap should be closed.** Say which gaps look like table
   stakes (most competitors have it) and which are one competitor's
-  speciality. Do not turn the list into a roadmap unless asked.
+  speciality. The report ends with advice, not a roadmap: at most five
+  things to add, with no effort sizes and no dates.
 
 ## Out of scope
 
