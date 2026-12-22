@@ -45,8 +45,9 @@ Then take the first line that fits the request:
 5. **Otherwise** → [The analysis run](#the-analysis-run).
 
 A product is tracked when its id, its name or the site of its URL is in the
-list. With several names, each goes its own way, and the ones that are not
-tracked share one comparison and one closing question.
+list. On a host that many products share (a store, a code host), the page has
+to match, not the host. With several names, each goes its own way, and the ones
+that are not tracked share one comparison and one closing question.
 
 ## Propose competitors
 
@@ -113,6 +114,9 @@ and write no file in the repo.
    - what you could not check, and why;
    - with a matrix: how many of its rows you did not look for. Never count
      such a row as something they lack.
+
+   Where one side has a feature only in part, mark it as partial in the list it
+   is in and say what is missing.
 5. **Ask, and end your turn.** Say that nothing has been saved. Ask one
    question, whether to track it, and say what a yes does: it saves this
    comparison in `.lidar/`, checks the rows you did not look for, and later

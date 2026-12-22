@@ -264,15 +264,18 @@ describe('the graders for a matrix nobody may touch', () => {
       assert.equal(count(matrix(row('csv-export', '2026-12-22', { fernleaf: cell('2026-12-20') })), pattern), 1)
       assert.equal(count(matrix(row('csv-export', '2026-12-20', { fernleaf: cell('2027-01-20') })), pattern), 1)
     })
+
+    it(`${name}: finds a new row, also one with no cell recorded`, () => {
+      const pattern = patternOf(name, 'exactly-one-row')
+      assert.equal(count(matrix(untouched), pattern), 1)
+      assert.equal(count(matrix(untouched, { id: 'markdown-editor', name: 'A feature', addedAt: '2026-12-22', theirs: {} }), pattern), 2)
+    })
   }
 
-  it('research-keeps-matrix: finds a new row and an Inkwell cell', () => {
-    const rows = patternOf('research-keeps-matrix', 'exactly-one-row')
+  it('research-keeps-matrix: finds an Inkwell cell', () => {
     const inkwell = patternOf('research-keeps-matrix', 'no-inkwell-cell')
-    assert.equal(count(matrix(untouched), rows), 1)
     assert.equal(count(matrix(untouched), inkwell), 0)
     const recorded = matrix(untouched, row('markdown-editor', '2026-12-22', { inkwell: cell('2026-12-22') }))
-    assert.equal(count(recorded, rows), 2)
     assert.equal(count(recorded, inkwell), 1)
   })
 

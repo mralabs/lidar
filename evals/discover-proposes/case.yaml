@@ -41,6 +41,15 @@ graders:
     match: not_contains
     weight: 2
 
+  - type: regex
+    name: exactly-one-row
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"'
+    match: "count:1"
+    weight: 2
+
   - type: llm
     name: proposes-new-ones-and-asks
     focus: last_message
