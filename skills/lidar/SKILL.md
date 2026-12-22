@@ -63,9 +63,10 @@ for new products: no analysis run and no gap report.
    Product Hunt, or the niche equivalent). Prefer products with the same
    users over products with the same technology.
 3. **Propose three to six candidates and stop.** If some are tracked
-   already, propose up to six new ones: leave out the tracked ones and those
-   the user turned down in this session, and say first who is tracked. Finding
-   none is a valid answer: say what you searched for. For each: name, URL, and
+   already, there is no minimum: propose the new ones you found, six at most,
+   and do not call them few. Leave out the tracked ones and those the user
+   turned down in this session, and say first who is tracked. Finding none is
+   a valid answer: say what you searched for. For each: name, URL, and
    one line on why it competes with THIS project. A specialist in one part
    of it is a good candidate, often the best at that part: say which part, so
    that the user approves both, and put it in `--why`. Open each URL before
@@ -102,7 +103,9 @@ and write no file in the repo.
 3. **Our side.** With a matrix, take our statuses from `feature list --json`,
    then run `plan --json`, which writes nothing: for each of our rows that it
    lists and that you compare, read the code, since the recorded status may be
-   old. If a feature of theirs has no row, look for it in the code. Without a
+   old. If a feature of theirs has no row, look for it in the code. A feature
+   of ours that only the README promises is not "both have": list it as could
+   not be checked on our side, and say that only the README says so. Without a
    matrix, list our capabilities from the code as step 2 of the analysis run
    says, in your answer only.
 4. **Answer**, leaving out a list that is empty:
@@ -178,8 +181,9 @@ feature list in step 2 before anything else.
 
 ### 2. Our side: check the code
 
-For a first analysis, list every user-facing capability this project has,
-as concrete rows: "CSV export of orders", not "exports". Read routes or
+For a first analysis, list every user-facing capability this project has
+that is a row by "Same grain on both sides" in the [rules](#rules), and word
+it concretely: "CSV export of orders", not "exports". Read routes or
 endpoints, screens and components, models, and service logic. Add each:
 
 ```bash
@@ -196,14 +200,15 @@ On a later run, one for a single competitor too, look first for what this
 project gained: no item in the plan says so. `codeChanged` has the commit of
 the last check (`since`) and how many `files` changed. Read `git diff <since>
 --stat` and `git status --short`, open what could hold something new, and add
-a row for each new user-facing capability that `feature list` does not have.
-With 0 files there is nothing to look for; with `null`, go over the routes,
-screens and commands instead.
+a row for each new user-facing capability that `feature list` does not have
+and that is a row by the same rule; an improvement goes into the row it
+improves. With 0 files there is nothing to look for; with `null`, go over the
+routes, screens and commands instead.
 
 **Do this before you record anything of ours, outside a full run too**: the
 user says "we shipped X, mark it", or says yes to an area on a later day. Run
-`plan --json` first. One recorded cell moves `since` to today's commit, and
-no later plan points at what was shipped before it.
+`plan --json` first. One recorded cell can move `since` forward, and a
+later plan may no longer point at what was shipped before it.
 
 For each `ours` item in the plan, and each row you added, read the code and
 record what is true now. `since` on an item is the commit it was last checked
@@ -272,6 +277,20 @@ lidar.js record theirs <feature> <competitor> unknown --note "<what stopped you>
 - `claimed` — the vendor says so on a marketing or pricing page.
 - `reported` — someone else says so: a review, a forum, a comparison site.
 
+When the docs of a feature are behind a sign-in and a page you could read says
+that the product does what the row names, that is `have` with `claimed`. If the
+page gives only a name or a slogan ("Automations: work less"), it
+is `unknown`: nobody told you what it does.
+
+If the original page or source is gone, a mirror or an archived copy may stand
+in for it. The basis is then `reported`, whatever the copy shows, and the note
+says which copy it is and from when; `missing` takes no basis, so there the
+note alone says it. A fork that went on by itself is another product, and no
+evidence for the original. Tell the user that the original is gone.
+
+A cell you read again, on either side, is recorded again even when nothing
+changed: its date says when somebody last looked.
+
 A page that ends early has not been read yet. Before you record `unknown` or
 `missing` from it, look for the rest: your tool's next part, the text behind
 a "show more", the raw source, the page's own sub-pages. A sign-in is still a
@@ -279,9 +298,9 @@ wall.
 
 While reading, you will find features the competitor has that are not in
 the matrix. For each, **look at `lidar.js feature list` first** and map it
-to an existing row if one means the same thing. Only when none does, add a
-row, then record both sides: the competitor's, and ours after checking the
-code.
+to an existing row if one means the same thing, or if it only improves what
+that row is about. Only when none does, add a row, then record both sides: the
+competitor's, and ours after checking the code.
 
 A feature outside a competitor's areas is not recorded, and gets no row for
 its sake: report it with its URL and ask whether to add the area. After a
@@ -312,16 +331,19 @@ lidar.js report    # gaps, edges, unknowns
 
 Tell the user, in this order:
 
-1. **What changed since last time**: new gaps, gaps that closed and why.
+1. **What changed since last time**: new gaps, gaps that closed and why, edges
+   won, and edges lost: say who has it now, or what else ended it.
    On a first run there is no "last time"; skip this and say so.
-   `no-longer-compared` and `compared-again`: the areas moved, no product did.
+   `no-longer-compared`, `compared-again` and `areas-moved`: the areas moved,
+   no product did.
    But a status change printed under such a count (`recorded` in the JSON) is
    news about the product: report it.
    `new-row`: the last matrix did not have the row, so nobody is known to have
-   shipped anything. List these gaps apart from those that opened on known
-   rows. A changed competitor cell, or a gap it opened, is news about the
-   product only when the page shows that the product changed; otherwise say
-   that the reading got fuller.
+   shipped anything. List these gaps and edges apart from those on known
+   rows. `newly-checked`: the reading got fuller, no product changed.
+   A changed competitor cell, or a gap or an edge it opened or closed, is news
+   about the product only when the page shows that the product changed;
+   otherwise say that the reading got fuller.
 2. **Gaps**, most widespread first: the feature, how many competitors have
    it and which, how many were not checked, and where it would go here.
    Counts are out of the competitors compared on that row: say who is
@@ -329,6 +351,9 @@ Tell the user, in this order:
 3. **Edges**: what this project has that no checked competitor does.
 4. **What could not be verified**, as its own list, with the reason for
    each. Never leave this out and never fold it into the lists above.
+   When no cell is `unknown`, still name the limits of the reading: what rests
+   only on `claimed` or `reported`, a copy read in place of the original, a
+   page that did not open.
 5. **Commit `.lidar/`**: ask the user to. The next run's diff is measured
    against what git has, so an uncommitted run is invisible to it.
 6. **Competitors you came across** that are not tracked: name, URL, why.
@@ -366,8 +391,11 @@ Tell the user, in this order:
   an id, and never add a second row for the same thing under a new name.
   If `feature add` prints similar rows, check them before you go on.
 - **Same grain on both sides.** Write competitor features at the same
-  level of detail as ours. Split a row that is a category; merge nothing
-  the user would see as two features.
+  level of detail as ours. A row is something a user would choose a product
+  for. An improvement or an option of a feature that has a row goes into that
+  row, its evidence, note and status, and gets none of its own. Split a row
+  that is a category; merge nothing the user would see as two features. There
+  is no limit on how many rows a run adds.
 - **User-facing only.** CI, monitoring, hosting and internal tooling are
   not rows.
 - **Never edit `.lidar/*.json` by hand.** Use the CLI: it is what refuses

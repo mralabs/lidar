@@ -98,8 +98,8 @@ What they do not prove:
 - **The agent's own web tool.** Cases tagged `site` read the fictional site
   through its MCP server, with WebFetch and WebSearch removed, so neither
   the choice of tool nor real pages are exercised. Only
-  `curated-competitors` reads the real web; `closed-gap` has the tools but
-  needs no page.
+  `curated-competitors` reads the real web; `closed-gap` has no web tool,
+  because it needs no page.
 - **A fresh look at competitors on request.** The agent follows the user's
   words even when SKILL.md says the opposite, so a case for it cannot go red.
 - **A yes after a research.** A case has one prompt, so what the agent

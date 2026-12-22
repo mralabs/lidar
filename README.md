@@ -108,7 +108,8 @@ git has.
 - **Edges**: features you have that no checked competitor does.
 - **Unknown**: what could not be established, with the reason. A checkout
   behind a login is unknown, not missing.
-- **Since last time**: which gaps opened and which closed.
+- **Since last time**: which gaps opened and which closed, and which edges
+  you won or lost, with the reason.
 
 A competitor can cover only part of what you do. Tell the agent which areas
 to compare it in, and the report leaves it out of the counts of every other
