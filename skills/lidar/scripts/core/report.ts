@@ -3,7 +3,7 @@
  * between two states of it.
  */
 
-import type { Competitor, CompetitorsFile, Feature, FeaturesFile, Status, TheirsCell } from './types.ts'
+import type { Competitor, CompetitorsFile, Feature, FeaturesFile, OursCell, Status, TheirsCell } from './types.ts'
 import { isCompared } from './areas.ts'
 
 export interface Tally {
@@ -141,6 +141,67 @@ export function summarize(features: FeaturesFile, competitors: CompetitorsFile):
     unknowns: rows.filter(r => r.ours === 'unknown' || r.tally.unknown > 0),
     unchecked: rows.filter(r => r.ours === 'unchecked' || r.tally.unchecked > 0)
   }
+}
+
+// ─────────────────────────────────────────────────────────────
+// One competitor
+// ─────────────────────────────────────────────────────────────
+
+/** A row with both cells in full: what a sentence about it is written from */
+export interface Pair {
+  id: string
+  name: string
+  area?: string
+  ours: OursCell
+  theirs: TheirsCell
+}
+
+/** Every row is in exactly one of the lists and counts below */
+export interface Versus {
+  competitor: Competitor
+  /** We lack it, fully or partly, and they have it, fully or partly */
+  theyHave: Pair[]
+  /** The other way round: they lack it, or have a part of what we have in full */
+  weHave: Pair[]
+  bothHave: Pair[]
+  /** Unknown on a side. The cell on the other side may be missing altogether */
+  notEstablished: Array<Omit<Pair, 'ours' | 'theirs'> & { ours: OursCell | null; theirs: TheirsCell | null }>
+  neitherHas: number
+  /** A side nobody has looked at yet, and nothing unknown on the other */
+  unchecked: number
+  /** Rows outside the areas it is compared in */
+  outside: number
+}
+
+export function versus(features: FeaturesFile, competitors: CompetitorsFile, competitorId: string): Versus {
+  const competitor = competitors.competitors.find(c => c.id === competitorId)
+  if (!competitor) throw new Error(`competitor "${competitorId}" is not tracked`)
+  const result: Versus = {
+    competitor,
+    theyHave: [],
+    weHave: [],
+    bothHave: [],
+    notEstablished: [],
+    neitherHas: 0,
+    unchecked: 0,
+    outside: 0
+  }
+  for (const feature of features.features) {
+    if (!isCompared(competitor, feature)) {
+      result.outside++
+      continue
+    }
+    const { id, name, area, ours } = feature
+    const theirs = feature.theirs[competitorId] ?? null
+    const row = { id, name, ...(area ? { area } : {}) }
+    if (ours?.status === 'unknown' || theirs?.status === 'unknown') result.notEstablished.push({ ...row, ours, theirs })
+    else if (!ours || !theirs) result.unchecked++
+    else if (weLack(ours.status) && hasIt(theirs)) result.theyHave.push({ ...row, ours, theirs })
+    else if (ours.status === 'missing') result.neitherHas++
+    else if (theirs.status === 'have') result.bothHave.push({ ...row, ours, theirs })
+    else result.weHave.push({ ...row, ours, theirs })
+  }
+  return result
 }
 
 // ─────────────────────────────────────────────────────────────

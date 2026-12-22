@@ -35,9 +35,10 @@ import {
   recordBatch,
   buildPlan,
   summarize,
+  versus,
   diffStates
 } from './core/index.ts'
-import type { Competitor, CompetitorsFile, Feature, Row, PlanItem } from './core/index.ts'
+import type { Competitor, CompetitorsFile, Feature, FeaturesFile, OursCell, TheirsCell, Row, PlanItem } from './core/index.ts'
 import { createGitInfo } from './git.ts'
 
 // ─────────────────────────────────────────────────────────────
@@ -463,11 +464,49 @@ function pressure(row: Row): string {
   return parts.join(', ')
 }
 
+function printCell(who: string, cell: OursCell | TheirsCell | null): void {
+  const basis = cell && 'basis' in cell ? ` (${cell.basis})` : ''
+  const evidence = cell && cell.evidence.length > 0 ? `  ${cell.evidence.join('  ')}` : ''
+  console.log(`    ${who}: ${cell ? cell.status : 'unchecked'}${basis}${evidence}`)
+  if (cell?.note) console.log(`      ${cell.note.replace(/\r\n?|\n/g, '\n      ')}`)
+}
+
+/** One competitor, both directions, with the notes and links a sentence about it needs */
+function reportOn(competitorId: string, features: FeaturesFile, competitors: CompetitorsFile, json: boolean): void {
+  const result = versus(features, competitors, competitorId)
+  if (json) return printJson(result)
+
+  const { competitor: c, outside } = result
+  const total = features.features.length
+  console.log(`${c.id}  ${c.name}  ${c.url}`)
+  console.log(`    ${indentRest(c.why)}`)
+  if (c.areas) console.log(`    ${comparedOnlyIn(c.areas)}`)
+  console.log(`Compared on ${total - outside} of ${plural(total, 'row')}${outside > 0 ? `: ${outside} outside its areas` : ''}`)
+  for (const [title, rows] of [
+    ['They have it, we do not', result.theyHave],
+    ['We have it, they do not', result.weHave],
+    ['Both have it', result.bothHave],
+    ['Not established', result.notEstablished]
+  ] as const) {
+    console.log('')
+    log(BLUE, `${title} (${rows.length})`)
+    for (const row of rows) {
+      console.log(`  ${row.id}  ${row.name}`)
+      printCell('theirs', row.theirs)
+      printCell('ours', row.ours)
+    }
+  }
+  console.log('')
+  console.log(`Neither has it: ${result.neitherHas}`)
+  console.log(`Not checked yet: ${result.unchecked}`)
+}
+
 function cmdReport(args: string[]): void {
-  const { values } = parseArgs({ args, options: { json: { type: 'boolean' } } })
+  const { values } = parseArgs({ args, options: { competitor: { type: 'string' }, json: { type: 'boolean' } } })
   requireInit()
   const competitors = loadCompetitors(COMPETITORS_PATH)
   const features = loadFeatures(FEATURES_PATH)
+  if (values.competitor !== undefined) return reportOn(values.competitor, features, competitors, values.json === true)
   const summary = summarize(features, competitors)
   if (values.json) return printJson(summary)
 
@@ -619,6 +658,7 @@ Run from the root of the repo being analysed. State lives in .lidar/.
                 no "competitor" = our side; the fields mean what the flags mean
   plan [--max-age <days>] [--json]       what needs checking this run (default ${DEFAULT_MAX_AGE_DAYS} days)
   report [--json]                        gaps, edges, unknowns
+  report --competitor <id> [--json]      one competitor, both directions, with notes and evidence
   diff [--since <ref>] [--json]          what changed since the committed matrix (default HEAD)
   help
 

@@ -48,13 +48,15 @@ export type { BatchCount } from './batch.ts'
 export { buildPlan, daysBetween } from './plan.ts'
 export type { Plan, PlanItem, PlanReason, PlanContext } from './plan.ts'
 
-export { summarize, diffStates } from './report.ts'
+export { summarize, versus, diffStates } from './report.ts'
 export type {
   Summary,
   Partly,
   Row,
   Tally,
   UnknownCell,
+  Pair,
+  Versus,
   Diff,
   CellState,
   CellChange,

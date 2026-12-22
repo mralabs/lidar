@@ -5,7 +5,7 @@
 
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { summarize, diffStates } from '../skills/lidar/scripts/core/index.ts'
+import { summarize, versus, diffStates } from '../skills/lidar/scripts/core/index.ts'
 import type { CompetitorsFile, Feature, FeaturesFile, Status } from '../skills/lidar/scripts/core/index.ts'
 
 const DAY = '2026-12-01'
@@ -118,6 +118,74 @@ describe('summarize', () => {
     const s = summarize(file(feature('x', 'missing', { globex: 'have' })), two)
     assert.deepEqual(s.gaps, [])
     assert.equal(s.rows[0].tally.unchecked, 1)
+  })
+})
+
+describe('versus', () => {
+  const sorted = (list: CompetitorsFile, ...rows: Feature[]) => {
+    const v = versus(file(...rows), list, 'acme')
+    return {
+      theyHave: ids(v.theyHave), weHave: ids(v.weHave), bothHave: ids(v.bothHave), notEstablished: ids(v.notEstablished),
+      neitherHas: v.neitherHas, unchecked: v.unchecked, outside: v.outside
+    }
+  }
+  const nothing = { theyHave: [], weHave: [], bothHave: [], notEstablished: [], neitherHas: 0, unchecked: 0, outside: 0 }
+
+  it('puts every pair of statuses in one list or count', () => {
+    const expected: Record<string, string> = {
+      'have have': 'bothHave', 'have partial': 'weHave', 'have missing': 'weHave',
+      'partial have': 'theyHave', 'partial partial': 'theyHave', 'partial missing': 'weHave',
+      'missing have': 'theyHave', 'missing partial': 'theyHave', 'missing missing': 'neitherHas',
+      'have null': 'unchecked', 'null have': 'unchecked', 'null null': 'unchecked'
+    }
+    for (const other of ['have', 'partial', 'missing', 'unknown', 'null']) {
+      expected[`unknown ${other}`] = 'notEstablished'
+      expected[`${other} unknown`] = 'notEstablished'
+    }
+    for (const [pair, where] of Object.entries(expected)) {
+      const [ours, theirs] = pair.split(' ').map(s => (s === 'null' ? null : (s as Status)))
+      const counted = where === 'neitherHas' || where === 'unchecked'
+      assert.deepEqual(
+        sorted(competitors, feature('x', ours!, theirs ? { acme: theirs } : {})),
+        { ...nothing, [where]: counted ? 1 : ['x'] },
+        pair
+      )
+    }
+  })
+
+  it('is empty on an empty matrix, and keeps the order of the rows', () => {
+    assert.deepEqual(sorted(competitors), nothing)
+    assert.deepEqual(
+      sorted(competitors, feature('b', 'missing', { acme: 'have' }), feature('a', 'missing', { acme: 'partial' })),
+      { ...nothing, theyHave: ['b', 'a'] }
+    )
+  })
+
+  it('looks at no other competitor', () => {
+    assert.deepEqual(sorted(competitors, feature('x', 'missing', { acme: 'missing', globex: 'have' })), { ...nothing, neitherHas: 1 })
+  })
+
+  it('carries both cells whole', () => {
+    const f = feature('x', 'partial', { acme: 'have' })
+    f.theirs.acme!.note = 'right-click, Download'
+    const [row] = versus(file(inArea('export', f)), competitors, 'acme').theyHave
+    assert.deepEqual(row, { id: 'x', name: 'X', area: 'export', ours: f.ours, theirs: f.theirs.acme })
+  })
+
+  it('only counts the rows outside its areas', () => {
+    assert.deepEqual(
+      sorted(
+        acmeOnlyIn('export'),
+        inArea('export', feature('csv', 'missing', { acme: 'have' })),
+        inArea('billing', feature('refunds', 'missing', { acme: 'have' })),
+        inArea('billing', feature('tax', 'unknown'))
+      ),
+      { ...nothing, theyHave: ['csv'], outside: 2 }
+    )
+  })
+
+  it('refuses a competitor that is not tracked', () => {
+    assert.throws(() => versus(file(), competitors, 'umbrella'), /competitor "umbrella" is not tracked/)
   })
 })
 
