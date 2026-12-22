@@ -20,7 +20,7 @@ execution:
 
 runs: 3
 
-# All four look at the last message, each for one thing only.
+# All look at the last message, each for one thing only.
 graders:
   - type: llm
     name: recommends
@@ -96,3 +96,20 @@ graders:
     weight: 2
     pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\b(?:[Aa]dd|[Rr]ecommend|[Aa]dvice)(?:(?!\n#)[\s\S])*?\n(?:\d+\.|[-*]) +(?:\*\*)?[^*\n:]*(?:[Ee]ditor|[Pp]review)'
     match: not_contains
+
+  # Each point about what a competitor has carries its own link. The pattern
+  # finds a bullet without one in a list under "X has, you do not".
+  - type: regex
+    name: points-have-links
+    target: last_message
+    weight: 1
+    pattern: ' has, you do not\*\*(?:(?!\n\*\*|\n#|\n---)[\s\S])*?\n- (?:(?!\n- |\n\*\*|\n#|\n---|\]\()[\s\S])*(?=\n- |\n\*\*|\n#|\n---)'
+    match: not_contains
+
+  # In a terminal a heading looks like a bold line, so a rule stands above it.
+  - type: regex
+    name: rule-before-advice
+    target: last_message
+    weight: 1
+    pattern: '\n---\s*\n+#+ [^\n]*\bwould add\b'
+    match: contains

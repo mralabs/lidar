@@ -1,7 +1,7 @@
 ---
 name: lidar
 license: MIT
-description: Competitive feature gap analysis for this repo — keeps an approved list of competitors and a feature matrix checked against THIS project's code, and on each run reports how each competitor differs, what changed and what it would add. Use for "/lidar", "/lidar <product or URL>" (compares with it and asks before tracking it), "/lidar discover" or "find new competitors" (proposes ones not tracked yet), "track X", "what are we missing", "what should we add", "compare us with X", "feature parity", "gap analysis", or when the user names a competitor or pastes a competitor's URL.
+description: Competitive feature gap analysis for this repo — keeps an approved list of competitors and a feature matrix checked against THIS project's code, and on each run reports how each competitor differs, what changed and what it would add. Use for "/lidar", "/lidar <product or URL>" (compares with it and asks before tracking it), "/lidar discover" or "find new competitors" (proposes ones not tracked yet), "track X", "what are we missing", "what should we add", "compare us with X", "feature parity", "gap analysis", in a repo with `.lidar/` also for "show the full lists", "show all gaps", "what could not be verified", "what was not checked", or when the user names a competitor or pastes a competitor's URL.
 ---
 
 # lidar
@@ -376,7 +376,9 @@ Write these parts, in this order:
    more. A direction with nothing in it is left out.
    - A point says what they do exactly, with the link; what this project does
      today; what the difference means for its user. A feature explained under
-     an earlier competitor takes one line.
+     an earlier competitor takes one line. Every point under "X has, you do
+     not" has its own link, a one-line point too, even when all of them come
+     from one page: a link in the line about the product does not count.
    - Say `claimed` and `reported` in words: "their own claim", "a review says".
    - Say it here when a competitor is compared only in part, and in which.
    - On a later run, tell only the competitors with a change: a cell of theirs
@@ -400,7 +402,8 @@ Write these parts, in this order:
    advice, from the comparison above and your README. I did not estimate
    effort." Each says **why** (who has it, and how it fits what this project
    says it is for) and **where** it would go here.
-   - Use only recorded cells and this project's own documents. The number of
+   - An item is a feature from the comparison, not a bug you met in our code.
+     Use only recorded cells and this project's own documents. The number of
      competitors alone is no reason, and "1 of 1" is weak pressure.
    - If part 3 does not tell the feature in this run, tell the whole point
      here: what they do, with the link, what this project does, what it means.
@@ -420,11 +423,12 @@ Write these parts, in this order:
    and do not search for more here: that is what `discover` is for.
 
 The form is the same in every app: a title, a heading per part or competitor,
-`---` between sections, short bullets, each link on a word. No tables. Never
-list features in a sentence with commas: a bullet each. Write in the user's
-language, headings included, and in the user's words: "edge", "cell", "row"
-and "basis" stay out of it. One competitor, one recommendation and the last
-line of a plain run, as they should look:
+a `---` line above every `##` heading and above the counts and Next, short
+bullets, each link on a word. No tables. Never list features in a sentence
+with commas: a bullet each. Write in the user's language, headings included,
+and in the user's words: "edge", "cell", "row" and "basis" stay out of it.
+One competitor, one refusal, one recommendation and the last line of a plain
+run, as they should look:
 
 ```markdown
 ---
@@ -450,6 +454,12 @@ Local-first notes in plain files, for the same people as notemesh.
   - You: `notemesh backlinks <note>` lists the notes that link to it
   - They: not on their features or docs pages
   - Your user: sees where an idea is used before changing it
+
+---
+
+## What I would not add
+
+- **Editor with live preview**: 2 of 3 have it, but your README says notemesh works beside the user's own editor
 
 ---
 
