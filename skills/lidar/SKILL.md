@@ -356,7 +356,9 @@ Write these parts, in this order:
    there is no "since last time" yet.
 2. **What changed since last time**, on later runs only: new gaps, gaps that
    closed and why, edges won, and edges lost: say who has it now, or what
-   else ended it. When nothing changed, say so in one sentence.
+   else ended it. When nothing changed, say so in one sentence. When `diff`
+   could not run, you do not know what changed: say so, and tell part 3 as on a
+   first run.
    `no-longer-compared`, `compared-again` and `areas-moved`: the areas moved,
    no product did.
    But a status change printed under such a count (`recorded` in the JSON) is
