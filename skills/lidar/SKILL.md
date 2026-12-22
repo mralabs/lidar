@@ -347,7 +347,8 @@ Run the last one for each competitor that part 3 tells. The user reads one
 answer and decides from it what to build, so every point is concrete and the
 advice comes last. If a cell you are about to tell has no note on how the
 feature works, open its page or the code again and record the cell with one.
-If the page does not load, the recorded cell stays as it is.
+If the page does not load, the recorded cell stays as it is. If a status
+changed, run `diff` and `report` again before you write.
 
 Write these parts, in this order:
 
@@ -381,7 +382,7 @@ Write these parts, in this order:
    - On a later run, tell only the competitors with a change: a cell of theirs
      changed, or our side changed so that a gap or an edge with them opened or
      closed. When nothing changed, leave this part out. A run for a named
-     competitor tells that one in full, and no other.
+     competitor always tells that one in full, and no other.
 4. **One line of counts**, as `report` counts them: gaps, things only this
    project has, features that could not be verified, features not checked yet,
    features no competitor is compared on. Leave out a zero, never the number
@@ -390,7 +391,8 @@ Write these parts, in this order:
    Under it, in one or two sentences with no heading and no list: who is
    compared only in part, and the limits of the reading, also when nothing is
    `unknown`: what rests only on `claimed` or `reported`, a copy read in place
-   of the original, a page that did not open.
+   of the original, a page that did not open, a thing only this project has
+   that was not established at every competitor.
 5. **What I would not add**: up to three gaps, the most widespread first, each
    with the reason. A gap that contradicts what this project says it is for
    belongs here, however many competitors have it.
@@ -466,17 +468,20 @@ Next: commit `.lidar/`, so that the next run can show what changed. To look for 
 
 ## The full lists
 
-Run `lidar.js report` and print the lists the user asked for, all of them for
-"the full lists". No `plan`, no reading, nothing recorded, in a later session
-too. If nothing is tracked, say so and stop.
+Run `lidar.js report --json` and print the lists the user asked for, all of
+them for "the full lists". The text output names no unchecked feature; the JSON
+has every list, with names. No `plan`, no reading, nothing recorded, in a later
+session too. If nothing is tracked, say so and stop.
 
 - **All gaps**, grouped by how many competitors have the feature, most first:
   "2 of 3 competitors:", then a bullet for each feature with who has it. The
   second number is the competitors compared on that feature.
-- **Only you have**, a bullet each.
+- **Only you have** (`edges`), a bullet each. Where `tally` has `unknown` or
+  `unchecked` competitors, say at how many it could not be established.
 - **Could not be verified**, grouped by competitor (or "this product") and
   reason: "Inkwell, its docs are behind a sign-in:", then a bullet each.
-- **Not compared with anyone** and **Not checked yet**, when there are any.
+- **Not compared with anyone** (`uncompared`) and **Not checked yet**
+  (`unchecked`), a bullet each, when there are any.
 
 Each heading carries its number. The form rules of the report hold here too.
 
