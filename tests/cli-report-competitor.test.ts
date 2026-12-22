@@ -72,3 +72,20 @@ Not checked yet: 0
     assert.match(r.stderr, /competitor "globex" is not tracked/)
   })
 })
+
+describe('report --json', () => {
+  it('names every row that is unknown or not checked, for the full lists', () => {
+    seed()
+    ok('feature', 'add', 'team-use', '--name', 'Buying as a team')
+    // Unknown here, and neither a gap nor an edge: no other list names it.
+    ok('record', 'ours', 'team-use', 'missing')
+    ok('record', 'theirs', 'team-use', 'acme', 'unknown', '--note', 'behind a login')
+    const report = JSON.parse(ok('report', '--json'))
+    assert.deepEqual([report.gaps, report.edges], [[], []])
+    assert.deepEqual(
+      report.unknowns.map((row: { name: string; unknownCells: unknown }) => [row.name, row.unknownCells]),
+      [['Buying as a team', [{ competitor: 'acme', note: 'behind a login' }]]]
+    )
+    assert.deepEqual(report.unchecked.map((row: { name: string }) => row.name), ['Cart reservation expires'])
+  })
+})
