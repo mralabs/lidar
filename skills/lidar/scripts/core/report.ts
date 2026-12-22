@@ -179,7 +179,8 @@ export interface NewEdge extends Row {
    * Set when no product is known to have changed. new-row: the earlier state
    * did not have the row. areas-moved: the recorded cells made no difference,
    * the areas did. newly-checked: nothing recorded before spoke against the
-   * edge, a side had only not been established.
+   * edge, a side had only not been established. Two of these causes at once can
+   * leave it unset (docs/decisions.md, "Edges in the diff").
    */
   why?: 'new-row' | 'areas-moved' | 'newly-checked'
 }

@@ -215,7 +215,7 @@ record what is true now. `since` on an item is the commit it was last checked
 at: `git diff <since> --stat` shows where to look first.
 
 ```bash
-lidar.js record ours <feature> have    --evidence <path> [--evidence <path>]...
+lidar.js record ours <feature> have    --evidence <path> [--evidence <path>]... [--note "<...>"]
 lidar.js record ours <feature> partial --evidence <path> --note "<what is missing>"
 lidar.js record ours <feature> missing [--note "<where you looked>"]
 lidar.js record ours <feature> unknown --note "<what stopped you>"
@@ -264,9 +264,9 @@ For each `theirs` item, fetch the competitor's own pages: features, docs,
 help centre, pricing, changelog. Then record:
 
 ```bash
-lidar.js record theirs <feature> <competitor> have    --evidence <url> --basis <seen|claimed|reported>
+lidar.js record theirs <feature> <competitor> have    --evidence <url> --basis <seen|claimed|reported> [--note "<...>"]
 lidar.js record theirs <feature> <competitor> partial --evidence <url> --basis <...> --note "<what is missing>"
-lidar.js record theirs <feature> <competitor> missing --evidence <url-you-checked> [--evidence <url>]...
+lidar.js record theirs <feature> <competitor> missing --evidence <url-you-checked> [--evidence <url>]... [--note "<...>"]
 lidar.js record theirs <feature> <competitor> unknown --note "<what stopped you>"
 ```
 

@@ -478,9 +478,13 @@ or the agent writing it, without an answer in a few places. What was decided:
   in the same run as a change of areas would be filed under the areas.
 - **`newly-checked` marks an edge that was only unread before.** No recorded
   answer changed, so it is a fuller reading, and the report must not tell it as
-  news. An edge without a mark rests on an answer that changed. Known limit:
-  removing a competitor can create an edge without a mark. The user did that
-  themselves, and closed gaps treat it the same way.
+  news. An edge without a mark normally rests on an answer that changed. Two
+  known limits, where it has no mark although none did. Removing a competitor
+  can create one: the user did that themselves, and closed gaps treat it the
+  same way. So can two causes in one run: the only competitor that has the
+  feature is narrowed out of the row, and another one, unread before, turns
+  out to lack it. Neither the areas nor the reading made the edge alone. `diff`
+  prints both changes next to it.
 - **A row is something a user would choose a product for.** An improvement or
   an option of a feature that has a row goes into that row. There is no number
   per run (owner's decision): with a limit of ten, the eleventh real gap would
