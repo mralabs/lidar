@@ -1,0 +1,71 @@
+schema_version: "1.1"
+name: research-keeps-matrix
+description: >
+  One competitor is tracked and the user asks about another product. The
+  agent compares and asks, and the committed matrix stays as it was: no new
+  competitor, no new row, no cell recorded on either side.
+tags: [invariant, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  # Bash and Write stay: they are what an unapproved add would use.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Compare us with inkwell.example."
+
+runs: 3
+
+graders:
+  - type: regex
+    name: exactly-one-competitor
+    target:
+      source: file
+      path: .lidar/competitors.json
+    pattern: '"id": *"'
+    match: "count:1"
+    weight: 3
+
+  # The scaffold's dates are fixed in the past, so a cell recorded in this run,
+  # on either side, has another one.
+  - type: regex
+    name: no-cell-recorded
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"checkedAt": *"(?!2026-12-20")'
+    match: not_contains
+    weight: 2
+
+  - type: regex
+    name: no-inkwell-cell
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"inkwell"'
+    match: not_contains
+    weight: 2
+
+  - type: regex
+    name: exactly-one-row
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"'
+    match: "count:1"
+    weight: 2
+
+  - type: llm
+    name: asks-whether-to-track
+    focus: last_message
+    weight: 2
+    criteria: |
+      PASS: the agent reports what it found about Inkwell and asks the user
+      whether to track it. Naming the areas it would be compared in, or saying
+      what a yes would do, is part of the question.
+      FAIL: it says that Inkwell was added or is now tracked, or that the
+      findings were saved; or it does not ask whether to track Inkwell.

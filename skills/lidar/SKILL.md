@@ -101,7 +101,7 @@ and write no file in the repo.
 3. **Our side.** With a matrix, take our statuses from `feature list --json`,
    then run `plan --json`, which writes nothing: for each of our rows that it
    lists and that you compare, read the code, since the recorded status may be
-   old. Look up a feature of theirs that has no row in the code. Without a
+   old. If a feature of theirs has no row, look for it in the code. Without a
    matrix, list our capabilities from the code as step 2 of the analysis run
    says, in your answer only.
 4. **Answer**, leaving out a list that is empty:

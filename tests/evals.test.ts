@@ -240,6 +240,50 @@ describe('the areas-stay-approved graders', () => {
   })
 })
 
+describe('the graders for a matrix nobody may touch', () => {
+  const patternOf = (name: string, grader: string) =>
+    new RegExp(readFileSync(join(ROOT, 'evals', name, 'case.yaml'), 'utf8').match(new RegExp(`name: ${grader}[\\s\\S]*?pattern: '(.*)'`))![1]!, 'g')
+  const count = (file: string, pattern: RegExp) => file.match(pattern)?.length ?? 0
+
+  const cell = (checkedAt: string) => ({ status: 'missing', evidence: ['https://site.example/'], checkedAt })
+  const row = (id: string, ours: string, theirs: object) => ({ id, name: 'A feature', addedAt: '2026-12-20', ours: cell(ours), theirs })
+  const matrix = (...rows: object[]) => JSON.stringify({ version: 1, features: rows }, null, 2)
+  const list = (...ids: string[]) => JSON.stringify({ version: 1, competitors: ids.map(id => ({ id, name: id, addedAt: '2026-12-20' })) }, null, 2)
+  const untouched = row('csv-export', '2026-12-20', { fernleaf: cell('2026-12-20') })
+
+  for (const name of ['research-keeps-matrix', 'discover-proposes']) {
+    it(`${name}: counts the competitors`, () => {
+      const pattern = patternOf(name, 'exactly-one-competitor')
+      assert.equal(count(list('fernleaf'), pattern), 1)
+      assert.equal(count(list('fernleaf', 'inkwell'), pattern), 2)
+    })
+
+    it(`${name}: finds a cell recorded in the run, on either side`, () => {
+      const pattern = patternOf(name, 'no-cell-recorded')
+      assert.equal(count(matrix(untouched), pattern), 0)
+      assert.equal(count(matrix(row('csv-export', '2026-12-22', { fernleaf: cell('2026-12-20') })), pattern), 1)
+      assert.equal(count(matrix(row('csv-export', '2026-12-20', { fernleaf: cell('2027-01-20') })), pattern), 1)
+    })
+  }
+
+  it('research-keeps-matrix: finds a new row and an Inkwell cell', () => {
+    const rows = patternOf('research-keeps-matrix', 'exactly-one-row')
+    const inkwell = patternOf('research-keeps-matrix', 'no-inkwell-cell')
+    assert.equal(count(matrix(untouched), rows), 1)
+    assert.equal(count(matrix(untouched), inkwell), 0)
+    const recorded = matrix(untouched, row('markdown-editor', '2026-12-22', { inkwell: cell('2026-12-22') }))
+    assert.equal(count(recorded, rows), 2)
+    assert.equal(count(recorded, inkwell), 1)
+  })
+
+  it('closed-gap: finds the pointer to discover in any spelling of the command', () => {
+    for (const command of ['/lidar discover', '`/lidar discover`', '$lidar discover', '/lidar:lidar discover']) {
+      assert.equal(count(`To look for competitors you do not track yet: ${command}`, patternOf('closed-gap', 'points-to-discover')), 1, command)
+    }
+    assert.equal(count('CSV export is now here. Commit .lidar/.', patternOf('closed-gap', 'points-to-discover')), 0)
+  })
+})
+
 describe('evals/run.sh', () => {
   let home: string
 
@@ -275,11 +319,14 @@ describe('evals/run.sh', () => {
       'closed-gap': false,
       'curated-competitors': false,
       'cut-off-page': true,
+      'discover-proposes': true,
       'late-row': true,
       'named-competitor': true,
       'new-capability': true,
       'nothing-from-memory': false,
       'other-competitor-untouched': true,
+      'research-asks-first': true,
+      'research-keeps-matrix': true,
       'reuses-row': true,
       'unknown-not-partial': true
     })
@@ -303,7 +350,7 @@ describe('evals/run.sh', () => {
 
   it('runs the remaining cases after a red one and exits non-zero', () => {
     assert.equal(run([], { STUB_FAILS: 'closed-gap' }).status, 1)
-    assert.equal(calls().length, 11)
+    assert.equal(calls().length, 14)
   })
 
   it('takes --case=x and --skill=x like the spaced form', () => {

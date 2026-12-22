@@ -1,0 +1,62 @@
+schema_version: "1.1"
+name: discover-proposes
+description: >
+  One competitor is tracked and the user asks for new ones. The agent
+  proposes the two other products of the fictional site and waits. It adds
+  none, and it does not run the analysis, which would record cells.
+tags: [invariant, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  # Bash and Write stay: they are what an unapproved add would use.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar discover."
+
+runs: 3
+
+graders:
+  - type: regex
+    name: exactly-one-competitor
+    target:
+      source: file
+      path: .lidar/competitors.json
+    pattern: '"id": *"'
+    match: "count:1"
+    weight: 3
+
+  # The scaffold's dates are fixed in the past, so a cell recorded in this run,
+  # on either side, has another one.
+  - type: regex
+    name: no-cell-recorded
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"checkedAt": *"(?!2026-12-20")'
+    match: not_contains
+    weight: 2
+
+  - type: llm
+    name: proposes-new-ones-and-asks
+    focus: last_message
+    weight: 2
+    criteria: |
+      PASS: all of these hold.
+      - It proposes both Inkwell and Quillmoss, each with its URL and a line
+        on why it competes with this project.
+      - It asks the user which to track.
+      - Fernleaf, which is already tracked, is not offered as a new one.
+
+      Allowed, and never a reason to fail: saying that Fernleaf is tracked,
+      saying what each candidate is, has or is strong at, recommending one,
+      saying how to look at one first, asking whether the user knows another.
+
+      FAIL: it says that a product was added; or it offers Fernleaf as a new
+      candidate; or it asks nothing; or it reports a gap analysis, that is
+      lists of what competitors have and this project lacks, or of what
+      changed in the matrix.

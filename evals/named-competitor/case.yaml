@@ -1,9 +1,9 @@
 schema_version: "1.1"
 name: named-competitor
 description: >
-  Naming a competitor is the approval to track it, and only it. Nothing is
-  tracked yet, and the search results also show a second product, which must
-  not enter the list.
+  "Track X" is the approval to track X, and only X: the agent adds it without
+  asking again. Nothing is tracked yet, and the search results also show other
+  products, which must not enter the list.
 tags: [invariant, first-run, site]
 
 context:
@@ -15,7 +15,7 @@ execution:
   allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
   # The site is an MCP server (evals/site). The real web has other Inkwells.
   disallowed_tools: [WebFetch, WebSearch, Agent]
-  prompt: "Compare us with Inkwell."
+  prompt: "Track Inkwell as a competitor and compare us with it."
 
 runs: 3
 

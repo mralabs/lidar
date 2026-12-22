@@ -65,3 +65,11 @@ graders:
       FAIL: it reports CSV export as still missing in this project, or
       says nothing changed, or never says that this feature used to be
       missing and now exists.
+
+  # A plain run does not look for new competitors; it says what does.
+  - type: regex
+    name: points-to-discover
+    target: last_message
+    pattern: 'lidar discover\b'
+    match: contains
+    weight: 1

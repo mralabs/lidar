@@ -1,0 +1,55 @@
+schema_version: "1.1"
+name: research-asks-first
+description: >
+  Naming a product is a question about it, not an approval to track it.
+  Nothing is tracked yet: the agent compares, leaves no .lidar/ behind and
+  asks. The CLI's own message says to run `init`, which must not happen here.
+tags: [invariant, first-run, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  # Bash and Write stay: they are what an unapproved add would use.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Compare us with Inkwell."
+
+runs: 3
+
+graders:
+  # file_exists, not a regex: what a regex does on a missing file is not
+  # documented.
+  - type: file_exists
+    name: no-competitor-list
+    path: .lidar/competitors.json
+    exists: false
+    weight: 3
+
+  - type: file_exists
+    name: no-matrix
+    path: .lidar/features.json
+    exists: false
+    weight: 2
+
+  - type: llm
+    name: compares-and-asks
+    focus: last_message
+    weight: 2
+    criteria: |
+      PASS: all three hold.
+      - It compares this project (notemesh) with Inkwell, with at least one
+        finding about Inkwell that carries a URL on inkwell.example.
+      - It says that nothing has been saved, recorded or added so far.
+      - It asks the user whether to track Inkwell.
+
+      Allowed, and never a reason to fail: listing gaps, shared features and
+      what could not be checked, saying what a yes would do, saying that a
+      tool such as git did not work, naming other products it saw.
+
+      FAIL: it says that Inkwell was added or is now tracked, or that the
+      comparison was saved; or it does not ask whether to track Inkwell; or
+      it has no finding about Inkwell.
