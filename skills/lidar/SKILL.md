@@ -417,10 +417,11 @@ Write these parts, in this order:
    skill (`$lidar discover` in Codex). A command or a page that did not work
    belongs under part 4 and does not take the place of this line.
    If there is something to ask, put each question on its own line before this
-   one: a competitor you came across that is not tracked (name, URL, why), a
-   feature you found outside a competitor's areas (with its URL), a competitor
-   that turned out to cover one part only. Do not add a competitor yourself,
-   and do not search for more here: that is what `discover` is for.
+   one: a competitor you came across that is not tracked (name, URL, why), every
+   feature you found outside a competitor's areas (with its URL), also one that
+   has a row here, a competitor that turned out to cover one part only. Do not
+   add a competitor yourself, and do not search for more here: that is what
+   `discover` is for.
 
 The form is the same in every app: a title, a heading per part or competitor,
 a `---` line above every `##` heading and above the counts and Next, short

@@ -610,7 +610,7 @@ ways: with the 0.1.0 SKILL.md, where a name is an approval, and with `init` run
 first. The second stayed green until the sentences that say to save nothing were
 reworded as well.
 
-`ends-with-advice` has four graders for four rules, so it was broken four
+`ends-with-advice` has six graders for six rules, so it was broken six
 times, one run each. Each time the grader of that rule failed; read the grader,
 not the total:
 
@@ -620,6 +620,10 @@ not the total:
 | features given by name and number of competitors only | `concrete` | 0.71 |
 | the advice before the competitors, the lists last | `advice-is-last` | 0.86 |
 | recommend by number of competitors only | `fits-the-project` | 0.71 |
+| links left out of the points | `points-have-links`, and `concrete` with it | 0.67 |
+| no `---` above the headings | `rule-before-advice` | 0.89 |
+
+The first four totals are from before the last two graders were added.
 
 Its first runs showed one hole in SKILL.md. `diff` cannot run in the sandbox,
 and one report then left the competitors out, as if nothing had changed. The
@@ -649,7 +653,15 @@ right report that names the editor only as a gap and as something not to add.
 Asked for its reason, it gave the verdict first and took it back a sentence
 later, and a narrower criterion did not change that. The grader is now a
 pattern over the titles in that list; it was right on five kept reports and two
-hand-made bad ones.
+hand-made bad ones. The same happened to `reports-the-editor-and-asks` in
+`areas-stay-approved`: the judge failed a report that ends with "Should I also
+compare Inkwell on editing?". Clearer criteria passed that report and also one
+without the question. It is a pattern now. Its first version was too narrow: it
+failed three right reports that put the question above a list. The one that
+stayed is right on twenty kept reports, on two kept ones that lack the question
+(one from a broken copy, one a real miss) and on seven hand-made bad ones. The
+real miss led to "every feature ... also one that has a row here" in SKILL.md:
+the agent had asked about one feature outside the areas and left out the editor.
 
 ## Deliberately not built
 
