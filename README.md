@@ -89,10 +89,11 @@ local repo for `.lidar/` and node or bun to run.
 
 In the repo you want analysed:
 
-- `/lidar` — first run: proposes competitors. Later runs: checks what
-  changed and reports.
-- `/lidar acme.com` or "compare us with Acme" — adds that competitor and
-  analyses it.
+- `/lidar`: the first time, it proposes competitors and you pick. After
+  that, it checks what changed and reports.
+- `/lidar acme.com` or "compare us with Acme": compares you with Acme. If
+  you do not track it yet, nothing is saved unless you say yes.
+- `/lidar discover`: proposes competitors you do not track yet. You pick.
 
 In Codex, type `$lidar` instead of `/lidar`. In any agent, asking "what are
 we missing compared to our competitors?" should start it too.

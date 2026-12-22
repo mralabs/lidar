@@ -1,7 +1,7 @@
 ---
 name: lidar
 license: MIT
-description: Competitive feature gap analysis for this repo — keeps an approved list of competitors and a feature matrix checked against THIS project's code, and on each run reports what is missing, what closed and what could not be verified. Use for "/lidar", "what are we missing", "compare us with X", "feature parity", "gap analysis", or when the user names a competitor or pastes a competitor's URL.
+description: Competitive feature gap analysis for this repo — keeps an approved list of competitors and a feature matrix checked against THIS project's code, and on each run reports what is missing, what closed and what could not be verified. Use for "/lidar", "/lidar <product or URL>" (compares with it and asks before tracking it), "/lidar discover" or "find new competitors" (proposes ones not tracked yet), "track X", "what are we missing", "compare us with X", "feature parity", "gap analysis", or when the user names a competitor or pastes a competitor's URL.
 ---
 
 # lidar
@@ -24,14 +24,35 @@ page you or your subagent opened in this session with a web tool.
 
 ## Which flow
 
-Run `lidar.js competitor list --json` (after `lidar.js init` if `.lidar/`
-does not exist; `init` never overwrites).
+Run `lidar.js competitor list --json` first. Do not run `init` yet: when the
+answer is `no .lidar/ here`, nothing is tracked, which is all you need to
+know now. The rest of that message, to run `init`, is not for this moment;
+the flows below say when. If the command fails in any other way, stop and
+show the user the message.
 
-- **The list is empty** → [First run](#first-run-propose-competitors).
-- **The user named a competitor or gave a URL** → [A named competitor](#a-named-competitor).
-- **Otherwise** → [The analysis run](#the-analysis-run).
+Then take the first line that fits the request:
 
-## First run: propose competitors
+1. **The user asks for new competitors** (`/lidar discover`, "find new
+   competitors") → [Propose competitors](#propose-competitors).
+2. **The user says to track or add one** ("track X", "add X", a pick from
+   your proposal) → that is the approval, so do not ask again:
+   [Track a competitor](#track-a-competitor).
+3. **The user names a product or gives a URL** (`/lidar X`, "compare us
+   with X") → if it is tracked, [the analysis run](#the-analysis-run) for its
+   column only. If not, [Research](#research-a-product-that-is-not-tracked):
+   a name is a question about the product, not an approval to track it.
+4. **The list is empty** → [Propose competitors](#propose-competitors).
+5. **Otherwise** → [The analysis run](#the-analysis-run).
+
+A product is tracked when its id, its name or the site of its URL is in the
+list. With several names, each goes its own way, and the ones that are not
+tracked share one comparison and one closing question.
+
+## Propose competitors
+
+For an empty list and for `discover`. If the list is empty, run
+`lidar.js init` first; it never overwrites. If it is not, this turn only looks
+for new products: no analysis run and no gap report.
 
 1. Read what this project is: README, AGENTS.md/CLAUDE.md, the package
    manifest, the routes or screens. Write down for yourself, in two or
@@ -40,7 +61,10 @@ does not exist; `init` never overwrites).
    `<product> vs`, and the listing sites for the domain (G2, AlternativeTo,
    Product Hunt, or the niche equivalent). Prefer products with the same
    users over products with the same technology.
-3. **Propose three to six candidates and stop.** For each: name, URL, and
+3. **Propose three to six candidates and stop.** If some are tracked
+   already, propose up to six new ones: leave out the tracked ones and those
+   the user turned down in this session, and say first who is tracked. Finding
+   none is a valid answer: say what you searched for. For each: name, URL, and
    one line on why it competes with THIS project. A specialist in one part
    of it is a good candidate, often the best at that part: say which part, so
    that the user approves both, and put it in `--why`. Open each URL before
@@ -50,27 +74,79 @@ does not exist; `init` never overwrites).
    centre, store page or listing is evidence, cited in the cell it
    supports. If the product has no site, use the page its maker keeps for it
    (a store page, a repository). Ask the user which to track, and whether
-   they know one you missed. End your turn there.
+   they know one you missed; "none" is an answer too. Say that `/lidar <name>`
+   looks at one first without tracking it. End your turn there.
 
 Do not add a competitor, add a feature or record anything in this turn.
 The list is curated: a competitor enters it only when the user said so.
-Once they answer, add each approved one and go on to the analysis run:
-
-```bash
-lidar.js competitor add <id> --name "<name>" --url <url> --why "<why it competes>"
-```
+Once they answer, [track](#track-a-competitor) each one they picked or named.
 
 If you have no web tool in this session, say so and ask the user for the
 names instead. Do not propose competitors from memory as if you had looked.
 
-## A named competitor
+## Research a product that is not tracked
 
-The user naming a competitor is the approval to track it. If they gave a
-name without a URL, find the product's site and state which one you took
-it to be, so a wrong match is visible. If they gave a help, store or listing
-page, register the product's own site (First run, step 3) and say so. Add
-it, then run the analysis: our side as step 2 says, their side for that
-competitor's column only.
+The user wants to look, and has not said to track it. Compare, save nothing,
+then ask. Until they say yes, run none of `init`, `add`, `areas` and `record`,
+and write no file in the repo.
+
+1. **Which product.** If they gave a name without a URL, find the product's
+   site and say which one you took it to be, so a wrong match is visible. If
+   they gave a help, store or listing page, go to the product's own site and
+   say so. If you have no web tool in this session, say so and stop.
+2. **Their side.** Read the pages that show what the product does: features,
+   docs, changelog. The [rules](#rules) and the meanings of status and basis
+   in step 3 of the analysis run hold here too. This is a light look, not a
+   hunt for every row of the matrix.
+3. **Our side.** With a matrix, take our statuses from `feature list --json`,
+   then run `plan --json`, which writes nothing: for each of our rows that it
+   lists and that you compare, read the code, since the recorded status may be
+   old. Look up a feature of theirs that has no row in the code. Without a
+   matrix, list our capabilities from the code as step 2 of the analysis run
+   says, in your answer only.
+4. **Answer**, leaving out a list that is empty:
+   - the product, its URL, and one line on why it competes with this project;
+   - what they have and we do not, each with the URL you read;
+   - what both have, each with the URL you read;
+   - what we have and you looked for and did not find, as "not found on the
+     pages I read", with those pages;
+   - what you could not check, and why;
+   - with a matrix: how many of its rows you did not look for. Never count
+     such a row as something they lack.
+5. **Ask, and end your turn.** Say that nothing has been saved. Ask one
+   question, whether to track it, and say what a yes does: it saves this
+   comparison in `.lidar/`, checks the rows you did not look for, and later
+   runs keep it up to date. If the product covers only one part of ours, name
+   the areas it would be compared in, so that a yes approves them too.
+
+On a no, say that nothing was saved, and stop. On a yes, go on with the next
+section.
+
+## Track a competitor
+
+Only for one the user approved. If it is tracked already, `add` refuses it:
+go straight to the analysis run for its column. Otherwise:
+
+1. If you do not have the product's own site yet, find it as step 1 of
+   Research says.
+2. Run `lidar.js init` if there is no `.lidar/`, then:
+
+   ```bash
+   lidar.js competitor add <id> --name "<name>" --url <url> --why "<why it competes>"
+   ```
+
+3. If the user approved areas for it, set them with `competitor areas` before
+   you run `plan`. It refuses an area that no row has, so on an empty matrix
+   the rows come first (step 2 of the analysis run), with the area names the
+   user approved.
+4. Do the analysis run: our side as step 2 says, their side for the columns
+   added now only.
+
+After a research in this session, what you read is the evidence: record it
+with the URLs you opened, and do not open those pages again. Then look for the
+rows you had not looked for. If the findings are no longer in this
+conversation (a later session, a summary of this one), read the pages again:
+a summary is memory, not evidence.
 
 ## The analysis run
 
@@ -112,7 +188,7 @@ would name them, spelled as in `feature list`. Once the rows exist, limit
 each specialist to the part the user approved. **Only the user sets or widens
 areas**, and a row's area is never changed or left out to get a cell recorded.
 
-On a later run, one for a named competitor too, look first for what this
+On a later run, one for a single competitor too, look first for what this
 project gained: no item in the plan says so. `codeChanged` has the commit of
 the last check (`since`) and how many `files` changed. Read `git diff <since>
 --stat` and `git status --short`, open what could hold something new, and add
@@ -215,7 +291,7 @@ not `missing`, and ask in the report whether to limit it.
 A row added on the way is still empty at the other competitors. When the
 listed items are done, run `plan --json` again, look for each `theirs` item
 with reason `never-checked` on that competitor's pages, and record what you
-find. Repeat until none is left; with a named competitor, none of its own.
+find. Repeat until none is left; in a run for one competitor, none of its own.
 Rows of a part it does not cover stay unrecorded, as said above.
 
 Leave a competitor cell nobody looked for unrecorded, never `unknown`: the
@@ -249,12 +325,16 @@ Tell the user, in this order:
 3. **Edges**: what this project has that no checked competitor does.
 4. **What could not be verified**, as its own list, with the reason for
    each. Never leave this out and never fold it into the lists above.
-5. **Competitors you came across** that are not tracked: name, URL, why.
-   Ask whether to add them. Do not add them yourself.
+5. **Commit `.lidar/`**: ask the user to. The next run's diff is measured
+   against what git has, so an uncommitted run is invisible to it.
+6. **Competitors you came across** that are not tracked: name, URL, why.
+   Ask whether to add them. Do not add them yourself, and do not search for
+   them here: that is what `discover` is for.
    Then the features you found outside a competitor's areas, asked likewise.
-
-Then tell the user to commit `.lidar/`. The next run's diff is measured
-against what git has, so an uncommitted run is invisible to it.
+7. **Last line, when the user asked for a plain run** (no product named, no
+   proposal just before): "To look for competitors you do not track yet:
+   `/lidar discover`", written the way this agent calls a skill (`$lidar
+   discover` in Codex).
 
 ## Rules
 

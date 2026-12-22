@@ -134,10 +134,13 @@ What they do not prove:
   no `--json` exception: no CI consumer reads a payload yet.
 - **A refused command writes nothing.** Core functions throw before the
   CLI saves. `init` never overwrites an existing file.
-- **The competitor list stays curated.** Agent flows propose competitors
-  and wait; only a competitor the user named or approved is added. The
-  CLI cannot know about approval, so this lives in SKILL.md and is guarded
-  by the `curated-competitors` eval.
+- **The competitor list stays curated.** Only a competitor the user approved
+  is added: picked from a proposal, asked for with "track X", or accepted
+  after a look at it. Naming a product is a question about it: the agent
+  compares, writes nothing to `.lidar/` and asks. The CLI cannot know about
+  approval, so this lives in SKILL.md and is guarded by the evals
+  `curated-competitors`, `discover-proposes`, `research-asks-first`,
+  `research-keeps-matrix` and `named-competitor` (`docs/decisions.md`).
 - **A row outside a competitor's areas is not asked and not counted.**
   `isCompared()` in `core/areas.ts` is the only place that decides it, and
   record, plan, report and diff all ask it. The output says who was left
