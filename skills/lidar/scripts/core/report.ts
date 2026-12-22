@@ -174,11 +174,32 @@ export interface ClosedGap {
   why: 'we-have-it' | 'no-competitor-has-it' | 'no-longer-compared' | 'feature-removed' | 'our-side-unclear'
 }
 
+export interface NewEdge extends Row {
+  /**
+   * Set when no product is known to have changed. new-row: the earlier state
+   * did not have the row. areas-moved: the recorded cells made no difference,
+   * the areas did. newly-checked: nothing recorded before spoke against the
+   * edge, a side had only not been established.
+   */
+  why?: 'new-row' | 'areas-moved' | 'newly-checked'
+}
+
+export interface LostEdge {
+  feature: string
+  name: string
+  /** not-established: nobody has it, but no checked competitor is left that lacks it */
+  why: 'feature-removed' | 'areas-moved' | 'our-side-changed' | 'competitor-has-it' | 'not-established'
+  /** With competitor-has-it: who */
+  haveIt?: string[]
+}
+
 export interface Diff {
   /** False when there was no earlier state to compare against */
   hadBaseline: boolean
   newGaps: NewGap[]
   closedGaps: ClosedGap[]
+  newEdges: NewEdge[]
+  lostEdges: LostEdge[]
   newFeatures: string[]
   removedFeatures: string[]
   oursChanges: CellChange[]
@@ -210,6 +231,17 @@ function cellState(feature: Feature, competitorId: string, listed: CompetitorsFi
   if (!cell) return 'unchecked'
   const competitor = listed.competitors.find(c => c.id === competitorId)
   return !competitor || isCompared(competitor, feature) ? cell.status : 'not-compared'
+}
+
+/** The same cells, each row in the area it has in the other state */
+function withAreasOf(features: FeaturesFile, other: Map<string, Feature>): FeaturesFile {
+  return {
+    version: 1,
+    features: features.features.map(f => {
+      const twin = other.get(f.id)
+      return twin ? { ...f, area: twin.area } : f
+    })
+  }
 }
 
 export function diffStates(
@@ -252,6 +284,47 @@ export function diffStates(
       return weLack(old.ours?.status) && hadIt ? { ...r, why: 'compared-again' } : r
     })
 
+  // Each state's cells judged by the other state's areas. Only when both give
+  // the other state's answer did the areas alone make the difference: one of
+  // them would hide a real change made in the same run. A competitor that is
+  // no longer listed keeps the areas it had.
+  const eitherList: CompetitorsFile = { version: 1, competitors: [...curCompetitors.competitors, ...prevCompetitors.competitors] }
+  const oldCellsNewAreas = new Map(
+    summarize(withAreasOf(before, afterById), allCompetitors(before, eitherList)).rows.map(r => [r.id, r])
+  )
+  const newCellsOldAreas = new Map(
+    summarize(withAreasOf(cur, beforeById), allCompetitors(cur, prevCompetitors)).rows.map(r => [r.id, r])
+  )
+  const beforeRows = new Map(beforeSummary.rows.map(r => [r.id, r]))
+  const beforeEdgeIds = new Set(beforeSummary.edges.map(r => r.id))
+  const afterEdgeIds = new Set(afterSummary.edges.map(r => r.id))
+  /** Only for a row that both states have */
+  const onlyAreasMoved = (id: string) =>
+    isEdge(oldCellsNewAreas.get(id)!) === afterEdgeIds.has(id) && isEdge(newCellsOldAreas.get(id)!) === beforeEdgeIds.has(id)
+
+  const newEdges = afterSummary.edges
+    .filter(r => !beforeEdgeIds.has(r.id))
+    .map((r): NewEdge => {
+      const old = beforeRows.get(r.id)
+      if (!old) return { ...r, why: 'new-row' }
+      if (onlyAreasMoved(r.id)) return { ...r, why: 'areas-moved' }
+      // By either areas: a "have" that only counts since they moved was known too.
+      const knownToHaveIt = old.haveIt.length > 0 || oldCellsNewAreas.get(r.id)!.haveIt.length > 0
+      return weLack(old.ours) || knownToHaveIt ? r : { ...r, why: 'newly-checked' }
+    })
+
+  const lostEdges = beforeSummary.edges
+    .filter(r => !afterEdgeIds.has(r.id))
+    .map((r): LostEdge => {
+      const lost = { feature: r.id, name: r.name }
+      const row = afterRows.get(r.id)
+      if (!row) return { ...lost, why: 'feature-removed' }
+      if (onlyAreasMoved(r.id)) return { ...lost, why: 'areas-moved' }
+      if (row.ours !== 'have') return { ...lost, why: 'our-side-changed' }
+      if (row.haveIt.length > 0) return { ...lost, why: 'competitor-has-it', haveIt: row.haveIt }
+      return { ...lost, why: 'not-established' }
+    })
+
   const oursChanges: CellChange[] = []
   const theirsChanges: CellChange[] = []
   const comparisonChanges: CellChange[] = []
@@ -283,6 +356,8 @@ export function diffStates(
     hadBaseline: prev !== null,
     newGaps,
     closedGaps,
+    newEdges,
+    lostEdges,
     newFeatures: cur.features.filter(f => !beforeById.has(f.id)).map(f => f.id),
     removedFeatures: before.features.filter(f => !afterById.has(f.id)).map(f => f.id),
     oursChanges,

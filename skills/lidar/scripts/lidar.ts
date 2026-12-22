@@ -563,6 +563,14 @@ function cmdDiff(args: string[]): void {
   for (const row of diff.newGaps) console.log(`  ${row.id}  ${row.name}: ${row.haveIt.join(', ')}${row.why ? `  [${row.why}]` : ''}`)
   log(BLUE, `Closed gaps (${diff.closedGaps.length})`)
   for (const gap of diff.closedGaps) console.log(`  ${gap.feature}  ${gap.name}: ${gap.why}`)
+  if (diff.newEdges.length > 0) {
+    log(BLUE, `New edges (${diff.newEdges.length})`)
+    for (const row of diff.newEdges) console.log(`  ${row.id}  ${row.name}${row.why ? `  [${row.why}]` : ''}`)
+  }
+  if (diff.lostEdges.length > 0) {
+    log(BLUE, `Lost edges (${diff.lostEdges.length})`)
+    for (const edge of diff.lostEdges) console.log(`  ${edge.feature}  ${edge.name}: ${edge.why}${edge.haveIt ? ` (${edge.haveIt.join(', ')})` : ''}`)
+  }
   if (diff.newFeatures.length > 0) console.log(`New rows: ${diff.newFeatures.join(', ')}`)
   if (diff.removedFeatures.length > 0) console.log(`Removed rows: ${diff.removedFeatures.join(', ')}`)
   if (diff.oursChanges.length > 0) {

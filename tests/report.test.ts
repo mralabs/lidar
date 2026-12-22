@@ -309,3 +309,111 @@ describe('diffStates when an area moved', () => {
     assert.deepEqual(diffStates(null, none, rows, none).newGaps.length, 3)
   })
 })
+
+describe('diffStates and edges', () => {
+  type Diffed = ReturnType<typeof diffStates>
+  const won = (d: Diffed) => d.newEdges.map(e => [e.id, e.why])
+  const lost = (d: Diffed) => d.lostEdges.map(e => [e.feature, e.why])
+  const same = (before: Feature[], after: Feature[]) => diffStates(file(...before), competitors, file(...after), competitors)
+  const billing = (ours: Status | null, theirs: Cells) => inArea('billing', feature('x', ours, theirs))
+  const narrow = acmeOnlyIn('export')
+
+  it('lists nothing between equal states, and every edge as a new row without a baseline', () => {
+    const edge = feature('x', 'have', { acme: 'missing' })
+    assert.deepEqual([won(same([edge], [edge])), lost(same([edge], [edge]))], [[], []])
+    assert.deepEqual(won(diffStates(null, competitors, file(edge), competitors)), [['x', 'new-row']])
+  })
+
+  it('names who has it when a competitor caught up', () => {
+    const d = same([feature('x', 'have', { acme: 'missing', globex: 'missing' })], [feature('x', 'have', { acme: 'have', globex: 'partial' })])
+    assert.deepEqual(d.lostEdges, [{ feature: 'x', name: 'X', why: 'competitor-has-it', haveIt: ['acme', 'globex'] }])
+    assert.deepEqual(d.newEdges, [])
+  })
+
+  it('says why an edge was lost when no competitor caught up', () => {
+    const edge = (id: string) => feature(id, 'have', { acme: 'missing' })
+    const d = same(
+      [edge('removed'), edge('regressed'), edge('half'), edge('unclear'), edge('walled'), edge('dropped')],
+      [
+        feature('regressed', 'missing', { acme: 'missing' }),
+        feature('half', 'partial', { acme: 'have' }),
+        feature('unclear', 'unknown', { acme: 'missing' }),
+        feature('walled', 'have', { acme: 'unknown' }),
+        feature('dropped', 'have')
+      ]
+    )
+    assert.deepEqual(Object.fromEntries(lost(d)), {
+      removed: 'feature-removed',
+      regressed: 'our-side-changed',
+      half: 'our-side-changed',
+      unclear: 'our-side-changed',
+      walled: 'not-established',
+      dropped: 'not-established'
+    })
+    assert.ok(d.lostEdges.every(e => !('haveIt' in e)))
+  })
+
+  it('leaves a new edge unmarked only when a recorded answer changed', () => {
+    const d = same(
+      [
+        feature('shipped', 'missing', { acme: 'missing' }),
+        feature('completed', 'partial', { acme: 'missing' }),
+        feature('they-dropped-it', 'have', { acme: 'have' }),
+        feature('ours-unread', null, { acme: 'missing' }),
+        feature('ours-unclear', 'unknown', { acme: 'missing' }),
+        feature('theirs-unclear', 'have', { acme: 'unknown' }),
+        feature('newly-tracked', 'have')
+      ],
+      ['shipped', 'completed', 'they-dropped-it', 'ours-unread', 'ours-unclear', 'theirs-unclear', 'newly-tracked', 'added']
+        .map(id => feature(id, 'have', { acme: 'missing' }))
+    )
+    assert.deepEqual(Object.fromEntries(won(d)), {
+      shipped: undefined,
+      completed: undefined,
+      'they-dropped-it': undefined,
+      'ours-unread': 'newly-checked',
+      'ours-unclear': 'newly-checked',
+      'theirs-unclear': 'newly-checked',
+      'newly-tracked': 'newly-checked',
+      added: 'new-row'
+    })
+  })
+
+  it("marks an edge that comes or goes with a competitor's areas", () => {
+    const lacks = file(billing('have', { acme: 'missing' }))
+    assert.deepEqual(lost(diffStates(lacks, competitors, lacks, narrow)), [['x', 'areas-moved']])
+    assert.deepEqual(won(diffStates(lacks, narrow, lacks, competitors)), [['x', 'areas-moved']])
+    const has = file(billing('have', { acme: 'have', globex: 'missing' }))
+    assert.deepEqual(won(diffStates(has, competitors, has, narrow)), [['x', 'areas-moved']])
+    assert.deepEqual(lost(diffStates(has, narrow, has, competitors)), [['x', 'areas-moved']])
+  })
+
+  it("marks an edge that comes or goes with the row's own area", () => {
+    const inBilling = file(billing('have', { acme: 'missing' }))
+    const inExport = file({ ...inBilling.features[0], area: 'export' })
+    assert.deepEqual(lost(diffStates(inExport, narrow, inBilling, narrow)), [['x', 'areas-moved']])
+    assert.deepEqual(won(diffStates(inBilling, narrow, inExport, narrow)), [['x', 'areas-moved']])
+  })
+
+  it('does not let a moved area hide a change made in the same run', () => {
+    const edge = file(billing('have', { acme: 'missing' }))
+    assert.deepEqual(lost(diffStates(edge, competitors, file(billing('missing', { acme: 'missing' })), narrow)), [['x', 'our-side-changed']])
+
+    const globexLacks = file(billing('have', { globex: 'missing' }))
+    const firstCell = diffStates(globexLacks, narrow, file(billing('have', { acme: 'have', globex: 'missing' })), competitors)
+    assert.deepEqual(firstCell.lostEdges, [{ feature: 'x', name: 'X', why: 'competitor-has-it', haveIt: ['acme'] }])
+
+    const gap = file(billing('missing', { acme: 'have', globex: 'missing' }))
+    assert.deepEqual(won(diffStates(gap, competitors, file(billing('have', { acme: 'have', globex: 'missing' })), narrow)), [['x', undefined]])
+
+    const outside = file(billing('have', { acme: 'have' }))
+    assert.deepEqual(won(diffStates(outside, narrow, edge, competitors)), [['x', undefined]], 'the old "have" was known, it only did not count')
+  })
+
+  it('a removed competitor keeps the areas it had', () => {
+    const globexToo: CompetitorsFile = { version: 1, competitors: narrow.competitors.map(c => (c.id === 'globex' ? { ...c, areas: ['export'] } : c)) }
+    const withoutAcme: CompetitorsFile = { version: 1, competitors: competitors.competitors.slice(1) }
+    const d = diffStates(file(billing('have', { acme: 'have', globex: 'missing' })), globexToo, file(billing('have', { globex: 'missing' })), withoutAcme)
+    assert.deepEqual(won(d), [['x', 'areas-moved']])
+  })
+})

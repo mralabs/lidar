@@ -59,5 +59,7 @@ export type {
   CellState,
   CellChange,
   NewGap,
-  ClosedGap
+  ClosedGap,
+  NewEdge,
+  LostEdge
 } from './report.ts'

@@ -44,6 +44,36 @@ describe('a later run', () => {
   })
 })
 
+describe('diff and edges', () => {
+  it('prints the edges won and lost with the reason, and no heading when there are none', () => {
+    seed()
+    const theirs = (feature: string, status: string, ...rest: string[]) => ok('record', 'theirs', feature, 'acme', status, '--evidence', 'https://acme.example', ...rest)
+    ok('record', 'ours', 'cart-expiry', 'have', '--evidence', 'src/cart.ts')
+    theirs('cart-expiry', 'missing')
+    commitAll('lidar state')
+    assert.equal(ok('diff'), 'New gaps (0)\nClosed gaps (0)\n')
+
+    theirs('cart-expiry', 'have', '--basis', 'seen')
+    ok('feature', 'add', 'gift-cards', '--name', 'Gift cards')
+    ok('record', 'ours', 'gift-cards', 'have', '--evidence', 'src/cart.ts')
+    theirs('gift-cards', 'missing')
+
+    assert.equal(ok('diff'), `New gaps (0)
+Closed gaps (0)
+New edges (1)
+  gift-cards  Gift cards  [new-row]
+Lost edges (1)
+  cart-expiry  Cart reservation expires: competitor-has-it (acme)
+New rows: gift-cards
+Competitor side changed (1)
+  acme / cart-expiry: missing -> have
+`)
+    const json = JSON.parse(ok('diff', '--json'))
+    assert.deepEqual(json.newEdges.map((e: { id: string; why?: string }) => [e.id, e.why]), [['gift-cards', 'new-row']])
+    assert.deepEqual(json.lostEdges, [{ feature: 'cart-expiry', name: 'Cart reservation expires', why: 'competitor-has-it', haveIt: ['acme'] }])
+  })
+})
+
 describe('installed in a repo whose package.json has no "type"', () => {
   it('node prints no warning', () => {
     writeFileSync(join(cwd, 'package.json'), '{ "name": "shop" }\n')
