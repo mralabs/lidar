@@ -421,10 +421,51 @@ printed at every command is gone ("Technology" below).
 
 The shape of the `.lidar/` files did not change.
 
+## Naming a product is a question, tracking it is a decision (2026-12-22)
+
+Until 0.1.0 a named competitor was added to the list at once. Someone who only
+wanted to look got a column in the matrix and files to commit. And after the
+first run there was no way to ask for more competitors. The owner decided:
+
+- **`/lidar <product>` researches, writes nothing and asks.** Only a yes adds
+  the product and records what was found. "Track X" in plain words is still an
+  approval by itself: asking again would be noise. A product that is tracked
+  already gets its column refreshed, without the question.
+- **`/lidar discover` proposes products that are not tracked and waits.** A
+  plain run does not search for them. It reports what changed and ends with
+  one line that names the command.
+- **No `/lidar add`.** The research covers it, and two commands for one wish
+  would leave the user to know which one writes.
+
+What followed from that:
+
+- **The flow is picked before `init` runs.** A research must leave no
+  `.lidar/` in a repo that has none. The CLI's message there says to run
+  `init`, so SKILL.md says first that the message only means "nothing is
+  tracked". The CLI did not change.
+- **The research is light.** It reads the pages that show what the product
+  does and says how many rows it did not look for. Every row would make a look
+  out of curiosity as long as a full analysis; a yes fills the rest.
+- **No draft is kept.** A yes in a later session, or after the findings left
+  the conversation, reads the pages again. That costs one more reading; a file
+  with unapproved findings would be a second state to explain.
+
+**Not kept: which candidates the user turned down.** One can come up again in a
+later session, as one line to ignore. Storing them has a price either way:
+
+- A field in `competitors.json`: the 0.1.0 loader keeps only the fields it
+  knows, so an older lidar would drop the list at its next save without a
+  word. It would need `"version": 2`, and code that reads both.
+- A third file: no migration, but commands to add and take back, a loader, and
+  a rule about who may write it.
+- In both cases the repo gets a committed list of products somebody rejected.
+
+Build it when a user turns the same candidate down twice and minds.
+
 ## Evals run on a copy, against a fictional site (2026-12-22)
 
-Eight of the eleven cases are about what the agent does with a competitor's
-pages, or without any. Real sites change, so seven of them, and one about our
+Eleven of the fourteen cases are about what the agent does with a competitor's
+pages, or without any. Real sites change, so ten of them, and one about our
 own side, read a fixed one: `evals/site/server.mjs`, with three fictional
 products, Inkwell, Fernleaf and Quillmoss.
 
@@ -472,6 +513,14 @@ checked by one run outside the sandbox, on a repo with real git: it used
 CLI marked the `new-row` gaps; the answer tagged them in one table with the
 others, where SKILL.md asks for a list apart.
 
+The three cases for looking without tracking, and the changed
+`named-competitor`, went red at 0.00 to 0.29. `closed-gap` gained one grader for
+the pointer to `discover`. Without that line it scores 0.90, so there the failed
+grader is the signal, not the total. `research-asks-first` was broken in two
+ways: with the 0.1.0 SKILL.md, where a name is an approval, and with `init` run
+first. The second stayed green until the sentences that say to save nothing were
+reworded as well.
+
 A rule that stands in two places has to be broken in both. With only the
 sentence about a block on our side deleted, `nothing-from-memory` went red in
 one run of two: the line that says to leave an unread cell unrecorded still
@@ -485,7 +534,10 @@ and the judge took that for the gap analysis. Judged again without the
 remark, the messages that had failed every vote passed. The criterion now
 names what a proposal may contain. Judging kept messages again, next to
 hand-made bad ones, is far cheaper than running the agent, and shows both
-sides of a new wording.
+sides of a new wording. The same happened to
+`discover-proposes` in the first full round: one remark that both candidates
+export tables, "which your matrix marks as missing", failed a proposal that was
+right in everything else. Such a remark is now allowed.
 
 ## Deliberately not built
 

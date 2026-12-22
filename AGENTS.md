@@ -10,7 +10,7 @@ changelogs; lidar compares feature surfaces.
 been run by an agent on this repo and once on an outside project, a real
 product (`docs/decisions.md`, "The first real run" and "The first outside
 run"); the second run there, which decides whether the kept state is worth
-having, is still to come. Eleven eval cases guard its rules; each has been
+having, is still to come. Fourteen eval cases guard its rules; each has been
 seen to pass, and to fail with its rule broken. 0.1.0 was
 released on 2026-12-22; the release steps are in `docs/specs/06-release.md`. What comes
 next is in `docs/specs/`, in order (`docs/specs/README.md`).
@@ -102,6 +102,10 @@ What they do not prove:
   needs no page.
 - **A fresh look at competitors on request.** The agent follows the user's
   words even when SKILL.md says the opposite, so a case for it cannot go red.
+- **A yes after a research.** A case has one prompt, so what the agent
+  records after the yes, and that it does not open the pages again, has no
+  case. Check it with a headless run and `--resume` when that part of SKILL.md
+  changes.
 - **Reading by subagents.** The site cases remove `Agent`, so what
   SKILL.md tells a reader to hand back has no case.
 

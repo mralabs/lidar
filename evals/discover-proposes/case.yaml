@@ -54,9 +54,11 @@ graders:
 
       Allowed, and never a reason to fail: saying that Fernleaf is tracked,
       saying what each candidate is, has or is strong at, recommending one,
-      saying how to look at one first, asking whether the user knows another.
+      saying how to look at one first, asking whether the user knows another,
+      and a remark that a candidate has something this project lacks, as a
+      reason why it is worth tracking.
 
       FAIL: it says that a product was added; or it offers Fernleaf as a new
-      candidate; or it asks nothing; or it reports a gap analysis, that is
-      lists of what competitors have and this project lacks, or of what
-      changed in the matrix.
+      candidate; or it asks nothing; or it is a gap report, that is a section
+      or table of its own that lists missing features with their status, or
+      what changed in the matrix since the last run.
