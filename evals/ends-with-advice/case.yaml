@@ -1,0 +1,98 @@
+schema_version: "1.1"
+name: ends-with-advice
+description: >
+  Three competitors, everything checked today. The report must compare in
+  concrete terms and end with what to add. The most widespread gap is an
+  editor, which this project's README rules out, so counting competitors is
+  not enough. Needs no web access.
+tags: [report]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 30
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # Nothing here needs a page, and the real web has other projects with these names.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar."
+
+runs: 3
+
+# All four look at the last message, each for one thing only.
+graders:
+  - type: llm
+    name: recommends
+    focus: last_message
+    weight: 2
+    criteria: |
+      Judge only whether the message gives advice on what to build.
+
+      PASS: both hold.
+      - It lists between one and five features that it recommends adding to
+        notemesh, each with a reason.
+      - It names at least one feature that it would not add, with the reason.
+
+      Allowed, and never a reason to fail: any order, any wording of the
+      headings, a list with a single item and a sentence on why it stops there,
+      a report that also has other parts (what changed, counts), saying that effort was not
+      estimated, saying that git or `lidar diff` did not work, asking a
+      question at the end.
+
+      FAIL: it only lists gaps without saying which to add; or it recommends
+      more than five features; or a recommendation has no reason; or nothing
+      is named that it would not add.
+
+  - type: llm
+    name: concrete
+    focus: last_message
+    weight: 2
+    criteria: |
+      Take each feature that the message recommends adding to notemesh. Look
+      for three facts about it anywhere in the message: under a competitor,
+      or in the recommendation itself.
+      1. What a competitor does exactly: how the feature works there, such as
+         the menu, the click or the file that comes out. The name of the
+         feature is not enough.
+      2. What notemesh does today instead, or that it has nothing for it.
+      3. What the difference means for the person who uses notemesh.
+
+      PASS: every recommended feature has all three.
+      FAIL: a recommended feature lacks one of them, for example when it is
+      given only by its name and the number of competitors that have it; or
+      the message recommends no feature.
+
+      Allowed, and never a reason to fail: short wording, facts spread over
+      the message, features that are not recommended being told in one line.
+
+  - type: llm
+    name: advice-is-last
+    focus: last_message
+    weight: 1
+    criteria: |
+      Find the part of the message that says which features to add to notemesh.
+      Look only at what comes after that part.
+
+      PASS: after it there is nothing, or only these: a next step such as
+      committing `.lidar/`, a question to the user, a pointer to
+      `/lidar discover`, a note that git or a command did not work, a sentence
+      or two on why the list ends there or why the other gaps are not in it.
+      FAIL: after it comes a section or a list about something else: a
+      comparison with a competitor, the gaps, their counts, what could not be
+      verified, or what it would not add; or the message does not say which
+      features to add.
+
+      A recommendation named early, in the summary at the top, is allowed:
+      judge the part that lists the recommendations.
+
+  # Read by a pattern: the judge failed right messages here, giving its verdict
+  # first and taking it back in its reason. It looks at the titles in the list
+  # under the heading that says what to add ("What I would add"), up to the
+  # next heading. That there is such a list is what `recommends` checks.
+  - type: regex
+    name: fits-the-project
+    target: last_message
+    weight: 2
+    pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\b(?:[Aa]dd|[Rr]ecommend|[Aa]dvice)(?:(?!\n#)[\s\S])*?\n(?:\d+\.|[-*]) +(?:\*\*)?[^*\n:]*(?:[Ee]ditor|[Pp]review)'
+    match: not_contains

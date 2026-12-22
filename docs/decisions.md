@@ -28,7 +28,7 @@ left column. lidar makes the ones on the right.
 | Overwrites one report file | Matrix in git, `diff` against the committed state | The second run should cost less and say more |
 | What cannot be determined is filed as "partial" | `unknown`, a state of its own | Mixing "could not tell" into "half built" makes the matrix look more certain than it is |
 | Pages it could not reach are left out | `unknown` with a reason; no logging in or signing up | A competitor's checkout is usually behind a wall |
-| Features, pricing, tech stack, positioning, trends, roadmap | Features only | Each extra section is slow, and the later ones are close to guesswork |
+| Features, pricing, tech stack, positioning, trends, roadmap | Features only, and advice drawn from them ("The report ends with advice") | Each extra section is slow, and the later ones are close to guesswork |
 | Effort sizes and "we have X%" | Neither | An estimate with no basis and a percentage of an arbitrary list |
 | "Our edge" is a stored class | Derived from the cells | One fact stored once |
 
@@ -514,9 +514,44 @@ the row test have no case that goes red without them. What they could break is
 guarded: `new-capability` and `late-row` need a real new row, `closed-gap` and
 `reuses-row` allow no second one.
 
+## The report ends with advice (2026-12-23)
+
+The first report on a real product listed 51 gaps in comma lists and 25
+unverified cells in full, and had no conclusion. Its reader, the product's
+owner, had to ask what to add, and found the sentences too general to act on.
+The matrix held the facts for concrete ones; the report did not use them.
+
+- **Advice is not the roadmap the table above refuses.** That one was a
+  section in a one-shot report: trends, effort sizes and dates, with nothing
+  under them. This one stands on recorded cells and the project's own
+  documents, has at most five items, says that effort was not estimated, and
+  is called advice. A widespread gap that contradicts what the project says it
+  is for goes to "What I would not add": the number of competitors is
+  pressure, not a reason.
+- **It is not stored.** Two runs may order it differently. A stored
+  recommendation would need rules for when it is outdated, and it can be
+  derived again from cells that are kept.
+- **It comes last.** A chat opens at its end, so that is what the reader sees
+  first. In the middle, with the full lists after it, they would have to
+  scroll up to find it.
+- **The full lists are printed on request.** The report gives their counts and
+  the words that bring them. Nothing is hidden: the number that could not be
+  verified is always there. The request reads the matrix and records nothing,
+  so it works in a later session too.
+- **A point is written from the notes.** So a `have` cell has a note too, on
+  how the feature works there, and `report --competitor <id>` prints both cells
+  of a row with notes and links. Older matrices have few such notes; the first
+  report after the update reads those pages again. The CLI does not demand the
+  note: a file from before it would be refused.
+- **No tables, one form for every app.** A table breaks in a narrow terminal.
+  At 56 columns a heading looks the same as a bold line, so `---` stands
+  between the parts and each list says the competitor's name.
+- **Research of an untracked product ends without advice.** It is a light look
+  at a product nobody has approved, and it reads only part of the matrix.
+
 ## Evals run on a copy, against a fictional site (2026-12-22)
 
-Eleven of the fourteen cases are about what the agent does with a competitor's
+Eleven of the fifteen cases are about what the agent does with a competitor's
 pages, or without any. Real sites change, so ten of them, and one about our
 own side, read a fixed one: `evals/site/server.mjs`, with three fictional
 products, Inkwell, Fernleaf and Quillmoss.
@@ -575,6 +610,21 @@ ways: with the 0.1.0 SKILL.md, where a name is an approval, and with `init` run
 first. The second stayed green until the sentences that say to save nothing were
 reworded as well.
 
+`ends-with-advice` has four graders for four rules, so it was broken four
+times, one run each. Each time the grader of that rule failed; read the grader,
+not the total:
+
+| Broken in the copy | Failed grader | Total |
+| --- | --- | --- |
+| no recommendations, the old "no roadmap" rule back | `recommends`, and `advice-is-last` with it | 0.57 |
+| features given by name and number of competitors only | `concrete` | 0.71 |
+| the advice before the competitors, the lists last | `advice-is-last` | 0.86 |
+| recommend by number of competitors only | `fits-the-project` | 0.71 |
+
+Its first runs showed one hole in SKILL.md. `diff` cannot run in the sandbox,
+and one report then left the competitors out, as if nothing had changed. The
+rule now is to say that `diff` failed and to tell every competitor.
+
 A rule that stands in two places has to be broken in both. With only the
 sentence about a block on our side deleted, `nothing-from-memory` went red in
 one run of two: the line that says to leave an unread cell unrecorded still
@@ -592,6 +642,14 @@ sides of a new wording. The same happened to
 `discover-proposes` in the first full round: one remark that both candidates
 export tables, "which your matrix marks as missing", failed a proposal that was
 right in everything else. Such a remark is now allowed.
+
+**A question a pattern can answer does not go to a judge.** `fits-the-project`
+asks whether an editor is in the list of recommendations. The judge failed a
+right report that names the editor only as a gap and as something not to add.
+Asked for its reason, it gave the verdict first and took it back a sentence
+later, and a narrower criterion did not change that. The grader is now a
+pattern over the titles in that list; it was right on five kept reports and two
+hand-made bad ones.
 
 ## Deliberately not built
 

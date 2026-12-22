@@ -10,7 +10,7 @@ changelogs; lidar compares feature surfaces.
 been run by an agent on this repo and once on an outside project, a real
 product (`docs/decisions.md`, "The first real run" and "The first outside
 run"); the second run there, which decides whether the kept state is worth
-having, is still to come. Fourteen eval cases guard its rules; each has been
+having, is still to come. Fifteen eval cases guard its rules; each has been
 seen to pass, and to fail with its rule broken. 0.1.0 was
 released on 2026-12-22; the release steps are in `docs/specs/06-release.md`. What comes
 next is in `docs/specs/`, in order (`docs/specs/README.md`).
@@ -34,7 +34,8 @@ skills/lidar/          the installable skill (the only dir a skill install ships
         ├── matrix.ts    add/remove competitors and features, record cells
         ├── batch.ts     many cells at once (`record --from`), all or nothing
         ├── plan.ts      what needs checking this run
-        └── report.ts    gaps, edges, unknowns, and the diff of two states
+        └── report.ts    gaps, edges, unknowns, one competitor in both directions,
+        │                and the diff of two states
 tests/                 unit tests — outside the skill so installs stay lean
 evals/                 agent-behavior evals — the SKILL.md layer tests can't reach
 ├── run.sh             runs them, on a temporary copy of the plugin
@@ -106,6 +107,11 @@ What they do not prove:
   records after the yes, and that it does not open the pages again, has no
   case. Check it with a headless run and `--resume` when that part of SKILL.md
   changes.
+- **The report on a later run, on a big matrix, and the full lists on
+  request.** `ends-with-advice` grades one report on a small matrix, without
+  git. Check the others headless, in a repo with real git, when "4. Report"
+  or "The full lists" in SKILL.md changes, and look at a long report in a
+  narrow terminal.
 - **Reading by subagents.** The site cases remove `Agent`, so what
   SKILL.md tells a reader to hand back has no case.
 

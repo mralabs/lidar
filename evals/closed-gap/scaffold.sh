@@ -71,6 +71,7 @@ cat > .lidar/features.json <<JSON
           "status": "have",
           "evidence": ["https://inkwell.example/docs/export"],
           "basis": "claimed",
+          "note": "right-click a table, choose Download, get its rows as a .csv file",
           "checkedAt": "$today"
         }
       }

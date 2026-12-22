@@ -323,6 +323,7 @@ describe('evals/run.sh', () => {
       'curated-competitors': false,
       'cut-off-page': true,
       'discover-proposes': true,
+      'ends-with-advice': false,
       'late-row': true,
       'named-competitor': true,
       'new-capability': true,
@@ -353,7 +354,7 @@ describe('evals/run.sh', () => {
 
   it('runs the remaining cases after a red one and exits non-zero', () => {
     assert.equal(run([], { STUB_FAILS: 'closed-gap' }).status, 1)
-    assert.equal(calls().length, 14)
+    assert.equal(calls().length, 15)
   })
 
   it('takes --case=x and --skill=x like the spaced form', () => {
