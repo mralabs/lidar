@@ -407,9 +407,10 @@ Write these parts, in this order:
    - Fewer than five is fine. If nothing fits, say so and why.
 7. **Next**, one line: commit `.lidar/`, because the next run measures change
    against what git has. When the user asked for a plain run (no product
-   named, no proposal just before), it goes on: "To look for competitors you
-   do not track yet: `/lidar discover`", written the way this agent calls a
-   skill (`$lidar discover` in Codex).
+   named, no proposal just before), it always goes on: "To look for competitors
+   you do not track yet: `/lidar discover`", written the way this agent calls a
+   skill (`$lidar discover` in Codex). A command or a page that did not work
+   belongs under part 4 and does not take the place of this line.
    If there is something to ask, put each question on its own line before this
    one: a competitor you came across that is not tracked (name, URL, why), a
    feature you found outside a competitor's areas (with its URL), a competitor
@@ -420,8 +421,8 @@ The form is the same in every app: a title, a heading per part or competitor,
 `---` between sections, short bullets, each link on a word. No tables. Never
 list features in a sentence with commas: a bullet each. Write in the user's
 language, headings included, and in the user's words: "edge", "cell", "row"
-and "basis" stay out of it. One competitor and one recommendation, as they
-should look:
+and "basis" stay out of it. One competitor, one recommendation and the last
+line of a plain run, as they should look:
 
 ```markdown
 ---
@@ -457,6 +458,10 @@ My advice, from the comparison above and your README. I did not estimate effort.
 1. **Table to CSV**
    - Why: Inkwell and Quillmoss both have it, and your README promises files that stay the user's own. A table that cannot leave the note breaks that promise.
    - Where: a new command next to `search` in `src/cli.ts`
+
+---
+
+Next: commit `.lidar/`, so that the next run can show what changed. To look for competitors you do not track yet: `/lidar discover`
 ```
 
 ## The full lists
