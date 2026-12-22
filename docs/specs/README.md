@@ -8,7 +8,7 @@ agent that has read `AGENTS.md` and one spec has what it needs.
 | 03 | [Pilot on an outside project](03-pilot.md) | 06, then a date from the owner | first run done 2026-12-22; second not before 2027-01-05 |
 | 04 | [Evidence hashes](04-evidence-hashes.md) | data from 03 | not yet: has a trigger |
 | 05 | [Feature merge](05-feature-merge.md) | data from 03 | not yet: has a trigger |
-| 06 | [Release 0.1.0](06-release.md) | owner's go-ahead | waiting |
+| 06 | [Release 0.1.0](06-release.md) | owner's go-ahead | done 2026-12-22; kept for its release steps |
 
 The first real run on this repo is done; what it found is in
 `docs/decisions.md` ("The first real run") and in 04 and 05. The first run

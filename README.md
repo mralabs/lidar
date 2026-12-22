@@ -73,8 +73,14 @@ Requires `gh` ≥ 2.90, the release that introduced `gh skill`. Before you
 run `gh skill update`, get ≥ 2.106: older versions could update a skill
 from a different repository with the same skill name
 ([GHSA-q2rq-2r2v-2jm5](https://github.com/cli/cli/security/advisories/GHSA-q2rq-2r2v-2jm5)).
-No `gh`? Copying this repo's `skills/lidar/` into your agent's skills
-directory works the same.
+No `gh`? In Codex, ask its built-in installer:
+
+```
+$skill-installer https://github.com/mralabs/lidar/tree/main/skills/lidar
+```
+
+It installs from `main` for every repo. In any agent, copying this repo's
+`skills/lidar/` into the skills directory works the same.
 
 Not supported: uploading lidar as a skill to claude.ai chat. It needs a
 local repo for `.lidar/` and node or bun to run.

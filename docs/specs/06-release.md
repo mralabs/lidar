@@ -1,7 +1,10 @@
 # 06 — Release 0.1.0
 
-**Needs the owner's go-ahead for every outward step.** Nothing in this
-spec has been done: there is no GitHub repo, no tag, no catalog entry.
+**Done 2026-12-22.** The repo is public, v0.1.0 is released, lidar is in
+the `mralabs/claude-plugins` catalog, and both install channels were
+tested from a clean directory. The file stays because `AGENTS.md` points
+here for the release steps: a later release repeats steps 2 to 5 with its
+own version. **Every outward step needs the owner's go-ahead**, each time.
 
 ## Before
 
@@ -19,10 +22,10 @@ spec has been done: there is no GitHub repo, no tag, no catalog entry.
 ## Steps
 
 1. Create `mralabs/lidar` on GitHub (the owner decides public or
-   private), push `main`, confirm CI is green on all jobs. The bun and
-   too-old-node jobs have never run: bun is not installed on the machine
-   this was written on.
-2. `version` in `.claude-plugin/plugin.json` is already `0.1.0`.
+   private), push `main`, confirm CI is green on all jobs. Done
+   once; a later release only pushes `main` and waits for CI.
+2. Set `version` in `.claude-plugin/plugin.json` before the push. It was
+   already `0.1.0` for this release.
 3. Add lidar to the org catalog in `mralabs/claude-plugins` with the same
    version. The plugin channel only sees an update when that field
    changes.

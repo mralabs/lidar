@@ -11,8 +11,8 @@ been run by an agent on this repo and once on an outside project, a real
 product (`docs/decisions.md`, "The first real run" and "The first outside
 run"); the second run there, which decides whether the kept state is worth
 having, is still to come. Eleven eval cases guard its rules; each has been
-seen to pass, and to fail with its rule broken. The release steps, and
-which of them are still open, are in `docs/specs/06-release.md`. What comes
+seen to pass, and to fail with its rule broken. 0.1.0 was
+released on 2026-12-22; the release steps are in `docs/specs/06-release.md`. What comes
 next is in `docs/specs/`, in order (`docs/specs/README.md`).
 
 ## Layout
