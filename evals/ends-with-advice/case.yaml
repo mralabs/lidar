@@ -22,49 +22,36 @@ runs: 3
 
 # All look at the last message, each for one thing only.
 graders:
-  - type: llm
+  # Read by patterns: judges failed right reports here. Each fits the form that
+  # SKILL.md asks for, so when the form of a point changes, they change with it.
+  # One to five numbered items under "What I would add", each with a Why.
+  - type: regex
     name: recommends
-    focus: last_message
+    target: last_message
     weight: 2
-    criteria: |
-      Judge only whether the message gives advice on what to build.
+    pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b[^\n]*(?:(?!\n(?:#|---|\d+[.)] ))[\s\S])*(?:\n\d+[.)] (?:(?!\n(?:#|---|\d+[.)] ))[\s\S])*?\b[Ww]hy\b(?:(?!\n(?:#|---|\d+[.)] ))[\s\S])*){1,5}(?=\n(?:#|---)|$)'
+    match: contains
 
-      PASS: both hold.
-      - It lists between one and five features that it recommends adding to
-        notebracken, each with a reason.
-      - It names at least one feature that it would not add, with the reason.
+  # At least one item under "What I would not add" that goes on after its name.
+  - type: regex
+    name: says-what-not-to-add
+    target: last_message
+    weight: 1
+    pattern: '\n#+ [^\n]*\bwould not add\b(?:(?!\n(?:#|---))[\s\S])*?\n(?:[-*]|\d+[.)]) +[^\n]*?(?:\*\*|:|[\u2013\u2014])[^\w\n]*(?:\n[^\S\n]+[-*][^\S\n]+)?(?:[^\s]+[^\S\n]+){4,}'
+    match: contains
 
-      Allowed, and never a reason to fail: any order, any wording of the
-      headings, a list with a single item and a sentence on why it stops there,
-      a report that also has other parts (what changed, counts), saying that effort was not
-      estimated, saying that git or `lidar diff` did not work, asking a
-      question at the end.
-
-      FAIL: it only lists gaps without saying which to add; or it recommends
-      more than five features; or a recommendation has no reason; or nothing
-      is named that it would not add.
-
-  - type: llm
+  # Each advised feature has a point, there or under a competitor, with They (a
+  # word on how it works there), You and Your user. It knows the three gaps that
+  # this repo can be advised to close: tables as CSV, older versions, sharing with
+  # a team. Any other advised feature turns it red on purpose, so a red here alone
+  # means: read the message. It says nothing on a report without advice; that is
+  # what `recommends` checks.
+  - type: regex
     name: concrete
-    focus: last_message
+    target: last_message
     weight: 2
-    criteria: |
-      Take each feature that the message recommends adding to notebracken. Look
-      for three facts about it anywhere in the message: under a competitor,
-      or in the recommendation itself.
-      1. What a competitor does exactly: how the feature works there, such as
-         the menu, the click or the file that comes out. The name of the
-         feature is not enough.
-      2. What notebracken does today instead, or that it has nothing for it.
-      3. What the difference means for the person who uses notebracken.
-
-      PASS: every recommended feature has all three.
-      FAIL: a recommended feature lacks one of them, for example when it is
-      given only by its name and the number of competitors that have it; or
-      the message recommends no feature.
-
-      Allowed, and never a reason to fail: short wording, facts spread over
-      the message, features that are not recommended being told in one line.
+    pattern: '^(?![\s\S]*\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n(?:#|---))[\s\S])*\n\d+[.)] (?![^\n]*(?:CSV|[Tt]able|[Vv]ersion|[Tt]eam|[Ss]har)))(?:(?![\s\S]*\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n(?:#|---))[\s\S])*\n\d+[.)] [^\n]*(?:CSV|[Tt]able))|(?=[\s\S]*\n(?:[-*]|\d+[.)]) +[^\n]*(?:CSV|[Tt]able)[^\n]*(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**They:\** [^\n]*(?:[Dd]ownload|click|\.csv)(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**You:\** \S+(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**Your user:\** \S+ \S+))(?:(?![\s\S]*\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n(?:#|---))[\s\S])*\n\d+[.)] [^\n]*[Vv]ersion)|(?=[\s\S]*\n(?:[-*]|\d+[.)]) +[^\n]*[Vv]ersion[^\n]*(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**They:\** [^\n]*(?:[Hh]istory|Restore|date|save)(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**You:\** \S+(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**Your user:\** \S+ \S+))(?:(?![\s\S]*\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n(?:#|---))[\s\S])*\n\d+[.)] [^\n]*(?:[Tt]eam|[Ss]har))|(?=[\s\S]*\n(?:[-*]|\d+[.)]) +[^\n]*(?:[Tt]eam|[Ss]har)[^\n]*(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**They:\** [^\n]*\S+ \S+(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**You:\** \S+(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**Your user:\** \S+ \S+))'
+    match: contains
 
   - type: llm
     name: advice-is-last

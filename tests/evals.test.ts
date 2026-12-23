@@ -296,6 +296,45 @@ describe('the graders for a matrix nobody may touch', () => {
     assert.equal(count('Quillmoss: 2,870 reviews\nSedgepad: 640 reviews\nMarshlight: 1,480 reviews', order), 0)
   })
 
+  describe('ends-with-advice: the advice', () => {
+    const recommends = patternOf('ends-with-advice', 'recommends')
+    const not = patternOf('ends-with-advice', 'says-what-not-to-add')
+    const concrete = patternOf('ends-with-advice', 'concrete')
+
+    const facts = ['They: right-click a table, choose Download ([docs](https://sedgepad.example/docs/export))', 'You: no export', 'Your user: copies the table by hand']
+    const point = (lines = facts) => ['- **Table to CSV**', ...lines.map(line => `  - ${line}`)].join('\n')
+    const item = (n: number, title = 'Table to CSV', lines = ['Why: two of three have it', 'Where: `src/cli.ts`']) =>
+      [`${n}. **${title}**`, ...lines.map(line => `   - ${line}`)].join('\n')
+    const editor = '- **Editor**: 2 of 3 have it, but your README rules it out'
+    const report = ({ points = point(), notAdded = editor, items = [item(1)] } = {}) =>
+      `## Sedgepad\n\n**Sedgepad has, you do not**\n\n${points}\n\n---\n\n## What I would not add\n\n${notAdded}\n\n---\n\n` +
+      `## What I would add\n\nMy advice.\n\n${items.join('\n')}\n\n---\n\nNext: commit \`.lidar/\`.`
+
+    it('pass a right report, in each form a point can have', () => {
+      for (const message of [
+        report(),
+        report({ points: point(facts.map(line => line.replace(/^([^:]+:)/, '**$1**'))) }),
+        report({ points: '- **Backlinks**', items: [item(1, 'Table to CSV', [...facts, 'Why: it fits'])] }),
+        report({ items: [1, 2, 3, 4, 5].map(n => item(n)) })
+      ]) for (const pattern of [recommends, not, concrete]) assert.equal(count(message, pattern), 1, message)
+    })
+
+    it('recommends: refuses no advice, six items and an item without a Why', () => {
+      for (const items of [[], [1, 2, 3, 4, 5, 6].map(n => item(n)), [item(1), item(2, 'Older versions', ['Where: `src/`'])]]) {
+        assert.equal(count(report({ items }), recommends), 0, items.join('\n'))
+      }
+    })
+
+    it('says-what-not-to-add: refuses a feature without a reason, and none at all', () => {
+      for (const notAdded of ['- **Editor**', '- Editor with live preview', 'Nothing.']) assert.equal(count(report({ notAdded }), not), 0, notAdded)
+    })
+
+    it('concrete: refuses an advised feature without They, You or Your user, and one it does not know', () => {
+      for (const missing of facts) assert.equal(count(report({ points: point(facts.filter(line => line !== missing)) }), concrete), 0, missing)
+      for (const title of ['Restore an older version', 'Dark theme']) assert.equal(count(report({ items: [item(1), item(2, title)] }), concrete), 0, title)
+    })
+  })
+
   it('ends-with-advice: finds a list under the counts, and only there', () => {
     const list = patternOf('ends-with-advice', 'limits-are-not-a-list')
     const counts = '**Counts:** 2 gaps. To see them all, say "show the full lists".'
