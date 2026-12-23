@@ -65,3 +65,8 @@ export type {
   NewEdge,
   LostEdge
 } from './report.ts'
+
+export { buildPage } from './page.ts'
+export type { Page } from './page.ts'
+export type { Baseline } from './page-prose.ts'
+export { ENGLISH } from './page-labels.ts'

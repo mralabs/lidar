@@ -1,0 +1,419 @@
+/**
+ * The page in core: numbers from the matrix, prose held against it, text
+ * from web pages kept as text.
+ */
+
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import { ENGLISH, buildPage, diffStates, summarize, versus } from '../skills/lidar/scripts/core/index.ts'
+import type { Baseline, CompetitorsFile, FeaturesFile } from '../skills/lidar/scripts/core/index.ts'
+import { TODAY, everyKind, oursCell, prose, row, theirCell } from './page-state.ts'
+
+type State = { features: FeaturesFile; competitors: CompetitorsFile }
+const FIRST_RUN: Baseline = { kind: 'none' }
+
+const build = (text: unknown, state: State = everyKind(), baseline: Baseline = FIRST_RUN) =>
+  buildPage(JSON.stringify(text), 'prose.json', state, baseline, TODAY)
+const html = (text: unknown = prose(), state?: State, baseline?: Baseline) => build(text, state, baseline).html
+
+/** What the page is refused with */
+function refusal(text: unknown, state?: State, baseline?: Baseline): string {
+  let message: string | undefined
+  try {
+    build(text, state, baseline)
+  } catch (err) {
+    message = (err as Error).message
+  }
+  assert.ok(message, 'the prose was accepted')
+  return message
+}
+
+/** The part from the opening of `from` to the first `to` after it */
+function part(page: string, from: string, to = '</section>'): string {
+  const start = page.indexOf(from)
+  assert.notEqual(start, -1, `${from} is not on the page`)
+  return page.slice(start, page.indexOf(to, start))
+}
+const namesIn = (text: string) => [...text.matchAll(/Name of ([a-z-]+)/g)].map(m => m[1])
+
+describe('page: numbers', () => {
+  it('shows the counts of report, and puts every row in one place at the top', () => {
+    const state = everyKind()
+    const page = html()
+    const summary = summarize(state.features, state.competitors)
+    const numberOf = (cls: string) => Number(/<span class="n">(\d+)</.exec(part(page, `class="b ${cls}"`))![1])
+    assert.equal(numberOf('b1'), summary.gaps.length)
+    assert.equal(numberOf('b3'), summary.edges.length)
+    const top = part(page, '<div class="sheets">', '</header>')
+    assert.deepEqual(namesIn(top).sort(), state.features.features.map(f => f.id).sort())
+
+    const filter = part(page, '<fieldset', '</fieldset>')
+    const shown = Object.fromEntries([...filter.matchAll(/value="(\w+)".*?<b>(\d+)<\/b>/g)].map(m => [m[1], Number(m[2])]))
+    assert.deepEqual(shown, {
+      all: summary.rows.length,
+      gap: summary.gaps.length,
+      edge: summary.edges.length,
+      unk: summary.unknowns.length,
+      todo: summary.unchecked.length
+    })
+    for (const [kind, n] of Object.entries(shown)) {
+      if (kind !== 'all') assert.equal([...page.matchAll(new RegExp(`class="row[^"]* ${kind}[ "]`, 'g'))].length, n, kind)
+    }
+  })
+
+  it('counts each competitor as report --competitor does, told or not', () => {
+    const state = everyKind()
+    const sections = html().split('<section class="wrap rival">').slice(1).map(s => s.split('</section>')[0])
+    assert.equal(sections.length, 3)
+    for (const [i, id] of ['inkwell', 'fernleaf', 'marshlight'].entries()) {
+      const { theyHave, weHave } = versus(state.features, state.competitors, id)
+      const numbers = [...sections[i].matchAll(/<p class="t[ab]"><b>(\d+)</g)].map(m => Number(m[1]))
+      assert.deepEqual(numbers, [theyHave.length, weHave.length], id)
+      assert.equal(sections[i].split('class="t them have" aria-hidden').length - 1, theyHave.length)
+    }
+  })
+
+  it('gives each reason under the sheets its own sentence', () => {
+    const box = part(html(), 'class="b4"')
+    const sentences = [...box.matchAll(/<p>(.*?)<\/p>/g)].map(m => [m[1].split(':')[0], namesIn(m[1])])
+    assert.deepEqual(sentences, [
+      ['Nothing can be said yet, because something could not be checked', ['cannot-tell', 'page-down']],
+      ['Nothing can be said yet, because something is not checked so far', ['not-looked', 'ours-not-looked']],
+      ['You have a part, and no one else has it', ['part-alone']],
+      ['Neither you nor they have it', ['nobody']]
+    ])
+    const state = everyKind()
+    state.competitors.competitors.forEach(c => { c.areas = ['Search'] })
+    assert.match(part(html({ ...prose(), wontAdd: [] }, state), 'class="b4"'), /Compared with no one: .*gap-part/)
+  })
+
+  it('says at how many competitors an edge is not known', () => {
+    const sheet = part(html(), 'class="b b3"')
+    assert.match(sheet, /edge-unsure<\/bdi> <small>\(not known at 2\)/)
+    assert.match(sheet, /Name of edge<\/bdi><\/li>/)
+  })
+
+  it('leaves a zero out of the headline and the filter', () => {
+    const only = (...letters: string[]): State => {
+      const state = everyKind()
+      state.features.features = letters.map((l, i) => row(`f${i}`, undefined, l, ['inkwell', 'fernleaf', 'marshlight']))
+      return state
+    }
+    const bare = { ...prose(), competitors: [], wontAdd: [], add: [], addNote: 'Nothing fits.' }
+    const h1 = (state: State) => part(html(bare, state), '<h1>', '</h1>').replace(/<[^>]+>/g, '')
+    assert.equal(h1(only('mhhh', 'hmmm', 'hmmm')), 'Behind on 1 feature, alone with 2.')
+    assert.equal(h1(only('mhhh', 'mhhh')), 'Behind on 2 features.')
+    assert.equal(h1(only('hmmm')), 'Alone with 1 feature.')
+    assert.equal(h1(only('hhhh')), 'No gap and nothing of your own found so far.')
+    assert.doesNotMatch(html(bare, only('hhhh')), /value="(gap|edge|unk|todo|unc)"/)
+    assert.doesNotMatch(html(bare, only('hhhh')), /class="b4"/)
+  })
+
+  it('names 24 gaps and 12 of the others, most widespread first, and the rest by number', () => {
+    const state = everyKind()
+    const rows = (n: number, letters: string, id: string) =>
+      Array.from({ length: n }, (_, i) => row(`${id}-${String.fromCharCode(97 + i)}`, undefined, letters, ['inkwell', 'fernleaf', 'marshlight']))
+    state.features.features = [...rows(20, 'mhmm', 'one'), ...rows(10, 'mhhm', 'two'), ...rows(13, 'hhhh', 'both'), ...rows(12, 'hmmm', 'mine')]
+    const page = html({ ...prose(), competitors: [], wontAdd: [], add: [], addNote: 'Nothing fits.' }, state)
+    const gapSheet = part(page, 'class="b b1"')
+    assert.equal(namesIn(gapSheet).length, 24)
+    assert.ok(namesIn(gapSheet).slice(0, 10).every(id => id.startsWith('two')))
+    assert.match(gapSheet, /<a href="#all">6 more/)
+    assert.match(part(page, 'class="b b2"'), /<a href="#all">1 more/)
+    assert.doesNotMatch(part(page, 'class="b b3"'), /more/)
+    assert.equal(page.split('<details class="row').length - 1, 55)
+  })
+})
+
+describe('page: parts', () => {
+  it('fills links, basis and squares from the cells', () => {
+    const state = everyKind()
+    state.features.features[0].theirs.inkwell.basis = 'claimed'
+    const point = part(html(prose(), state), 'class="pt"', '</li>')
+    assert.match(point, /side them have/)
+    assert.match(point, /<a href="https:\/\/inkwell\.example\/docs" rel="noreferrer"><bdi>inkwell\.example\/docs<\/bdi><\/a>, their own claim\)/)
+    assert.match(point, /side us none/)
+  })
+
+  it('says when the points are a selection', () => {
+    const page = html()
+    assert.match(part(page, 'Inkwell</bdi>: they have it', '</h3>'), /the most telling 1 of 2/)
+    const all = { ...prose(), competitors: [{ id: 'marshlight', line: 'Done.', points: [{ feature: 'gap-all', they: 'a', you: 'b', user: 'c' }] }] }
+    assert.doesNotMatch(part(html(all), 'Marshlight</bdi>: they have it', '</h3>'), /telling/)
+  })
+
+  it('keeps an untold competitor with its counts and why, and its areas', () => {
+    const section = html().split('<section class="wrap rival">')[3]
+    assert.match(section, /finished app/)
+    assert.match(section, /Compared only in: <bdi>Search<\/bdi>\./)
+    assert.doesNotMatch(part(section, '<header>'), /class="pt"/)
+  })
+
+  it('links an advice item to every competitor that has the feature, and a title to none', () => {
+    const items = part(html(), '<ol class="yes">', '</ol>').split('<li><span class="n">')
+    assert.deepEqual([...items[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]), [
+      'https://inkwell.example/docs',
+      'https://fernleaf.example/docs',
+      'https://marshlight.example/docs'
+    ])
+    assert.doesNotMatch(items[2], /href|class="who"/)
+  })
+
+  it('puts features without an area last, and two spellings of an area together', () => {
+    const state = everyKind()
+    state.features.features[1].area = 'SEARCH'
+    const heads = [...html(prose(), state).matchAll(/<div class="hd"><h3>(.*?)(<small>|<\/h3>)/g)].map(m => m[1])
+    assert.deepEqual(heads, ['<bdi>Search</bdi>', '<bdi>Export</bdi>', 'Without an area'])
+  })
+
+  it('names every square of a row for a screen reader', () => {
+    const line = part(html(), 'Name of <span class="lw">gap-part', '</summary>')
+    const labels = [...line.matchAll(/role="img" aria-label="([^"]+)"/g)].map(m => m[1])
+    assert.deepEqual(labels, ['You: In part', 'Inkwell: Not there', 'Fernleaf: There', 'Marshlight: Not compared'])
+  })
+
+  it('has no script, no style or address of its own, and asks for no referrer', () => {
+    const page = html()
+    assert.doesNotMatch(page, /<script|<link|<img|@import|url\(/)
+    assert.match(page, /default-src 'none'; style-src 'unsafe-inline'/)
+    assert.match(page, /<meta name="referrer" content="no-referrer">/)
+    const addresses = [...page.matchAll(/(?:href|src)="([^"]+)"/g)].map(m => m[1])
+    assert.ok(addresses.every(a => a.startsWith('#') || /^https:\/\/(inkwell|fernleaf|marshlight)\.example/.test(a)))
+  })
+
+  it('refuses to make a page of nothing', () => {
+    const state = everyKind()
+    assert.match(refusal(prose(), { ...state, competitors: { version: 1, competitors: [] } }), /no competitor is tracked, so there is nothing to show/)
+    assert.match(refusal(prose(), { ...state, features: { version: 1, features: [] } }), /no feature, so there is nothing to show/)
+  })
+})
+
+describe('page: hostile text', () => {
+  const HOSTILE = `</style><script>alert("1")</script><img src=x onerror='x'>&amp;`
+
+  it('shows markup as text wherever it comes from', () => {
+    const state = everyKind()
+    const [first] = state.features.features
+    first.name = HOSTILE
+    first.area = HOSTILE
+    first.ours!.note = HOSTILE
+    first.theirs.inkwell.note = HOSTILE
+    first.theirs.inkwell.evidence = ['https://inkwell.example/"><script>x</script>?a=\'&b']
+    state.competitors.competitors[0].name = HOSTILE
+    state.competitors.competitors[0].url = 'https://inkwell.example/"onclick="x'
+    state.competitors.competitors[2].why = HOSTILE
+    state.competitors.competitors[2].areas = [HOSTILE]
+    const text = prose()
+    text.project = text.result = text.limits = text.addNote = HOSTILE
+    text.competitors[0].line = HOSTILE
+    Object.assign(text.competitors[0].points[0], { they: HOSTILE, you: HOSTILE, user: HOSTILE })
+    text.wontAdd[0].why = HOSTILE
+    Object.assign(text.add[1], { title: HOSTILE, why: HOSTILE, where: HOSTILE, they: HOSTILE, you: HOSTILE, user: HOSTILE })
+    text.labels = { you: HOSTILE, have: HOSTILE, allTitle: HOSTILE }
+    const page = html(text, state)
+    assert.doesNotMatch(page, /<script|<img/i)
+    assert.equal(page.split('</style>').length, 2)
+    // Every attribute is one the page writes itself.
+    const attributes = new Set([...page.replace(/<style>.*<\/style>/s, '').matchAll(/<[a-z0-9]+((?:\s+[a-z-]+(?:="[^"]*")?)*)\s*>/gi)]
+      .flatMap(m => [...m[1].matchAll(/([a-z-]+)(?:="[^"]*")?/gi)].map(a => a[1])))
+    assert.ok(!attributes.has('onclick') && !attributes.has('onerror'))
+    assert.match(page, /&#60;script&#62;alert\(&#34;1&#34;\)/)
+  })
+
+  it('reads backticks as code and nothing else, and leaves a brace in prose alone', () => {
+    const page = html({ ...prose(), project: '{n}', result: 'Use `a <b>` and **c** {name}' })
+    assert.match(page, /Use <code>a &#60;b&#62;<\/code> and \*\*c\*\* \{name\}/)
+    assert.match(page, /<b><bdi>\{n\}<\/bdi><\/b> compared with/)
+  })
+
+  it('shows the real host of a link', () => {
+    const state = everyKind()
+    state.features.features[0].theirs.inkwell.evidence = ['https://inkwell.example@evil.example/a']
+    assert.match(html(prose(), state), /<bdi>evil\.example\/a<\/bdi>/)
+  })
+})
+
+describe('page: what changed', () => {
+  /** gap-one new at inkwell, edge won by us, export closed for Marshlight, one row new */
+  function twoStates(): { state: State; baseline: Baseline } {
+    const state = everyKind()
+    const before = everyKind()
+    const old = (id: string) => before.features.features.find(f => f.id === id)!
+    old('gap-one').theirs.inkwell = theirCell('m', 'inkwell')!
+    old('gap-all').theirs.fernleaf = theirCell('m', 'fernleaf')!
+    old('edge').ours = oursCell('m')
+    old('shared').ours = oursCell('m')
+    old('nobody').ours = oursCell('u')
+    old('nobody').theirs.inkwell = theirCell('u', 'inkwell')!
+    before.features.features = before.features.features.filter(f => f.id !== 'gap-part')
+    before.competitors.competitors[1].areas = ['Export']
+    return { state, baseline: { kind: 'matrix', ...before } }
+  }
+  const changedPage = (items: unknown[], note?: string) => {
+    const { state, baseline } = twoStates()
+    return html({ ...prose(), changed: { items, ...(note ? { note } : {}) } }, state, baseline)
+  }
+  const card = (feature: string, competitor?: string) => {
+    const item = part(changedPage([{ feature, competitor, text: 'It moved' }]), '<ul class="ch">', '</ul>')
+    return {
+      squares: [...item.matchAll(/<i class="t (\w+ \w+)" role="img"/g)].map(m => m[1]),
+      heading: /<p class="k">(.*?)<\/p>/.exec(item)![1].replace(/<[^>]+>/g, '')
+    }
+  }
+
+  it('takes both squares and the heading from the two states', () => {
+    assert.deepEqual(card('gap-one', 'inkwell'), { squares: ['them none', 'them have'], heading: 'New gap' })
+    assert.deepEqual(card('shared'), { squares: ['us none', 'us have'], heading: 'Gap closed' })
+    assert.deepEqual(card('edge'), { squares: ['us none', 'us have'], heading: 'Only yours now' })
+    assert.deepEqual(card('gap-part', 'fernleaf'), { squares: ['them todo', 'them have'], heading: 'New in the comparison' })
+    assert.deepEqual(card('gap-one', 'fernleaf'), { squares: ['them out', 'them none'], heading: 'New in the comparison' })
+  })
+
+  it('is neutral where neither a gap nor an edge opened or closed', () => {
+    assert.deepEqual(card('nobody'), { squares: ['us unk', 'us none'], heading: 'Changed on your side' })
+    assert.deepEqual(card('nobody', 'inkwell'), { squares: ['them unk', 'them none'], heading: 'Changed at Inkwell' })
+  })
+
+  it('calls an edge lost only where a competitor got the feature', () => {
+    const state = everyKind()
+    const before = everyKind()
+    before.features.features[3].theirs.inkwell = theirCell('m', 'inkwell')!
+    const text = { ...prose(), changed: { items: [{ feature: 'shared', competitor: 'inkwell', text: 'Now they have it' }] } }
+    assert.match(html(text, state, { kind: 'matrix', ...before }), /<p class="k">No longer only yours</)
+  })
+
+  it('refuses an item that did not change and a missing part, and names --since', () => {
+    const { state, baseline } = twoStates()
+    const unchanged = { ...prose(), changed: { items: [{ feature: 'gap-all', competitor: 'inkwell', text: 'x' }] } }
+    assert.match(refusal(unchanged, state, baseline), /"gap-all" did not change at inkwell .*--since/)
+    assert.match(refusal(prose(), state, baseline), /changed is required.*--since/)
+    assert.match(refusal({ ...prose(), changed: {} }, state, baseline), /neither items nor a note/)
+  })
+
+  it('leaves the part out on a first run and refuses an item there', () => {
+    assert.doesNotMatch(html(), /What changed since/)
+    assert.match(refusal({ ...prose(), changed: { items: [{ feature: 'edge', text: 'x' }] } }), /no earlier matrix is committed/)
+  })
+
+  it('needs a note when git could not be read, and takes no item', () => {
+    const unreadable: Baseline = { kind: 'unreadable' }
+    assert.match(html({ ...prose(), changed: { note: 'It is unknown.' } }, undefined, unreadable), /What changed since last time<\/h2><p class="note">It is unknown\./)
+    assert.match(refusal(prose(), undefined, unreadable), /changed\.note is required: git could not be read/)
+    const item = { items: [{ feature: 'edge', text: 'x' }] }
+    assert.match(refusal({ ...prose(), changed: item }, undefined, unreadable), /changed\.note is required[\s\S]*no change can be shown/)
+  })
+
+  it('agrees with diff on what moved', () => {
+    const { state, baseline } = twoStates()
+    assert.equal(baseline.kind, 'matrix')
+    if (baseline.kind !== 'matrix') return
+    const diff = diffStates(baseline.features, baseline.competitors, state.features, state.competitors)
+    const all = [...diff.oursChanges, ...diff.theirsChanges, ...diff.comparisonChanges]
+    assert.ok(all.length > 5)
+    const page = changedPage(all.map(({ feature, competitor }) => ({ feature, competitor, text: 'x' })))
+    assert.equal(part(page, '<ul class="ch">', '</ul>').split('<li>').length - 1, all.length)
+  })
+})
+
+describe('page: prose that is refused', () => {
+  it('names every problem in one message', () => {
+    const text = prose()
+    delete text.limits
+    text.links = ['https://x.example']
+    text.lang = 'turkish'
+    text.competitors[0].points[0].feature = 'nope'
+    text.competitors[1].id = 'nobody-tracks-this'
+    text.wontAdd[0].count = 3
+    text.add = Array.from({ length: 6 }, (_, i) => ({ title: `T${i}`, why: 'w', where: 'x' }))
+    text.labels = { nonsense: 'x', behindOnly: 'Behind' }
+    const message = refusal(text)
+    for (const problem of [
+      /limits is required/,
+      /unknown field "links"/,
+      /lang "turkish" is not a language tag/,
+      /competitors\[0\] points\[0\] feature "nope" is not in the matrix/,
+      /competitors\[1\] competitor "nobody-tracks-this" is not tracked/,
+      /wontAdd\[0\] unknown field "count"/,
+      /add has 6 items: at most 5/,
+      /unknown label "nonsense"/,
+      /labels\.behindOnly has no placeholder, and needs \{n\}/
+    ]) assert.match(message, problem)
+    assert.match(message, /^no page was written: prose\.json has \d+ problems\n/)
+  })
+
+  it('refuses a point against the matrix', () => {
+    const point = (feature: string) => ({ ...prose(), competitors: [{ id: 'inkwell', line: 'l', points: [{ feature, they: 'a', you: 'b', user: 'c' }] }] })
+    for (const feature of ['shared', 'nobody', 'page-down', 'not-looked']) {
+      assert.match(refusal(point(feature)), /the matrix puts neither side ahead/, feature)
+    }
+  })
+
+  it('lets only a feature told above go without You and Your user', () => {
+    const text = prose()
+    text.competitors.reverse()
+    assert.match(refusal(text), /competitors\[0\] points\[0\] you is required[\s\S]*points\[0\] user is required/)
+  })
+
+  it('takes at most three points in one direction', () => {
+    const state = everyKind()
+    state.features.features = 'abcd'.split('').map(id => row(id, undefined, 'mhmm', ['inkwell', 'fernleaf', 'marshlight']))
+    const points = 'abcd'.split('').map(feature => ({ feature, they: 'a', you: 'b', user: 'c' }))
+    const text = { ...prose(), competitors: [{ id: 'inkwell', line: 'l', points }], wontAdd: [], add: [], addNote: 'n' }
+    assert.match(refusal(text, state), /4 points on what they have: at most 3/)
+  })
+
+  it('refuses the same thing twice, an item that is feature and title, and an empty add without a note', () => {
+    const text = prose()
+    text.competitors.push(text.competitors[1])
+    text.add = [{ feature: 'gap-all', title: 'x', why: 'w', where: 'x' }, { why: 'w', where: 'x' }]
+    const message = refusal(text)
+    assert.match(message, /competitor "fernleaf" is given twice/)
+    assert.match(message, /add\[0\] needs a feature .* one of the two/)
+    assert.match(message, /add\[1\] needs a feature/)
+    assert.match(refusal({ ...prose(), add: [] }), /addNote is required when add is empty/)
+  })
+
+  it('refuses what is not a JSON object, and values of the wrong type', () => {
+    assert.match(refusal([]), /not a JSON object/)
+    assert.throws(() => buildPage('{', 'stdin', everyKind(), FIRST_RUN, TODAY), /stdin is not JSON/)
+    const message = refusal({ ...prose(), result: 3, competitors: 'x', wontAdd: [1], labels: [] })
+    assert.match(message, /result is not a text/)
+    assert.match(message, /competitors is not a list/)
+    assert.match(message, /wontAdd\[0\] is not an object/)
+    assert.match(message, /labels is not an object/)
+  })
+})
+
+describe('page: language', () => {
+  it('sets the language and lays translated labels over the English ones', () => {
+    const { html: page, englishLabels } = build({ ...prose(), lang: 'tr', labels: { allTitle: 'Bütün özellikler', filterGaps: '{n} eksik' } })
+    assert.match(page, /<html lang="tr" dir="ltr">/)
+    assert.match(page, /<h2>Bütün özellikler<\/h2>/)
+    assert.match(page, /<b>3<\/b> eksik/)
+    assert.match(page, /1 Aralık 2026/)
+    assert.match(page, /What I would not add/)
+    assert.equal(englishLabels.length, Object.keys(ENGLISH).length - 2)
+    assert.ok(englishLabels.includes('wontAddTitle'))
+    assert.deepEqual(build(prose()).englishLabels, [])
+  })
+
+  it('picks the plural form of the language, and refuses one it does not have', () => {
+    const forms = { one: '{n} брешь', few: '{n} бреши', many: '{n} брешей', other: '{n} бреши' }
+    assert.match(html({ ...prose(), lang: 'ru', labels: { filterGaps: forms } }), /<b>3<\/b> бреши/)
+    const message = refusal({ ...prose(), lang: 'tr', labels: { filterGaps: { few: '{n} x' }, you: { other: 'Sen' } } })
+    assert.match(message, /labels\.filterGaps has no "other" form/)
+    assert.match(message, /labels\.filterGaps\.few: the plural forms of tr are/)
+    assert.match(message, /labels\.you holds no number/)
+  })
+
+  it('runs right to left where the language does, with names kept apart', () => {
+    const page = html({ ...prose(), lang: 'ar' })
+    assert.match(page, /<html lang="ar" dir="rtl">/)
+    assert.match(page, /<bdi>Inkwell<\/bdi>/)
+    assert.match(html({ ...prose(), lang: 'pt-BR' }), /<html lang="pt-BR" dir="ltr">/)
+  })
+
+  it('refuses a tag that is not one', () => {
+    for (const lang of ['tr_TR', 'turkish', '"><script>', 'x']) assert.match(refusal({ ...prose(), lang }), /is not a language tag/, lang)
+  })
+})

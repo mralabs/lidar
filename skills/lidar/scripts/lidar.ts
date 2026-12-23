@@ -10,7 +10,7 @@
  */
 
 import { join, basename } from 'node:path'
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import {
   STATUSES,
@@ -36,9 +36,11 @@ import {
   buildPlan,
   summarize,
   versus,
-  diffStates
+  diffStates,
+  buildPage,
+  ENGLISH
 } from './core/index.ts'
-import type { Competitor, CompetitorsFile, Feature, FeaturesFile, OursCell, TheirsCell, Row, PlanItem } from './core/index.ts'
+import type { Baseline, Competitor, CompetitorsFile, Feature, FeaturesFile, OursCell, TheirsCell, Row, PlanItem } from './core/index.ts'
 import { createGitInfo } from './git.ts'
 
 // ─────────────────────────────────────────────────────────────
@@ -58,6 +60,7 @@ const FEATURES_PATH = join(LIDAR_DIR, 'features.json')
 /** As git sees it from cwd */
 const COMPETITORS_REL = '.lidar/competitors.json'
 const FEATURES_REL = '.lidar/features.json'
+const REPORTS_REL = '.lidar/reports'
 const DEFAULT_MAX_AGE_DAYS = 30
 
 const GREEN = '\x1b[32m'
@@ -565,6 +568,31 @@ function cmdReport(args: string[]): void {
   }
 }
 
+const GIT_UNREADABLE = 'out of reach here: this is not a git repo, or git could not run or read it'
+
+/** The matrix committed at `since` (default HEAD), for diff and page alike */
+function readBaseline(since: string | undefined): Baseline {
+  const git = createGitInfo(process.cwd())
+  if (!git) return { kind: 'unreadable' }
+  const ref = since ?? 'HEAD'
+  // show() answers null for an unknown ref and for a missing file alike. Only
+  // the default HEAD may be unknown: a repo without a commit has no last run.
+  if (since !== undefined && !git.knows(ref)) {
+    throw new Error(`--since ${ref}: git knows no commit by that name here`)
+  }
+  const matrix = git.show(ref, FEATURES_REL)
+  if (matrix === null) return { kind: 'none' }
+  // The areas decide what counts, so each state is read with its own list.
+  const list = git.show(ref, COMPETITORS_REL)
+  return {
+    kind: 'matrix',
+    // A corrupt committed matrix throws here, on purpose: comparing against
+    // "nothing" instead would report every row as new.
+    features: parseFeatures(matrix, `${ref}:${FEATURES_REL}`),
+    competitors: list === null ? emptyCompetitors() : parseCompetitors(list, `${ref}:${COMPETITORS_REL}`)
+  }
+}
+
 function cmdDiff(args: string[]): void {
   const { values } = parseArgs({
     args,
@@ -573,30 +601,19 @@ function cmdDiff(args: string[]): void {
       json: { type: 'boolean' }
     }
   })
-  const ref = values.since ?? 'HEAD'
   requireInit()
   const current = loadFeatures(FEATURES_PATH)
   const competitors = loadCompetitors(COMPETITORS_PATH)
-  const git = createGitInfo(process.cwd())
-  if (!git) {
-    // null covers every one of these, so the message must not pick one.
-    throw new Error(
-      'diff compares against the matrix git has committed, and that is out of reach here: this is not a git repo, or git could not run or read it'
-    )
+  const baseline = readBaseline(values.since)
+  if (baseline.kind === 'unreadable') {
+    // It covers every one of these, so the message must not pick one.
+    throw new Error(`diff compares against the matrix git has committed, and that is ${GIT_UNREADABLE}`)
   }
-  // show() answers null for an unknown ref and for a missing file alike. Only
-  // the default HEAD may be unknown: a repo without a commit has no last run.
-  if (values.since !== undefined && !git.knows(ref)) {
-    throw new Error(`--since ${ref}: git knows no commit by that name here`)
-  }
-  const before = git.show(ref, FEATURES_REL)
-  // A corrupt committed matrix throws here, on purpose: comparing against
-  // "nothing" instead would report every row as new.
-  const prev = before === null ? null : parseFeatures(before, `${ref}:${FEATURES_REL}`)
-  // The areas decide what counts, so each state is read with its own list.
-  const listBefore = git.show(ref, COMPETITORS_REL)
-  const prevCompetitors = listBefore === null ? emptyCompetitors() : parseCompetitors(listBefore, `${ref}:${COMPETITORS_REL}`)
-  const diff = diffStates(prev, prevCompetitors, current, competitors)
+  const ref = values.since ?? 'HEAD'
+  const diff =
+    baseline.kind === 'none'
+      ? diffStates(null, emptyCompetitors(), current, competitors)
+      : diffStates(baseline.features, baseline.competitors, current, competitors)
 
   if (values.json) return printJson({ since: ref, ...diff })
 
@@ -639,6 +656,51 @@ function cmdDiff(args: string[]): void {
   }
 }
 
+/** Creates the first free file of the day and returns its path: a page is never overwritten */
+function writeReport(html: string): string {
+  mkdirSync(join(process.cwd(), REPORTS_REL), { recursive: true })
+  for (let i = 1; ; i++) {
+    const path = `${REPORTS_REL}/${today()}${i === 1 ? '' : `-${i}`}.html`
+    try {
+      writeFileSync(join(process.cwd(), path), html, { flag: 'wx' })
+      return path
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err
+    }
+  }
+}
+
+function cmdPage(args: string[]): void {
+  const { values } = parseArgs({
+    args,
+    options: {
+      from: { type: 'string' },
+      since: { type: 'string' },
+      labels: { type: 'boolean' }
+    }
+  })
+  if (values.labels) {
+    if (values.from !== undefined || values.since !== undefined) throw new Error('--labels prints the labels and takes no other flag')
+    return printJson(ENGLISH)
+  }
+  if (values.from === undefined) {
+    throw new Error(`Usage: ${RUNTIME} ${ENTRY} page --from <file|-> [--since <ref>], or page --labels`)
+  }
+  requireInit()
+  const stdin = values.from === '-'
+  const raw = readFileSync(stdin ? 0 : values.from, 'utf8')
+  const state = { features: loadFeatures(FEATURES_PATH), competitors: loadCompetitors(COMPETITORS_PATH) }
+  const baseline = readBaseline(values.since)
+  if (baseline.kind === 'unreadable' && values.since !== undefined) {
+    throw new Error(`--since ${values.since}: the matrix git has committed is ${GIT_UNREADABLE}`)
+  }
+  const { html, englishLabels } = buildPage(raw, stdin ? 'stdin' : values.from, state, baseline, today())
+  log(GREEN, writeReport(html))
+  if (englishLabels.length > 0) {
+    log(YELLOW, `${plural(englishLabels.length, 'label')} not passed, left in English: ${englishLabels.join(', ')}`)
+  }
+}
+
 function cmdHelp(): void {
   const run = `${RUNTIME} ${ENTRY}`
   console.log(`Usage: ${run} <command>
@@ -665,6 +727,12 @@ Run from the root of the repo being analysed. State lives in .lidar/.
   report [--json]                        gaps, edges, unknowns
   report --competitor <id> [--json]      one competitor, both directions, with notes and evidence
   diff [--since <ref>] [--json]          what changed since the committed matrix (default HEAD)
+  page --from <file> [--since <ref>]     the report as a page in ${REPORTS_REL}/, never overwritten (- = stdin):
+                {"project", "lang", "labels"?, "result", "changed"?: {"note"?, "items"?: [{"feature", "competitor"?, "text"}]},
+                 "competitors": [{"id", "line", "points": [{"feature", "they", "you"?, "user"?}]}], "limits",
+                 "wontAdd": [{"feature", "why"}], "add": [{"feature" | "title", "why", "where", "they"?, "you"?, "user"?}], "addNote"?}
+                counts, squares and links come from the matrix; --since names the last run's commit (default HEAD)
+  page --labels                          the page's English labels as JSON, to translate into "labels"
   help
 
 status: ${STATUSES.join(', ')}`)
@@ -682,6 +750,7 @@ const COMMANDS: Record<string, (args: string[]) => void> = {
   plan: cmdPlan,
   report: cmdReport,
   diff: cmdDiff,
+  page: cmdPage,
   help: cmdHelp,
   '--help': cmdHelp,
   '-h': cmdHelp
