@@ -15,8 +15,8 @@ different set of competitors and no memory of the first. lidar keeps the
 parts that should not change between runs:
 
 - **A competitor list you approved.** On the first run the agent proposes
-  up to six candidates, each with a sign that people use it, and waits. Later runs use the same list, and ask before
-  adding to it.
+  up to six candidates, each with a sign that people use it, and waits.
+  Later runs use the same list, and ask before adding to it.
 - **A feature matrix in git.** One row per feature, with what your code
   has and what each competitor has. Every claim carries its evidence: a
   file in your repo, or the URL of the page it came from.

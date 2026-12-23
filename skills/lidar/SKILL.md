@@ -74,7 +74,10 @@ for new products: no analysis run and no gap report.
      which part, so that the user approves both, and put it in `--why`;
    - a sign that it is used, linked to the page you read it on: number of
      reviews, store installs, repository stars, customers its maker names, the
-     date of the last release. The strongest sign comes first in the list.
+     date of the last release.
+
+   **Sort the list by that sign before you write it**, strongest first. A
+   product the README names gets no higher place for that.
 
    **Leave out the weak ones**: you found no sign of use, or the last release
    or update is about a year old or more. A finished product with other

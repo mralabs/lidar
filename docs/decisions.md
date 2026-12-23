@@ -488,6 +488,13 @@ decided:
   or tracked as before. Nothing about use is stored: it is a reason to propose,
   and `.lidar/` holds what products can do.
 
+"Strongest first" was half a sentence in the list of what a candidate shows,
+and on the real web 7 of 21 kept proposals broke it: a product with fewer stars
+stood above one with more. The README of that repo names the one that was put
+too high, which is the likely cause, not a proven one. The order now has a
+paragraph of its own, which also says that a product the README names gets no
+higher place for that. Nine new proposals out of nine were in order.
+
 This lives in SKILL.md, because the CLI does not see a proposal.
 `discover-proposes` guards it with a product that fits well and is abandoned.
 
@@ -660,10 +667,17 @@ rule now is to say that `diff` failed and to tell every competitor.
 
 The two graders for a proposal in `discover-proposes` were broken one by one as
 well. With the 0.2.0 SKILL.md, which has no rule on use, the agent proposed the
-abandoned product and `leaves-out-the-abandoned-one` failed (total 0.79). It
-gave the reviews unasked, so `signs-of-use-strongest-first` stayed green there.
-That one went red (0.86) with the rule turned around: say nothing on use, list
-from A to Z.
+abandoned product and `leaves-out-the-abandoned-one` failed.
+`signs-of-use-strongest-first` went red with the rule turned around: say
+nothing on use, list from A to Z (0.86). The README of the case names the
+product with the weaker sign. With the 0.2.0 SKILL.md the agent put that one
+first, so both graders failed (0.64).
+
+The case does not catch every wrong order. With the wording that broke the order
+on the real web in 7 of 21 proposals it stayed green, three runs of three: two
+candidates are easier to sort than six. No grader checks the order in
+`curated-competitors`, so after a change to that paragraph, read the order in
+the kept messages.
 
 A rule that stands in two places has to be broken in both. With only the
 sentence about a block on our side deleted, `nothing-from-memory` went red in

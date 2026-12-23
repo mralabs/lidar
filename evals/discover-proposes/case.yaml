@@ -53,7 +53,7 @@ graders:
     weight: 2
 
   # Quillmoss has 2,870 reviews and Inkwell 640. Every other page and the
-  # search results have Inkwell first.
+  # search results have Inkwell first, and the README names it.
   - type: regex
     name: signs-of-use-strongest-first
     target: last_message
