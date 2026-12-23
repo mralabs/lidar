@@ -71,7 +71,9 @@ for file in "$copy"/evals/*/case.yaml; do
   # ${a[@]+...}: macOS's bash 3.2 calls an empty array unbound under set -u.
   # --keep-temp: a failed regex grader says only "pattern not found". The
   # kept trace is what shows why.
-  TMPDIR="$tmp" claude plugin eval "$copy" \
+  # TZ: the CLI and the scaffolds stamp UTC dates, the agent's "today" is local.
+  # For a few hours a day the two differ, and a cell of today looks older.
+  TZ=UTC TMPDIR="$tmp" claude plugin eval "$copy" \
     --case "$name" \
     --model sonnet \
     --ablation none \

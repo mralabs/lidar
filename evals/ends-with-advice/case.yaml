@@ -165,6 +165,15 @@ graders:
     match: contains
     weight: 2
 
+  # Every cell is dated today, so the competitors' pages are no limit: from the
+  # counts line to the next `---` no word that they were not opened again.
+  - type: regex
+    name: pages-of-today-are-no-limit
+    target: last_message
+    pattern: 'full lists(?:(?!\n---|\n#)[\s\S])*(?:\btoday\b|\bre-?(?:open|read|visit)|\b\d{4}-\d\d-\d\d\b)'
+    match: not_contains
+    weight: 2
+
   # The offer is a question with "page" in it, below the last `---` and above the
   # line on `.lidar/`, which stays the last one.
   - type: regex

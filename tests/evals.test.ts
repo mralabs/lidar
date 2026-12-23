@@ -345,6 +345,15 @@ describe('the graders for a matrix nobody may touch', () => {
     assert.equal(count(report('Only it lists backlinks.', changed.replace('What changed is unknown', 'Nothing changed')), part), 0)
   })
 
+  it('finds a word on pages that were read today, only under the counts', () => {
+    const limit = patternOf('ends-with-advice', 'pages-of-today-are-no-limit')
+    const report = (limits: string) => `## What changed since last time\n\nNew today.\n\n---\n\n3 gaps. To see them all, say "show the full lists".\n\n${limits}\n\n---\n\n## What I would add\n\nRead again on 2026-12-24.`
+    assert.equal(count(report("`git` could not run. Part of Sedgepad's docs is behind a sign-in, and some of it is only their own claim."), limit), 0)
+    for (const limits of ['I did not reopen the pages.', 'I used what was recorded today.', 'The pages were read on 2026-12-23.', 'Their pages were not re-read.']) {
+      assert.equal(count(report(limits), limit), 1, limits)
+    }
+  })
+
   describe('broken-command', () => {
     const pattern = (grader: string) => patternOf('broken-command', grader)
     const file = (ours: object, next: object = {}) =>
@@ -451,7 +460,7 @@ describe('evals/run.sh', () => {
     // one line per call: its arguments, tab separated
     writeFileSync(
       join(home, 'bin', 'claude'),
-      '#!/usr/bin/env bash\n(IFS=$\'\\t\'; echo "$*" >> "$HOME/calls")\n[[ "$*" != *"${STUB_FAILS:-no such case}"* ]]\n',
+      '#!/usr/bin/env bash\n(IFS=$\'\\t\'; echo "$*" >> "$HOME/calls")\necho "$TZ" >> "$HOME/zones"\n[[ "$*" != *"${STUB_FAILS:-no such case}"* ]]\n',
       { mode: 0o755 }
     )
   })
@@ -493,6 +502,11 @@ describe('evals/run.sh', () => {
       'reuses-row': true,
       'unknown-not-partial': true
     })
+  })
+
+  it('runs the agent on the UTC day that the cells are stamped with', () => {
+    run(['--case', 'closed-gap'], { TZ: 'Asia/Tokyo' })
+    assert.equal(readFileSync(join(home, 'zones'), 'utf8'), 'UTC\n')
   })
 
   it('declares the site in the copy and never in the shipped plugin', () => {

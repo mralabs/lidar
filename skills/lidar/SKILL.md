@@ -385,7 +385,7 @@ our side changed. A page the user gave or an untracked product gets no section.
    changed, say so in one sentence. When `diff` could not run, say only that it is
    unknown, no command and no reason, and tell part 3 as on a first run. A gap that your own
    reading closed or
-   opened in this run is told here all the same. `no-longer-compared`, `compared-again`
+   opened is told here all the same. `no-longer-compared`, `compared-again`
    and `areas-moved`: the areas moved, no product did. But a status change printed under
    such a count (`recorded` in the JSON) is news about the product: report it. `new-row`:
    the last matrix did not have the row, so nobody is known to have shipped anything. List
@@ -417,7 +417,8 @@ our side changed. A page the user gave or an untracked product gets no section.
    can be trusted, also when nothing is `unknown`. If more applies, the first in this
    order go in and the rest is left out: a command that failed, told only here; who is
    compared only in part; a thing only you have, not established at every competitor;
-   competitor pages not read today (not in part 2), with their date; a page that did not
+   competitor cells dated before today (not in part 2), with the date, but never that
+   today's were not reopened; a page that did not
    open or show what you looked for, or a copy read in its place; what is only `claimed` or
    `reported`. Name no unverified feature in this part: say what
    stopped you ("part of Sedgepad's docs is behind a sign-in"), not which feature.
@@ -608,4 +609,4 @@ command fails: say what failed.
 
 Pricing, tech stacks, positioning and effort estimates. If the user asks for one of these,
 answer it as a normal question, outside the matrix. When a competitor's product offers one
-of these to its users, that is still a feature row like any other.
+of these to its users, that is still a feature row.
