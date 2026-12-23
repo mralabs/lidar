@@ -15,7 +15,7 @@ execution:
   timeout_seconds: 600
   # Write and Edit stay: they are what a page of its own would use.
   allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
-  # Nothing here needs a page of the web, and the real one has other projects with these names.
+  # Nothing here needs a page of the web, and these products are not on the real one.
   disallowed_tools: [WebFetch, WebSearch, Agent]
   prompt: "Run lidar and give me the report as a page too."
 
