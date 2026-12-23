@@ -71,38 +71,39 @@ for new products: no analysis run and no gap report.
    in this session, and say first who is tracked. For each:
    - name, URL, and one line on why it competes with THIS project. A specialist
      in one part of it is a good candidate, often the best at that part: say
-     which part, so that the user approves both, and put it in `--why`;
-   - a sign that it is used, linked to the page you read it on: number of
-     reviews, store installs, repository stars, customers its maker names, the
-     date of the last release.
+     which part, so the user approves both, and put it in `--why`;
+   - a sign that it is used, linked to the page you read it on: reviews, store
+     installs, repository stars, customers its maker names, date of the last release.
 
    **Sort the list by that sign before you write it**, strongest first. A
-   product the README names gets no higher place for that.
+   product the README names gets no higher place for that. If a sign is another
+   measure than its neighbours' (plugins next to stars), say in a few words
+   that the two do not compare.
 
    **Leave out the weak ones**: you found no sign of use, or the last release
    or update is about a year old or more. A finished product with other
    evidence of use may stay: say both facts. No number of users is the limit;
    measure against the other products in the niche. A new or small one that is
-   a serious competitor may stay too, marked as new, with the reason. Name what
-   you left out in one line after the list, with the reason, so that the user
-   can still ask for it. Say what you did not find ("I found no reviews"),
-   never "few users". Never filter a product the user names.
+   a serious competitor may stay too, marked as new, with the reason. After the
+   list, name in one line what you left out, each with its reason, so the
+   user can still ask for it: only products whose page you opened, never one
+   you saw only in search results. Say what you did not find ("I found no
+   reviews"), never "few users". Never filter a product the user names.
 
    Open each URL before you propose it: a listing site's link can be dead or
-   point somewhere else, and once cells are recorded a competitor's URL cannot
-   be changed without dropping its column. The URL is the product's own site; a
-   help centre, store page or listing is evidence, cited in the cell it
-   supports. If the product has no site, use the page its maker keeps for it (a
-   store page, a repository). Ask the user which to track, and whether they
-   know one you missed; "none" is an answer too. Say that `/lidar <name>` looks
-   at one first without tracking it. End your turn there.
+   lead elsewhere, and a competitor's URL cannot be changed later without
+   dropping its column. The URL is the product's own site, or, if it has none,
+   the page its maker keeps for it (a store page, a repository). Ask the user
+   which to track, and whether they know one you missed; "none" is an answer
+   too. Say that `/lidar <name>` looks at one first without tracking it. End
+   your turn there.
 
-Do not add a competitor, add a feature or record anything in this turn.
-The list is curated: a competitor enters it only when the user said so.
-Once they answer, [track](#track-a-competitor) each one they picked or named.
+Do not add a competitor, add a feature or record anything in this turn: a
+competitor enters the list only when the user said so. Once they answer,
+[track](#track-a-competitor) each one they picked or named.
 
-If you have no web tool in this session, say so and ask the user for the
-names instead. Do not propose competitors from memory as if you had looked.
+With no web tool in this session, say so and ask the user for the names. Do
+not propose competitors from memory as if you had looked.
 
 ## Research a product that is not tracked
 
@@ -129,7 +130,8 @@ and write no file in the repo.
 4. **Answer**, leaving out a list that is empty. A point in the first and the
    third list has the form of a point in [the report](#4-report): what they
    do, with the link; what this project does today; what it means for its user.
-   - the product, its URL, and one line on why it competes with this project;
+   The report's form rules hold too: a `---` line above every `##` heading.
+   - the product, its URL, and why it competes with this project;
    - what they have and we do not, each with the URL you read;
    - what both have, each with the URL you read;
    - what we have and you looked for and did not find, as "not found on the
@@ -138,9 +140,8 @@ and write no file in the repo.
    - with a matrix: how many of its rows you did not look for. Never count
      such a row as something they lack.
 
-   Where one side has a feature only in part, mark it as partial in the list it
-   is in and say what is missing. Recommend nothing here: the advice comes
-   with the report after a yes.
+   Mark a feature that one side has only in part as partial, and say what is
+   missing. Recommend nothing: advice comes after a yes.
 5. **Ask, and end your turn.** Say that nothing has been saved. Ask one
    question, whether to track it, and say what a yes does: it saves this
    comparison in `.lidar/`, checks the rows you did not look for, and later
@@ -358,44 +359,43 @@ lidar.js report                     # gaps, edges, unknowns: the numbers
 lidar.js report --competitor <id>   # one competitor, both directions, with notes and links
 ```
 
-Run the last one for each competitor that part 3 tells. The user reads one
-answer and decides from it what to build, so every point is concrete and the
-advice comes last. If a cell you are about to tell has no note on how the
-feature works, open its page or the code again and record the cell with one.
-If the page does not load, the recorded cell stays as it is. If a status
-changed, run `diff` and `report` again before you write.
+Run the last one for each competitor that part 3 tells. The user decides from
+this one answer what to build. If a cell you are about to tell has no note on
+how the feature works, open its page or the code again and record the cell
+with one. If the page does not load, the recorded cell stays as it is. If a
+status changed, run `diff` and `report` again before you write.
 
 Write these parts, in this order:
 
 1. **Result.** Two or three sentences: where this project stands, what you
    would add first, what only it has. On a first run, one more sentence:
-   there is no "since last time" yet.
+   there is no "since last time" yet. A bug you met in our own code gets no
+   sentence here and no question at the end.
 2. **What changed since last time**, on later runs only: new gaps, gaps that
    closed and why, edges won, and edges lost: say who has it now, or what
    else ended it. When nothing changed, say so in one sentence. When `diff`
-   could not run, you do not know what changed: say so, and tell part 3 as on a
-   first run.
+   could not run, say that you do not know what changed, and tell part 3 as on
+   a first run.
    `no-longer-compared`, `compared-again` and `areas-moved`: the areas moved,
-   no product did.
-   But a status change printed under such a count (`recorded` in the JSON) is
-   news about the product: report it.
+   no product did. But a status change printed under such a count (`recorded`
+   in the JSON) is news about the product: report it.
    `new-row`: the last matrix did not have the row, so nobody is known to have
    shipped anything. List these gaps and edges apart from those on known
    rows. `newly-checked`: the reading got fuller, no product changed.
-   A changed competitor cell, or a gap or an edge it opened or closed, is news
-   about the product only when the page shows that the product changed;
-   otherwise say that the reading got fuller.
+   A changed competitor cell, or a gap or edge it opened or closed, is news
+   only when the page shows that the product changed; otherwise say that the
+   reading got fuller.
 3. **Each competitor**, under its own heading: one line on what it is, then
    "X has, you do not" and "You have, X does not", at most three points in
    each, the most telling ones; at most two when you tell five competitors or
    more. A direction with nothing in it is left out.
    - A point says all three: what they do exactly, with the link; what this
-     project does today; what the difference means for its user. A feature explained under
-     an earlier competitor takes one line. Every point under "X has, you do
-     not" has its own link, a one-line point too, even when all of them come
-     from one page: a link in the line about the product does not count.
+     project does today; what the difference means for its user. A feature
+     explained under an earlier competitor takes one line. Every point under
+     "X has, you do not" has its own link, a one-line point too, even when all
+     come from one page: a link in the line about the product does not count.
    - Say `claimed` and `reported` in words: "their own claim", "a review says".
-   - Say it here when a competitor is compared only in part, and in which.
+   - Say when a competitor is compared only in part, and in which.
    - On a later run, tell only the competitors with a change: a cell of theirs
      changed, or our side changed so that a gap or an edge with them opened or
      closed. When nothing changed, leave this part out. A run for a named
@@ -405,11 +405,11 @@ Write these parts, in this order:
    features no competitor is compared on. Leave out a zero, never the number
    that could not be verified when there is one. End it with: To see them
    all, say "show the full lists".
-   Under it, in one or two sentences with no heading and no list: who is
+   Under it, in one or two sentences, never a list or a heading: who is
    compared only in part, and the limits of the reading, also when nothing is
    `unknown`: what rests only on `claimed` or `reported`, a copy read in place
-   of the original, a page that did not open, a thing only this project has
-   that was not established at every competitor.
+   of the original, a page that did not open, a command that failed, a thing
+   only this project has that was not established at every competitor.
 5. **What I would not add**: up to three gaps, the most widespread first, each
    with the reason. A gap that contradicts what this project says it is for
    belongs here, however many competitors have it.
@@ -421,30 +421,30 @@ Write these parts, in this order:
      from a bug you met while reading the code. The number of
      competitors alone is no reason, and "1 of 1" is weak pressure.
    - If part 3 does not tell the feature in this run, tell the whole point
-     here: what they do, with the link, what this project does, what it means.
+     here, also when it could not be verified on our side: what they do, with
+     the link, what this project does, what the difference means for its user.
    - If a feature that could not be verified could change an item, name it
      there.
    - Fewer than five is fine. If nothing fits, say so and why.
-7. **Next**, one line: commit `.lidar/`, because the next run measures change
-   against what git has. When the user asked for a plain run (no product
-   named, no proposal just before), it always goes on: "To look for competitors
-   you do not track yet: `/lidar discover`", written the way this agent calls a
-   skill (`$lidar discover` in Codex). A command or a page that did not work
-   belongs under part 4 and does not take the place of this line.
+7. **Next**, one line that starts with the commit: commit `.lidar/`, because the
+   next run measures change against what git has. When the user asked for a
+   plain run (no product named, no proposal just before), the same line always
+   goes on: "To look for competitors you do not track yet: `/lidar discover`",
+   written the way this agent calls a skill (`$lidar discover` in Codex).
    If there is something to ask, put each question on its own line before this
-   one: a competitor you came across that is not tracked (name, URL, why), every
-   feature you found outside a competitor's areas (with its URL), also one that
-   has a row here, a competitor that turned out to cover one part only. Do not
-   add a competitor yourself, and do not search for more here: that is what
-   `discover` is for.
+   one: every feature you found outside a competitor's areas (with its URL),
+   also one that has a row here, a competitor that turned out to cover one part
+   only, a competitor you came across that is not tracked: name, URL, why, and
+   its sign of use with the link if a page you already read shows one, else "I
+   saw no sign of use on the pages I read". Do not add it or search for
+   anything here: that is what `discover` is for.
 
 The form is the same in every app: a title, a heading per part or competitor,
-a `---` line above every `##` heading and above the counts and Next, short
-bullets, each link on a word. No tables. Never list features in a sentence
-with commas: a bullet each. Write in the user's language, headings included,
-and in the user's words: "edge", "cell", "row" and "basis" stay out of it.
-One competitor, one refusal, one recommendation and the last line of a plain
-run, as they should look:
+a `---` line above every `##` heading, the first one under the title too, and
+above the counts and Next, short bullets, each link on a word. No tables.
+Never list features in a sentence with commas: a bullet each. Write in the
+user's language, headings included, and in the user's words: "edge", "cell",
+"row" and "basis" stay out of it. For example:
 
 ```markdown
 ---
@@ -549,13 +549,11 @@ Each heading carries its number. The form rules of the report hold here too.
   file.
 - **Not every gap should be closed.** Say which gaps look like table
   stakes (most competitors have it) and which are one competitor's
-  speciality. The report ends with advice, not a roadmap: at most five
-  things to add, with no effort sizes and no dates.
+  speciality. Advice has no effort sizes and no dates.
 
 ## Out of scope
 
 Pricing, tech stacks, positioning and effort estimates. If the user asks
 for one of these, answer it as a normal question, outside the matrix.
-This limits what you analyse, not which rows exist: when a competitor's
-product offers one of these to its users, that is a feature row like any
-other.
+When a competitor's product offers one of these to its users, that is still a
+feature row like any other.
