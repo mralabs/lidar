@@ -6,6 +6,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { ENGLISH, buildPage, diffStates, summarize, versus } from '../skills/lidar/scripts/core/index.ts'
+import { PAGE_CSS } from '../skills/lidar/scripts/core/page-css.ts'
 import type { Baseline, CompetitorsFile, FeaturesFile } from '../skills/lidar/scripts/core/index.ts'
 import { TODAY, everyKind, oursCell, prose, row, theirCell } from './page-state.ts'
 
@@ -350,6 +351,27 @@ describe('page: what changed', () => {
     assert.ok(all.length > 5)
     const page = changedPage(all.map(({ feature, competitor }) => ({ feature, competitor, text: 'x' })))
     assert.equal(part(page, '<ul class="ch">', '</ul>').split('<li>').length - 1, all.length)
+  })
+})
+
+describe('page: the mark where the page changes its size or its ground', () => {
+  it('has colours for the blue advice section, for every state that can stand there', () => {
+    // full, half and hollow draw their edge from --e; the other two have colours of their own
+    for (const rule of ['.do .them{--e:', '.do .todo{border-color:', '.do .unk{background:']) assert.ok(PAGE_CSS.includes(rule), rule)
+    // the sixth, "not compared", cannot: a competitor not compared on the feature is not listed
+    const state = everyKind()
+    const gap = state.features.features.find(f => f.id === 'gap-part')!
+    state.competitors.competitors.find(c => c.id === 'fernleaf')!.areas = ['An area of its own']
+    const text = { ...prose(), competitors: [], wontAdd: [], add: [{ feature: gap.id, why: 'x', where: 'y' }] }
+    const advice = html(text, state).split('<section class="do"')[1]
+    assert.match(advice, /class="who"/)
+    assert.doesNotMatch(advice, /class="t them out"|Fernleaf/)
+  })
+
+  it('keeps the short dash short in the change cards', () => {
+    const sizes = [...PAGE_CSS.matchAll(/([^{}]*\.ba2 [^{}]*)\{width:64px/g)].map(m => m[1].trim())
+    assert.deepEqual(sizes, ['.ba2 .t:not(.out)'])
+    assert.match(PAGE_CSS, /\.ba2 \.out\{width:32px;height:4px/)
   })
 })
 

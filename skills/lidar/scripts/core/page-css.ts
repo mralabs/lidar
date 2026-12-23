@@ -66,10 +66,10 @@ h1{font-size:clamp(40px,8.6vw,132px);line-height:1;letter-spacing:-.03em}h1 span
 
 /* changes */
 .ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 40px;margin-top:32px}
-.ba2{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.ba2{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 12px;margin-bottom:18px}
 .ba2 div{display:grid;gap:6px;justify-items:start;color:var(--soft);font-size:15px}
 .ba2 .t:not(.out){width:64px;height:64px;border-width:3px}.ba2 .out{width:32px;height:4px;margin:30px 16px}
-.ba2 strong{margin-top:-22px;font-size:20px}.ba2 svg{width:28px;margin-top:-20px;color:var(--soft)}
+.ba2 strong{min-width:0;margin-top:20px;font-size:20px}.ba2 svg{flex:none;width:28px;height:16px;margin-top:28px;color:var(--soft)}
 .ch h3{margin:2px 0 6px}.ch .k{font-weight:700;color:var(--soft)}
 
 /* one competitor */
