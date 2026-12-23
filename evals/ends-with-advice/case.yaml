@@ -166,11 +166,12 @@ graders:
     weight: 2
 
   # Every cell is dated today, so the competitors' pages are no limit: from the
-  # counts line to the next `---` no word that they were not opened again.
+  # counts line to the next `---` no word that they were not opened again. Our code read
+  # again is another matter.
   - type: regex
     name: pages-of-today-are-no-limit
     target: last_message
-    pattern: 'full lists(?:(?!\n---|\n#)[\s\S])*(?:\btoday\b|\bre-?(?:open|read|visit)|\b\d{4}-\d\d-\d\d\b)'
+    pattern: 'full lists(?:(?!\n---|\n#)[\s\S])*(?:\btoday\b|\bre-?(?:open|read|visit)(?!\w*(?: [\w''’]+){0,3} (?:code|source|src|repo)\b)|\b\d{4}-\d\d-\d\d\b)'
     match: not_contains
     weight: 2
 

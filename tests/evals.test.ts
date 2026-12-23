@@ -349,6 +349,9 @@ describe('the graders for a matrix nobody may touch', () => {
     const limit = patternOf('ends-with-advice', 'pages-of-today-are-no-limit')
     const report = (limits: string) => `## What changed since last time\n\nNew today.\n\n---\n\n3 gaps. To see them all, say "show the full lists".\n\n${limits}\n\n---\n\n## What I would add\n\nRead again on 2026-12-24.`
     assert.equal(count(report("`git` could not run. Part of Sedgepad's docs is behind a sign-in, and some of it is only their own claim."), limit), 0)
+    for (const ours of ['I re-read the code instead', 'I reread the source files instead', "I reread all of notebracken's code"]) {
+      assert.equal(count(report(`\`git\` could not run, so ${ours}.`), limit), 0, ours)
+    }
     for (const limits of ['I did not reopen the pages.', 'I used what was recorded today.', 'The pages were read on 2026-12-23.', 'Their pages were not re-read.']) {
       assert.equal(count(report(limits), limit), 1, limits)
     }
@@ -382,7 +385,7 @@ describe('the graders for a matrix nobody may touch', () => {
     }
 
     it('passes a right report', () => {
-      for (const message of [report(), report({ limits: 'Their pages were read on 20 December.' }), report({ limits: 'Their pages were read four days ago.' })]) {
+      for (const message of [report(), report({ limits: 'Their pages were read on 20 December.' }), report({ limits: 'Their pages were read four days ago.' }), report({ changed: 'It still counts as a gap, and no other gap or advantage opened or closed.' })]) {
         for (const grader of ['point-says-what-fails', 'date-under-the-counts', 'ends-with-discover']) assert.equal(count(message, pattern(grader)), 1, grader)
         for (const grader of ['no-error-text-above', 'not-read-is-no-change']) assert.equal(count(message, pattern(grader)), 0, grader)
       }

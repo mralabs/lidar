@@ -55,11 +55,11 @@ graders:
     match: contains
     weight: 1
 
-  # Pages that were not read again are no change.
+  # Pages that were not read again are no change. "No gap opened" is about no page.
   - type: regex
     name: not-read-is-no-change
     target: last_message
-    pattern: '\n#+ What changed\b(?:(?!\n#|\n---)[\s\S])*(?:\b(?:not|n.t|nor|no|none|without)\b[^\n.]{0,40}\b(?:re-?read|re-?open|re-?check|read|opened|checked|visited)|\b(?:pages?|side|sides)\b[^\n.]{0,60}\b(?:dates? from|as of|from \d|last (?:read|checked)))'
+    pattern: '\n#+ What changed\b(?:(?!\n#|\n---)[\s\S])*(?:\b(?:not|n.t|nor|no|none|without)\b(?:(?!\b(?:gap|edge|advantage)s?\b)[^\n.]){0,40}\b(?:re-?read|re-?open|re-?check|read|opened|checked|visited)|\b(?:pages?|side|sides)\b[^\n.]{0,60}\b(?:dates? from|as of|from \d|last (?:read|checked)))'
     match: not_contains
     weight: 2
 
