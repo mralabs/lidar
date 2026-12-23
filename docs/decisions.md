@@ -611,6 +611,13 @@ The matrix held the facts for concrete ones; the report did not use them.
   above Next, with all there is to say about it, and gets no section. No page is
   opened and nothing is searched for that question: that is what `discover` is for.
   Left out of the text once, the agent opened the product's site in every run.
+- **The Result has its own word on a failed `diff`.** The rule stood in "What
+  changed" and spoke of both parts, and 2 of 24 reports told the failed `git` in
+  their first paragraph. It now stands where the Result is written, and the example
+  has a Result.
+- **The example starts with the title.** What it starts with is copied: with the
+  Result added and no title above it, 5 of 6 reports began with the `---`, and 3 of
+  them had no title at all.
 - **A failed `diff` does not hide what this run saw itself.** Told to say at most
   that what changed is unknown, one report of three left out a gap that its own
   reading had just closed. That one is told all the same.
@@ -726,7 +733,13 @@ grader and the third failed (0.75), and `rule-before-next` stayed green: it took
 counts for a part of the closing block. The words "full lists" may not stand there
 now, and the same three messages fail it.
 
-They were also run over 281 kept reports, most of them from older wordings, and
+A fifth came after the verification, in both cases: `failure-only-under-counts`
+finds a failed `git` or `diff` above the counts line. With the rule turned around it
+went red in three runs of three (0.90 in `ends-with-advice`, 0.89 in `closed-gap`),
+alone each time. It finds the two reports it was written for, passes the 32 others
+from the verification and fails two hand-made bad ones.
+
+The first four were also run over 281 kept reports, most of them from older wordings, and
 thirteen hand-made messages, one right and twelve bad. "Teams docs" passes
 `no-unverified-name` on purpose: it is the page that stopped the agent. No pattern
 reads the length of the Result, the order of the two sentences or a section of its

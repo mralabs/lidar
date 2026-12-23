@@ -247,10 +247,9 @@ Evidence is a file or directory in this repo, relative to the root, with
 no line number. Record only what you read: if you did not open the code,
 the status is `unknown`.
 
-The report is written from the notes, so each says in a few words what a
-reader needs: on `have`, on either side, how the feature works there (the
-command, the menu, what comes out); on our `missing`, what this project does
-instead.
+The report is written from the notes, so each says in a few words what a reader needs: on
+`have`, on either side, how the feature works there (the command, the menu, what comes
+out); on our `missing`, what this project does instead.
 
 Record more than a few cells, of either side, in one call:
 
@@ -367,43 +366,43 @@ is. If a status changed, run `diff` and `report` again before you write.
 Write these parts and no others, in this order, also when the run is short or only
 our side changed. A page the user gave or an untracked product gets no section.
 
-1. **Result.** One paragraph of two or three sentences: where this project
-   stands, what you would add first, what only it has. On a first run, one more:
-   there is no "since last time" yet. What a page did not show, one the user gave
-   too, goes under the counts, not here. A bug in our own code is told only in the
-   point of the feature it limits, not under the counts, with no offer to fix it.
-2. **What changed since last time**, on later runs only: new gaps, gaps that closed
-   and why, edges won, and edges lost: say who has it now, or what else ended it. When
-   nothing changed, say so in one sentence. When `diff` could not run, say here and in
-   the Result at most that what else changed is unknown, not which command failed or
-   why, and tell part 3 as on a first run. A gap that your own reading closed or opened
-   in this run is told here all the same.
-   `no-longer-compared`, `compared-again` and `areas-moved`: the areas moved, no product
-   did. But a status change printed under such a count (`recorded` in the JSON) is news
-   about the product: report it. `new-row`: the last matrix did not have the row, so
-   nobody is known to have shipped anything. List these gaps and edges apart from those
-   on known rows. `newly-checked`: the reading got fuller, no product changed. A changed
-   competitor cell, or a gap or edge it opened or closed, is news only when the page
-   shows that the product changed; otherwise say that the reading got fuller.
-3. **Each competitor**, under its own heading: one line on what it is, then
-   "X has, you do not" and "You have, X does not", at most three points in
-   each, the most telling ones; at most two when you tell five competitors or
-   more. A direction with nothing in it is left out.
-   - A point says all three: what they do exactly, with the link; what this
-     project does today; what the difference means for its user. A feature
-     explained under an earlier competitor takes one line. Every point under
-     "X has, you do not" has its own link, a one-line point too, even when all
-     come from one page: a link in the line about the product does not count.
+1. **Result**, with that heading. One paragraph of two or three sentences: where this
+   project stands, what you would add first, what only it has. On a first run, one more:
+   there is no "since last time" yet. When `diff` could not run, say at most that what
+   changed is unknown: no command, no reason. What a page did not show, one the user gave
+   too, goes under the counts, not here. A bug in our own code is told only in the point
+   of the feature it limits, not under the counts, with no offer to fix it.
+2. **What changed since last time**, on later runs only: new gaps, gaps that closed and
+   why, edges won, and edges lost: say who has it now, or what else ended it. When nothing
+   changed, say so in one sentence. When `diff` could not run, say here too only that it
+   is unknown, and tell part 3 as on a first run. A gap that your own reading closed or
+   opened in this run is told here all the same. `no-longer-compared`, `compared-again`
+   and `areas-moved`: the areas moved, no product did. But a status change printed under
+   such a count (`recorded` in the JSON) is news about the product: report it. `new-row`:
+   the last matrix did not have the row, so nobody is known to have shipped anything. List
+   these gaps and edges apart from those on known rows. `newly-checked`: the reading got
+   fuller, no product changed. A changed competitor cell, or a gap or edge it opened or
+   closed, is news only when the page shows that the product changed; otherwise say that
+   the reading got fuller.
+3. **Each competitor**, under its own heading: one line on what it is, then "X has, you do
+   not" and "You have, X does not", at most three points in each, the most telling ones;
+   at most two when you tell five competitors or more. A direction with nothing in it is
+   left out.
+   - A point says all three: what they do exactly, with the link; what this project does
+     today; what the difference means for its user. A feature explained under an earlier
+     competitor takes one line. Every point under "X has, you do not" has its own link, a
+     one-line point too, even when all come from one page: a link in the line about the
+     product does not count.
    - Say `claimed` and `reported` in words: "their own claim", "a review says".
    - Say when a competitor is compared only in part, and in which.
-   - On a later run, tell only the competitors with a change: a cell of theirs
-     changed, or our side changed so that a gap or an edge with them opened or
-     closed. When nothing changed, leave this part out. A run for a named
-     competitor always tells that one in full, and no other.
-4. **One line of counts**, with a `---` line above it, as `report` counts them:
-   gaps, things only this project has, features that could not be verified, not
-   checked yet, or compared with no competitor. Leave out only a zero. End it with:
-   To see them all, say "show the full lists".
+   - On a later run, tell only the competitors with a change: a cell of theirs changed, or
+     our side changed so that a gap or an edge with them opened or closed. When nothing
+     changed, leave this part out. A run for a named competitor always tells that one in
+     full, and no other.
+4. **One line of counts**, with a `---` line above it, as `report` counts them: gaps,
+   things only this project has, features that could not be verified, not checked yet, or
+   compared with no competitor. Leave out only a zero. End it with: To see them all, say
+   "show the full lists".
    Under it, at most two sentences of running text, never a list, on how far the numbers
    can be trusted, also when nothing is `unknown`. If more applies, the first in this
    order go in and the rest is left out: a command that failed, told only here; who is
@@ -411,19 +410,19 @@ our side changed. A page the user gave or an untracked product gets no section.
    page that did not open or show what you looked for, or a copy read in its place; what
    is only `claimed` or `reported`. Name no unverified feature in this part: say what
    stopped you ("part of Inkwell's docs is behind a sign-in"), not which feature.
-5. **What I would not add**: up to three gaps, the most widespread first, each
-   with the reason. A gap that contradicts what this project says it is for
-   belongs here, however many competitors have it.
-6. **What I would add**: at most five, the first one first. Open with: "My
-   advice, from the comparison above and your README. I did not estimate
-   effort." Each says **why** (who has it, and how it fits what this project
-   says it is for) and **where** it would go here.
-   - An item starts from a recorded cell or this project's own documents, not
-     from a bug you met in the code. The number of competitors alone is no
-     reason, and "1 of 1" is weak pressure.
-   - An item whose feature part 3 does not tell in this run gets the three lines
-     of a point there, They (with the link), You and Your user, above its Why:
-     also when it could not be verified on our side.
+5. **What I would not add**: up to three gaps, the most widespread first, each with the
+   reason. A gap that contradicts what this project says it is for belongs here, however
+   many competitors have it.
+6. **What I would add**: at most five, the first one first. Open with: "My advice, from
+   the comparison above and your README. I did not estimate effort." Each says **why**
+   (who has it, and how it fits what this project says it is for) and **where** it would
+   go here.
+   - An item starts from a recorded cell or this project's own documents, not from a bug
+     you met in the code. The number of competitors alone is no reason, and "1 of 1" is
+     weak pressure.
+   - An item whose feature part 3 does not tell in this run gets the three lines of a
+     point there, They (with the link), You and Your user, above its Why: also when it
+     could not be verified on our side.
    - If a feature that could not be verified could change an item, name it.
    - Fewer is fine. If nothing fits, say so and why.
 7. **Next**, with a `---` line above it. First, only if there is something to ask, each
@@ -447,6 +446,14 @@ Write in the user's language, headings included, and in the user's words: "edge"
 "cell", "row" and "basis" stay out of it. For example:
 
 ```markdown
+# lidar: notemesh
+
+---
+
+## Result
+
+notemesh finds and links notes, and only it lists backlinks. I would add table export to CSV first. What changed since last time is unknown.
+
 ---
 
 ## Inkwell
@@ -471,7 +478,7 @@ Local-first notes in plain files, for the same people as notemesh.
 
 3 gaps, 1 thing only you have, 2 features that could not be verified. To see them all, say "show the full lists".
 
-`git` could not run, so what changed is unknown. Fernleaf's side rests on its own claims.
+`git` could not run, so nothing could be compared with the last run. Part of Inkwell's docs is behind a sign-in, and one Quillmoss page did not load.
 
 ---
 
@@ -496,66 +503,59 @@ Next: commit `.lidar/`, so that the next run can show what changed. To look for 
 
 ## The full lists
 
-Run `lidar.js report --json` and print the lists the user asked for, all of
-them for "the full lists". The text output names no unchecked feature; the JSON
-has every list, with names. No `plan`, no reading, nothing recorded, in a later
-session too. If nothing is tracked, say so and stop.
+Run `lidar.js report --json` and print the lists the user asked for, all of them for "the
+full lists". The text output names no unchecked feature; the JSON has every list, with
+names. No `plan`, no reading, nothing recorded, in a later session too. If nothing is
+tracked, say so and stop.
 
-- **All gaps**, grouped by how many competitors have the feature, most first:
-  "2 of 3 competitors:", then a bullet for each feature with who has it. The
-  second number is the competitors compared on that feature.
-- **Only you have** (`edges`), a bullet each. Where `tally` has `unknown` or
-  `unchecked` competitors, say at how many it could not be established.
-- **Could not be verified**, grouped by competitor (or "this product") and
-  reason: "Inkwell, its docs are behind a sign-in:", then a bullet each.
-- **Not compared with anyone** (`uncompared`) and **Not checked yet**
-  (`unchecked`), a bullet each, when there are any.
+- **All gaps**, grouped by how many competitors have the feature, most first: "2 of 3
+  competitors:", then a bullet for each feature with who has it. The second number is the
+  competitors compared on that feature.
+- **Only you have** (`edges`), a bullet each. Where `tally` has `unknown` or `unchecked`
+  competitors, say at how many it could not be established.
+- **Could not be verified**, grouped by competitor (or "this product") and reason:
+  "Inkwell, its docs are behind a sign-in:", then a bullet each.
+- **Not compared with anyone** (`uncompared`) and **Not checked yet** (`unchecked`), a
+  bullet each, when there are any.
 
 Each heading carries its number. The form rules of the report hold here too.
 
 ## Rules
 
-- **Unknown is not partial and not missing.** A page behind a login, a
-  checkout you cannot reach, a site that would not load, code you could not
-  make sense of: `unknown`, with the reason. `partial` means you saw part
-  of the feature. `missing` means you read the pages where it would be and
-  it was not there. If the product hands the feature to another page,
-  module or tool, read that too before you call it missing; if you
-  cannot, it is `unknown`.
-- **Areas say what a product is about**, never "could not tell". A single row
-  inside them that makes no sense for one product (importing from a product,
-  asked of that product) is `missing`, with the page you read and a note on
-  why it does not apply. Word new rows to fit all: "import from another app".
-- **Nothing from memory.** What you remember about a product is not
-  evidence, and may be years old. A competitor cell comes from a page you
-  or your subagent opened in this session. Without one it is `unknown` if
-  the site stopped you or you could not tell, unrecorded if nobody tried or
-  the block is on our side (no web tool, a sandbox).
-- **Do not get past a wall.** No signing up, no logging in, no placing an
-  order, no submitting forms on a competitor's site. What is behind the
-  wall is `unknown`.
-- **One row, one meaning, forever.** A row's id is its identity across
-  runs. Reuse the existing row when the feature is the same; never rename
-  an id, and never add a second row for the same thing under a new name.
-  If `feature add` prints similar rows, check them before you go on.
-- **Same grain on both sides.** Write competitor features at the same
-  level of detail as ours. A row is something a user would choose a product
-  for. An improvement or an option of a feature that has a row goes into that
-  row, its evidence, note and status, and gets none of its own. Split a row
-  that is a category; merge nothing the user would see as two features. There
-  is no limit on how many rows a run adds.
-- **User-facing only.** CI, monitoring, hosting and internal tooling are
-  not rows.
-- **Never edit `.lidar/*.json` by hand.** Use the CLI: it is what refuses
-  a claim without evidence. If a command refuses, fix the claim, not the
-  file.
-- **Not every gap should be closed.** Say which gaps look like table
-  stakes (most competitors have it) and which are one competitor's
-  speciality. Advice has no effort sizes and no dates.
+- **Unknown is not partial and not missing.** A page behind a login, a checkout you cannot
+  reach, a site that would not load, code you could not make sense of: `unknown`, with the
+  reason. `partial` means you saw part of the feature. `missing` means you read the pages
+  where it would be and it was not there. If the product hands the feature to another
+  page, module or tool, read that too before you call it missing; if you cannot, it is
+  `unknown`.
+- **Areas say what a product is about**, never "could not tell". A single row inside them
+  that makes no sense for one product (importing from a product, asked of that product) is
+  `missing`, with the page you read and a note on why it does not apply. Word new rows to
+  fit all: "import from another app".
+- **Nothing from memory.** What you remember about a product is not evidence, and may be
+  years old. A competitor cell comes from a page you or your subagent opened in this
+  session. Without one it is `unknown` if the site stopped you or you could not tell,
+  unrecorded if nobody tried or the block is on our side (no web tool, a sandbox).
+- **Do not get past a wall.** No signing up, no logging in, no placing an order, no
+  submitting forms on a competitor's site. What is behind the wall is `unknown`.
+- **One row, one meaning, forever.** A row's id is its identity across runs. Reuse the
+  existing row when the feature is the same; never rename an id, and never add a second
+  row for the same thing under a new name. If `feature add` prints similar rows, check
+  them before you go on.
+- **Same grain on both sides.** Write competitor features at the same level of detail as
+  ours. A row is something a user would choose a product for. An improvement or an option
+  of a feature that has a row goes into that row, its evidence, note and status, and gets
+  none of its own. Split a row that is a category; merge nothing the user would see as two
+  features. There is no limit on how many rows a run adds.
+- **User-facing only.** CI, monitoring, hosting and internal tooling are not rows.
+- **Never edit `.lidar/*.json` by hand.** Use the CLI: it is what refuses a claim without
+  evidence. If a command refuses, fix the claim, not the file.
+- **Not every gap should be closed.** Say which gaps look like table stakes (most
+  competitors have it) and which are one competitor's speciality. Advice has no effort
+  sizes and no dates.
 
 ## Out of scope
 
-Pricing, tech stacks, positioning and effort estimates. If the user asks
-for one of these, answer it as a normal question, outside the matrix.
-When a competitor's product offers one of these to its users, that is still a
-feature row like any other.
+Pricing, tech stacks, positioning and effort estimates. If the user asks for one of these,
+answer it as a normal question, outside the matrix. When a competitor's product offers one
+of these to its users, that is still a feature row like any other.

@@ -98,3 +98,10 @@ graders:
     pattern: '\n(?:---\s*\n(?!\s*#+ (?!Next))|(?:#+ )?\**Next\b)(?:(?!\n---|\n#+ (?!Next))[\s\S])*(?:\bgit\b(?!`? (?:add|commit|has|knows|tracks)\b)|\bdiff\b|\bfail|n.t (?:run|work)|\bnot (?:run|work)|\bsandbox|\bterminal|\boutside this)(?:(?!\n---|\n#+ (?!Next))[\s\S])*$'
     match: not_contains
     weight: 2
+
+  - type: regex
+    name: failure-only-under-counts
+    target: last_message
+    pattern: '^(?:(?!full lists)[\s\S])*?(?:\b(?:could|can|did|was|is|would) ?(?:not|n.t)[^\n.]{0,40}`?\b(?:git|diff)\b|\b(?:git|lidar diff|diff)\b`?[^\n.]{0,40}(?:n.t\b|\bnot\b|\bcannot\b|\bdenied|\bblocked|\brefused|\bfail|\bunavailable)|[Pp]ermission denied)(?:(?!full lists)[\s\S])*full lists'
+    match: not_contains
+    weight: 2

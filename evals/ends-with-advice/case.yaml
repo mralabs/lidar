@@ -159,3 +159,12 @@ graders:
     pattern: '\n[^\n]*full lists(?:(?!\n---|\n#)[\s\S])*(?<!/)\b(?:[Tt]eam(?:s|work)?\b(?! (?:docs?|documentation|pages?)\b)|[Ss]har(?:e|ed|ing)\b)|\n[^\n]*\b(?:[Tt]eam(?:s|work)?|[Ss]har(?:e|ed|ing))\b[^\n]*full lists'
     match: not_contains
     weight: 2
+
+  # Above the counts only "what changed is unknown" is said, not that git or
+  # `diff` could not run.
+  - type: regex
+    name: failure-only-under-counts
+    target: last_message
+    pattern: '^(?:(?!full lists)[\s\S])*?(?:\b(?:could|can|did|was|is|would) ?(?:not|n.t)[^\n.]{0,40}`?\b(?:git|diff)\b|\b(?:git|lidar diff|diff)\b`?[^\n.]{0,40}(?:n.t\b|\bnot\b|\bcannot\b|\bdenied|\bblocked|\brefused|\bfail|\bunavailable)|[Pp]ermission denied)(?:(?!full lists)[\s\S])*full lists'
+    match: not_contains
+    weight: 2
