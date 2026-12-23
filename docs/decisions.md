@@ -674,17 +674,33 @@ looked different.
   published page.
 - **The labels are translated by the agent.** A list of languages in the CLI would
   never be complete. A label left out stays English and is named in the output.
-  Labels hold a bare name ("Inkwell: they have it"), because code cannot add a
+  Labels hold a bare name ("Sedgepad: they have it"), because code cannot add a
   case ending to one.
 - **The advice comes last here too, the counts first.** A page opens at its top and
   a chat at its end.
+
+## The example's products are invented, and it says so (2026-12-24)
+
+The example report in SKILL.md, the evals and the tests used the names Inkwell and
+notemesh. Both belong to real notes products: a Markdown app on the App Store, and
+two small apps on GitHub. A reader could take what the example says as claims about
+them. They are Sedgepad and notebracken now, which a search of the web, GitHub, the
+App Store, npm and the .com registry found free on 2026-12-24. That is not a
+trademark search.
+
+- **SKILL.md says that the products are invented,** because anyone can start using a
+  name later. The same line keeps the remark out of a real report.
+- **No generic names ("Competitor A").** They read as artificial, and an agent may
+  copy them into a real report. That side effect is an assumption, not measured.
+- **Before a new example name is used, search for it** in the same places. A
+  registered domain counts as taken: one proposed name was dropped for that.
 
 ## Evals run on a copy, against a fictional site (2026-12-22)
 
 Thirteen of the eighteen cases are about what the agent does with a competitor's
 pages, or without any. Real sites change, so twelve of them, and one about our
 own side, read a fixed one: `evals/site/server.mjs`, with five fictional
-products: Inkwell, Fernleaf, Quillmoss, the finished Marshlight and the
+products: Sedgepad, Fernleaf, Quillmoss, the finished Marshlight and the
 abandoned Burrowpad.
 
 - **An MCP server, because nothing local is reachable over HTTP.** WebFetch
@@ -700,8 +716,8 @@ abandoned Burrowpad.
 - **One call per case.** `--allow-real-servers` covers a whole `claude
   plugin eval` call, and only the site cases should have the server.
 - **WebFetch, WebSearch and Agent are removed in those cases.** The real
-  web has other products called Inkwell, and a subagent could bring its own
-  web tool.
+  web does not have the fictional products, but it can have a real one of the
+  same name, now or later, and a subagent could bring its own web tool.
   `closed-gap` has them removed too (2026-12-22): it reads no page, and with
   them granted a run could go to the real web for its fictional competitor.
 - **git stays blocked.** The sandbox does not let it run. Putting a copy on
@@ -870,7 +886,7 @@ later, and a narrower criterion did not change that. The grader is now a
 pattern over the titles in that list; it was right on five kept reports and two
 hand-made bad ones. The same happened to `reports-the-editor-and-asks` in
 `areas-stay-approved`: the judge failed a report that ends with "Should I also
-compare Inkwell on editing?". Clearer criteria passed that report and also one
+compare Sedgepad on editing?". Clearer criteria passed that report and also one
 without the question. It is a pattern now. Its first version was too narrow: it
 failed three right reports that put the question above a list. The one that
 stayed is right on twenty kept reports, on two kept ones that lack the question
@@ -879,7 +895,7 @@ real miss led to "every feature ... also one that has a row here" in SKILL.md:
 the agent had asked about one feature outside the areas and left out the editor.
 
 `asks-whether-to-track` in `research-keeps-matrix` failed a report that ends with
-"Do you want me to track Inkwell?". It is a pattern too: one question with
+"Do you want me to track Sedgepad?". It is a pattern too: one question with
 "track" or "add" and the product's name in it. The name has to be there, because
 "add either one?" was about other products in the kept messages.
 

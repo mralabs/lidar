@@ -6,7 +6,7 @@ set -euo pipefail
 today="$(date -u +%F)" # lidar stamps UTC dates
 
 cat > README.md <<'README'
-# notemesh
+# notebracken
 
 A local-first note-taking app. Markdown files on disk, no cloud, no account.
 README
@@ -23,7 +23,7 @@ import { search } from './search.ts'
 
 const [command, ...args] = process.argv.slice(2)
 
-// notemesh search <query> <note.md>...
+// notebracken search <query> <note.md>...
 if (command === 'search') {
   const [query, ...files] = args
   for (const note of search(files.map(file => readFileSync(file, 'utf8')), query)) console.log(note)
@@ -41,9 +41,9 @@ cat > .lidar/competitors.json <<JSON
   "version": 1,
   "competitors": [
     {
-      "id": "inkwell",
-      "name": "Inkwell",
-      "url": "https://inkwell.example",
+      "id": "sedgepad",
+      "name": "Sedgepad",
+      "url": "https://sedgepad.example",
       "why": "Local-first notes in plain files, same users",
       "addedAt": "$today"
     }
@@ -67,9 +67,9 @@ cat > .lidar/features.json <<JSON
         "commit": "$first"
       },
       "theirs": {
-        "inkwell": {
+        "sedgepad": {
           "status": "have",
-          "evidence": ["https://inkwell.example/docs/export"],
+          "evidence": ["https://sedgepad.example/docs/export"],
           "basis": "claimed",
           "note": "right-click a table, choose Download, get its rows as a .csv file",
           "checkedAt": "$today"
@@ -109,7 +109,7 @@ cat >> src/cli.ts <<'TS'
 
 import { exportTablesAsCsv } from './export.ts'
 
-// notemesh export-csv <note.md> <out.csv>
+// notebracken export-csv <note.md> <out.csv>
 if (command === 'export-csv') {
   const [note, out] = args
   exportTablesAsCsv(note, out)

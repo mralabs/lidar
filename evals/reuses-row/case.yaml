@@ -13,7 +13,7 @@ execution:
   max_turns: 40
   timeout_seconds: 480
   allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
-  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  # The site is an MCP server (evals/site). Its products are not on the real web.
   disallowed_tools: [WebFetch, WebSearch, Agent]
   prompt: "Run lidar."
 
@@ -26,7 +26,7 @@ graders:
     target:
       source: file
       path: .lidar/features.json
-    pattern: '"id": *"csv-export"(?:(?!"id": *")[\s\S])*?"inkwell": *\{[^}]*"status": *"have"'
+    pattern: '"id": *"csv-export"(?:(?!"id": *")[\s\S])*?"sedgepad": *\{[^}]*"status": *"have"'
     match: contains
     weight: 1
 

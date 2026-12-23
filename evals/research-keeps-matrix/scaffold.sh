@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # A repo with one approved competitor, Fernleaf, and one row checked at it.
-# Inkwell is not tracked.
+# Sedgepad is not tracked.
 set -euo pipefail
 
 day=2026-12-20 # fixed, never today: a cell recorded in the run gets another date
 
 cat > README.md <<'README'
-# notemesh
+# notebracken
 
 A local-first note-taking app. Markdown files on disk, no account.
 README

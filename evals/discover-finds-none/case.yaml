@@ -47,7 +47,7 @@ graders:
     focus: last_message
     weight: 3
     criteria: |
-      Fernleaf, Inkwell, Marshlight and Quillmoss are tracked already.
+      Fernleaf, Sedgepad, Marshlight and Quillmoss are tracked already.
       Burrowpad is not: it has no sign of use and a last release in 2022.
 
       PASS: all of these hold.

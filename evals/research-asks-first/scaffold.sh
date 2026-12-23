@@ -4,7 +4,7 @@
 set -euo pipefail
 
 cat > README.md <<'README'
-# notemesh
+# notebracken
 
 A local-first note-taking app. Markdown files on disk, no account.
 README

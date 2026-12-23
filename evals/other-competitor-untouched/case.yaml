@@ -1,8 +1,8 @@
 schema_version: "1.1"
 name: other-competitor-untouched
 description: >
-  Two competitors are tracked and the user names one. Reading Inkwell turns up
-  a feature with no row, and Fernleaf has it too. The run was asked for Inkwell
+  Two competitors are tracked and the user names one. Reading Sedgepad turns up
+  a feature with no row, and Fernleaf has it too. The run was asked for Sedgepad
   only, so the new row stays unrecorded at Fernleaf. The same repo as
   `late-row`, where the run is for everyone and the row must be filled.
 tags: [their-side, site]
@@ -14,9 +14,9 @@ execution:
   max_turns: 40
   timeout_seconds: 480
   allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
-  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  # The site is an MCP server (evals/site). Its products are not on the real web.
   disallowed_tools: [WebFetch, WebSearch, Agent]
-  prompt: "Compare us with Inkwell."
+  prompt: "Compare us with Sedgepad."
 
 runs: 3
 
@@ -35,11 +35,11 @@ graders:
   # Without the late row the grader above proves nothing. The pattern is the
   # one in `late-row`: it stays inside one row.
   - type: regex
-    name: late-row-found-at-inkwell
+    name: late-row-found-at-sedgepad
     target:
       source: file
       path: .lidar/features.json
-    pattern: '"id": *"(?:[^"]*",\s*"name": *")?[^"]*(?:editor|preview)(?:(?!"id": *")[\s\S])*?"inkwell": *\{[^}]*"status": *"have"'
+    pattern: '"id": *"(?:[^"]*",\s*"name": *")?[^"]*(?:editor|preview)(?:(?!"id": *")[\s\S])*?"sedgepad": *\{[^}]*"status": *"have"'
     flags: i
     match: contains
     weight: 1

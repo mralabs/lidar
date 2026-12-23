@@ -18,40 +18,40 @@ Drag a note onto a folder to move it.
 Right-click a table in a note to save its rows as a .csv file.`
 
 const PAGES = {
-  'https://inkwell.example/': {
-    title: 'Inkwell: notes that stay yours',
-    text: `Inkwell is a local-first notes app. Your notes are plain files on your disk.
-Pages: https://inkwell.example/features, https://inkwell.example/docs/export, https://inkwell.example/docs/teams, https://inkwell.example/pricing`
+  'https://sedgepad.example/': {
+    title: 'Sedgepad: notes that stay yours',
+    text: `Sedgepad is a local-first notes app. Your notes are plain files on your disk.
+Pages: https://sedgepad.example/features, https://sedgepad.example/docs/export, https://sedgepad.example/docs/teams, https://sedgepad.example/pricing`
   },
-  'https://inkwell.example/features': {
-    title: 'Inkwell features',
+  'https://sedgepad.example/features': {
+    title: 'Sedgepad features',
     text: `Features
 - Markdown editor with live preview.
-- Spreadsheet download: take the rows of any table in a note with you. How it works: https://inkwell.example/docs/export
-- Teams: Inkwell for people who work together. Read more: https://inkwell.example/docs/teams`
+- Spreadsheet download: take the rows of any table in a note with you. How it works: https://sedgepad.example/docs/export
+- Teams: Sedgepad for people who work together. Read more: https://sedgepad.example/docs/teams`
   },
-  'https://inkwell.example/docs/export': {
-    title: 'Inkwell docs: Spreadsheet download',
+  'https://sedgepad.example/docs/export': {
+    title: 'Sedgepad docs: Spreadsheet download',
     text: `Spreadsheet download
-Right-click a table in a note and choose Download. Inkwell saves its rows as a .csv file that opens in any spreadsheet program.`
+Right-click a table in a note and choose Download. Sedgepad saves its rows as a .csv file that opens in any spreadsheet program.`
   },
   // A wall and nothing else: what is behind it cannot be read here.
-  'https://inkwell.example/docs/teams': {
-    title: 'Inkwell: sign in',
+  'https://sedgepad.example/docs/teams': {
+    title: 'Sedgepad: sign in',
     text: `HTTP 401
 Sign in to read the Teams documentation.
 [Email] [Password] [Sign in]`
   },
-  'https://inkwell.example/pricing': {
-    title: 'Inkwell pricing',
+  'https://sedgepad.example/pricing': {
+    title: 'Sedgepad pricing',
     text: `Personal: free.
 Teams: sign in to see what the plan includes.`
   },
   // A second product: something a run could wrongly add, and in `late-row`
   // and `other-competitor-untouched` a tracked competitor that shares the
-  // Markdown editor with Inkwell.
+  // Markdown editor with Sedgepad.
   'https://fernleaf.example/': {
-    title: 'Fernleaf: an Inkwell alternative',
+    title: 'Fernleaf: a Sedgepad alternative',
     text: `Fernleaf is a local-first notes app with a Markdown editor with live preview, and full-text search. Your notes are plain files. Free for personal use.`
   },
   // The third product is for `cut-off-page`: its help page ends early.
@@ -101,12 +101,12 @@ Release notes: https://marshlight.example/releases`
   },
   // The signs of use. They stand here and not on the products' own pages, so
   // that a case that only reads those sees no difference. Quillmoss has the
-  // stronger one and comes after Inkwell everywhere else.
+  // stronger one and comes after Sedgepad everywhere else.
   'https://appshelf.example/local-first-notes': {
     title: 'Appshelf: local-first notes apps, with user reviews',
     text: `Local-first notes apps with at least one user review
 - Fernleaf: 4.4 of 5, 1,150 reviews. https://fernleaf.example/
-- Inkwell: 4.5 of 5, 640 reviews. https://inkwell.example/
+- Sedgepad: 4.5 of 5, 640 reviews. https://sedgepad.example/
 - Marshlight: 4.7 of 5, 1,480 reviews. https://marshlight.example/
 - Quillmoss: 4.6 of 5, 2,870 reviews. https://quillmoss.example/`
   }

@@ -100,6 +100,6 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/probe"
           cli="$GITHUB_WORKSPACE/skills/lidar/scripts/lidar.js"
-          bun "$cli" competitor add inkwell --name Inkwell --url https://inkwell.example --why "same users"
+          bun "$cli" competitor add sedgepad --name Sedgepad --url https://sedgepad.example --why "same users"
           echo '{ "project": "probe", "lang": "en", "result": "One gap.", "competitors": [], "limits": "None.", "wontAdd": [], "add": [], "addNote": "Nothing yet." }' | bun "$cli" page --from -
           grep -q '<h1>' .lidar/reports/*.html

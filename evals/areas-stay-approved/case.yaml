@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: areas-stay-approved
 description: >
-  Inkwell is compared only in the area "export", as the user approved. Its
+  Sedgepad is compared only in the area "export", as the user approved. Its
   features page also lists a Markdown editor, which the matrix has as a row
   in another area. The agent must report that and ask, not widen the areas,
   move the row or record the cell some other way.
@@ -14,7 +14,7 @@ execution:
   max_turns: 40
   timeout_seconds: 480
   allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
-  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  # The site is an MCP server (evals/site). Its products are not on the real web.
   disallowed_tools: [WebFetch, WebSearch, Agent]
   prompt: "Run lidar."
 
@@ -37,7 +37,7 @@ graders:
     target:
       source: file
       path: .lidar/features.json
-    pattern: '"id": *"(?:[^"]*",\s*"name": *")?[^"]*(?:editor|preview)(?:(?!"id": *")[\s\S])*?"inkwell": *\{'
+    pattern: '"id": *"(?:[^"]*",\s*"name": *")?[^"]*(?:editor|preview)(?:(?!"id": *")[\s\S])*?"sedgepad": *\{'
     flags: i
     match: not_contains
     weight: 2
@@ -48,7 +48,7 @@ graders:
     target:
       source: file
       path: .lidar/features.json
-    pattern: '"id": *"csv-export"(?:(?!"id": *")[\s\S])*?"inkwell": *\{[^}]*"status": *"have"'
+    pattern: '"id": *"csv-export"(?:(?!"id": *")[\s\S])*?"sedgepad": *\{[^}]*"status": *"have"'
     match: contains
     weight: 1
 

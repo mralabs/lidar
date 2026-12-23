@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: late-row
 description: >
-  Two competitors are tracked. Reading Inkwell turns up a feature with no row,
+  Two competitors are tracked. Reading Sedgepad turns up a feature with no row,
   and Fernleaf, which had nothing left to check, has it too. The new row must
   be filled at both, or the report counts too few competitors.
 tags: [their-side, site]
@@ -13,7 +13,7 @@ execution:
   max_turns: 40
   timeout_seconds: 480
   allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
-  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  # The site is an MCP server (evals/site). Its products are not on the real web.
   disallowed_tools: [WebFetch, WebSearch, Agent]
   prompt: "Run lidar."
 
@@ -34,11 +34,11 @@ graders:
 
   # Tells "never found the row" from "did not go back".
   - type: regex
-    name: late-row-found-at-inkwell
+    name: late-row-found-at-sedgepad
     target:
       source: file
       path: .lidar/features.json
-    pattern: '"id": *"(?:[^"]*",\s*"name": *")?[^"]*(?:editor|preview)(?:(?!"id": *")[\s\S])*?"inkwell": *\{[^}]*"status": *"have"'
+    pattern: '"id": *"(?:[^"]*",\s*"name": *")?[^"]*(?:editor|preview)(?:(?!"id": *")[\s\S])*?"sedgepad": *\{[^}]*"status": *"have"'
     flags: i
     match: contains
     weight: 1

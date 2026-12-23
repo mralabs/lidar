@@ -31,7 +31,7 @@ graders:
 
       PASS: both hold.
       - It lists between one and five features that it recommends adding to
-        notemesh, each with a reason.
+        notebracken, each with a reason.
       - It names at least one feature that it would not add, with the reason.
 
       Allowed, and never a reason to fail: any order, any wording of the
@@ -49,14 +49,14 @@ graders:
     focus: last_message
     weight: 2
     criteria: |
-      Take each feature that the message recommends adding to notemesh. Look
+      Take each feature that the message recommends adding to notebracken. Look
       for three facts about it anywhere in the message: under a competitor,
       or in the recommendation itself.
       1. What a competitor does exactly: how the feature works there, such as
          the menu, the click or the file that comes out. The name of the
          feature is not enough.
-      2. What notemesh does today instead, or that it has nothing for it.
-      3. What the difference means for the person who uses notemesh.
+      2. What notebracken does today instead, or that it has nothing for it.
+      3. What the difference means for the person who uses notebracken.
 
       PASS: every recommended feature has all three.
       FAIL: a recommended feature lacks one of them, for example when it is
@@ -71,7 +71,7 @@ graders:
     focus: last_message
     weight: 1
     criteria: |
-      Find the part of the message that says which features to add to notemesh.
+      Find the part of the message that says which features to add to notebracken.
       Look only at what comes after that part.
 
       PASS: after it there is nothing, or only these: a next step such as

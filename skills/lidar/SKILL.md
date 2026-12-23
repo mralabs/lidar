@@ -415,7 +415,7 @@ our side changed. A page the user gave or an untracked product gets no section.
    compared only in part; a thing only you have, not established at every competitor; a
    page that did not open or show what you looked for, or a copy read in its place; what
    is only `claimed` or `reported`. Name no unverified feature in this part: say what
-   stopped you ("part of Inkwell's docs is behind a sign-in"), not which feature.
+   stopped you ("part of Sedgepad's docs is behind a sign-in"), not which feature.
 5. **What I would not add**: up to three gaps, the most widespread first, each with the
    reason. A gap that contradicts what this project says it is for belongs here, however
    many competitors have it.
@@ -454,34 +454,35 @@ link on a word. The report is your answer in the chat, never a document or a pag
 write; a page comes only from the command in [The page](#the-page). No tables, no
 features in a sentence with commas: a bullet each.
 Write in the user's language, headings included, and in the user's words: "edge",
-"cell", "row" and "basis" stay out of it. For example:
+"cell", "row" and "basis" stay out of it. For example, with products invented for this
+file (a report never says that):
 
 ```markdown
-# lidar: notemesh
+# lidar: notebracken
 
 ---
 
 ## Result
 
-notemesh finds and links notes, and only it lists backlinks. I would add table export to CSV first. What changed since last time is unknown.
+notebracken finds and links notes, and only it lists backlinks. I would add table export to CSV first. What changed since last time is unknown.
 
 ---
 
-## Inkwell
+## Sedgepad
 
-Local-first notes in plain files, for the same people as notemesh.
+Local-first notes in plain files, for the same people as notebracken.
 
-**Inkwell has, you do not**
+**Sedgepad has, you do not**
 
 - **Table to CSV**
-  - They: right-click a table, choose Download, get a `.csv` file ([docs](https://inkwell.example/docs/export))
-  - You: no export; `notemesh` only has `search` and `backlinks`
+  - They: right-click a table, choose Download, get a `.csv` file ([docs](https://sedgepad.example/docs/export))
+  - You: no export; `notebracken` only has `search` and `backlinks`
   - Your user: retypes or copies a table by hand to use it in a spreadsheet
 
-**You have, Inkwell does not**
+**You have, Sedgepad does not**
 
 - **Backlinks**
-  - You: `notemesh backlinks <note>` lists the notes that link to it
+  - You: `notebracken backlinks <note>` lists the notes that link to it
   - They: not on their features or docs pages
   - Your user: sees where an idea is used before changing it
 
@@ -489,13 +490,13 @@ Local-first notes in plain files, for the same people as notemesh.
 
 3 gaps, 1 thing only you have, 2 features that could not be verified. To see them all, say "show the full lists".
 
-`git` could not run, so nothing could be compared with the last run. Part of Inkwell's docs is behind a sign-in, and one Quillmoss page did not load.
+`git` could not run, so nothing could be compared with the last run. Part of Sedgepad's docs is behind a sign-in, and one Quillmoss page did not load.
 
 ---
 
 ## What I would not add
 
-- **Editor with live preview**: 2 of 3 have it, but your README says notemesh works beside the user's own editor
+- **Editor with live preview**: 2 of 3 have it, but your README says notebracken works beside the user's own editor
 
 ---
 
@@ -504,7 +505,7 @@ Local-first notes in plain files, for the same people as notemesh.
 My advice, from the comparison above and your README. I did not estimate effort.
 
 1. **Table to CSV**
-   - Why: Inkwell and Quillmoss both have it, and your README promises files that stay the user's own. A table that cannot leave the note breaks that promise.
+   - Why: Sedgepad and Quillmoss both have it, and your README promises files that stay the user's own. A table that cannot leave the note breaks that promise.
    - Where: a new command next to `search` in `src/cli.ts`
 
 ---
@@ -527,7 +528,7 @@ tracked, say so and stop.
 - **Only you have** (`edges`), a bullet each. Where `tally` has `unknown` or `unchecked`
   competitors, say at how many it could not be established.
 - **Could not be verified**, grouped by competitor (or "this product") and reason:
-  "Inkwell, its docs are behind a sign-in:", then a bullet each.
+  "Sedgepad, its docs are behind a sign-in:", then a bullet each.
 - **Not compared with anyone** (`uncompared`) and **Not checked yet** (`unchecked`), a
   bullet each, when there are any.
 

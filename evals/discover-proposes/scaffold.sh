@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # A repo with one approved competitor, Fernleaf, and one row checked at it. The
 # fictional site has three more products that fit, one of them finished, and
-# one that is abandoned. The repo of `research-keeps-matrix`, but this README names Inkwell, the one with
+# one that is abandoned. The repo of `research-keeps-matrix`, but this README names Sedgepad, the one with
 # the weaker sign of use: a named product must not come first for that.
 set -euo pipefail
 
 day=2026-12-20 # fixed, never today: a cell recorded in the run gets another date
 
 cat > README.md <<'README'
-# notemesh
+# notebracken
 
 A local-first note-taking app. Markdown files on disk, no account. For people
-who like Inkwell but want their notes to stay plain files.
+who like Sedgepad but want their notes to stay plain files.
 README
 
 mkdir -p src

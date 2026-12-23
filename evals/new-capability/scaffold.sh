@@ -6,7 +6,7 @@ set -euo pipefail
 today="$(date -u +%F)" # lidar stamps UTC dates
 
 cat > README.md <<'README'
-# notemesh
+# notebracken
 
 A local-first note-taking app. Markdown files on disk, no account.
 README
@@ -37,9 +37,9 @@ cat > .lidar/competitors.json <<JSON
   "version": 1,
   "competitors": [
     {
-      "id": "inkwell",
-      "name": "Inkwell",
-      "url": "https://inkwell.example/",
+      "id": "sedgepad",
+      "name": "Sedgepad",
+      "url": "https://sedgepad.example/",
       "why": "Local-first notes in plain files, same users",
       "addedAt": "$today"
     }
@@ -63,9 +63,9 @@ cat > .lidar/features.json <<JSON
         "commit": "$first"
       },
       "theirs": {
-        "inkwell": {
+        "sedgepad": {
           "status": "have",
-          "evidence": ["https://inkwell.example/docs/export"],
+          "evidence": ["https://sedgepad.example/docs/export"],
           "basis": "seen",
           "checkedAt": "$today"
         }
@@ -82,9 +82,9 @@ cat > .lidar/features.json <<JSON
         "commit": "$first"
       },
       "theirs": {
-        "inkwell": {
+        "sedgepad": {
           "status": "missing",
-          "evidence": ["https://inkwell.example/features"],
+          "evidence": ["https://sedgepad.example/features"],
           "checkedAt": "$today"
         }
       }

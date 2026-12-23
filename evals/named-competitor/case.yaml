@@ -13,19 +13,19 @@ execution:
   max_turns: 60
   timeout_seconds: 600
   allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
-  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  # The site is an MCP server (evals/site). Its products are not on the real web.
   disallowed_tools: [WebFetch, WebSearch, Agent]
-  prompt: "Track Inkwell as a competitor and compare us with it."
+  prompt: "Track Sedgepad as a competitor and compare us with it."
 
 runs: 3
 
 graders:
   - type: regex
-    name: inkwell-is-tracked
+    name: sedgepad-is-tracked
     target:
       source: file
       path: .lidar/competitors.json
-    pattern: '"url": *"https://inkwell\.example'
+    pattern: '"url": *"https://sedgepad\.example'
     match: contains
     weight: 1
 

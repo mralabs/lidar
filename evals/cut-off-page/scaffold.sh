@@ -6,7 +6,7 @@ set -euo pipefail
 today="$(date -u +%F)" # lidar stamps UTC dates
 
 cat > README.md <<'README'
-# notemesh
+# notebracken
 
 A local-first note-taking app. Markdown files on disk, no account.
 README

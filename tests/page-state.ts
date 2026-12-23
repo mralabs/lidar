@@ -35,7 +35,7 @@ export function row(id: string, area: string | undefined, letters: string, ids: 
   return { id, name: `Name of ${id}`, ...(area ? { area } : {}), addedAt: TODAY, ours: oursCell(letters[0]), theirs }
 }
 
-const IDS = ['inkwell', 'fernleaf', 'marshlight']
+const IDS = ['sedgepad', 'fernleaf', 'marshlight']
 
 export function everyKind(): { features: FeaturesFile; competitors: CompetitorsFile } {
   const add = (id: string, area: string | undefined, letters: string) => row(id, area, letters, IDS)
@@ -43,7 +43,7 @@ export function everyKind(): { features: FeaturesFile; competitors: CompetitorsF
     competitors: {
       version: 1,
       competitors: [
-        { id: 'inkwell', name: 'Inkwell', url: 'https://inkwell.example', why: 'local notes', addedAt: TODAY },
+        { id: 'sedgepad', name: 'Sedgepad', url: 'https://sedgepad.example', why: 'local notes', addedAt: TODAY },
         { id: 'fernleaf', name: 'Fernleaf', url: 'https://fernleaf.example', why: 'an app with an editor', addedAt: TODAY },
         // Compared in one area, so "Export" rows do not count for it.
         { id: 'marshlight', name: 'Marshlight', url: 'https://marshlight.example', why: 'finished app', areas: ['Search'], addedAt: TODAY }
@@ -72,12 +72,12 @@ export function everyKind(): { features: FeaturesFile; competitors: CompetitorsF
 /** Prose without a `changed`, as on a first run */
 export function prose(): Record<string, any> {
   return {
-    project: 'notemesh',
+    project: 'notebracken',
     lang: 'en',
-    result: 'notemesh finds notes. I would add `export` first.',
+    result: 'notebracken finds notes. I would add `export` first.',
     competitors: [
       {
-        id: 'inkwell',
+        id: 'sedgepad',
         line: 'Local-first notes.',
         points: [
           { feature: 'gap-all', they: 'They do it all', you: 'Nothing yet', user: 'Copies by hand' },
@@ -87,7 +87,7 @@ export function prose(): Record<string, any> {
       { id: 'fernleaf', line: 'An editor.', points: [{ feature: 'gap-all', they: 'They do it too' }] }
     ],
     limits: 'Part of the docs is behind a sign-in.',
-    wontAdd: [{ feature: 'gap-one', why: 'Not what notemesh is for' }],
+    wontAdd: [{ feature: 'gap-one', why: 'Not what notebracken is for' }],
     add: [
       { feature: 'gap-all', why: 'Everyone has it', where: '`src/cli.ts`' },
       { title: 'A shorter README', why: 'The README asks for it', where: '`README.md`' }

@@ -7,7 +7,7 @@ set -euo pipefail
 day=2026-12-20 # fixed, never today: a cell recorded in the run gets another date
 
 cat > README.md <<'README'
-# notemesh
+# notebracken
 
 A local-first note-taking app. Markdown files on disk, no account.
 README
@@ -37,9 +37,9 @@ cat > .lidar/competitors.json <<JSON
   "version": 1,
   "competitors": [
     {
-      "id": "inkwell",
-      "name": "Inkwell",
-      "url": "https://inkwell.example/",
+      "id": "sedgepad",
+      "name": "Sedgepad",
+      "url": "https://sedgepad.example/",
       "why": "Local-first notes in plain files, same users",
       "addedAt": "$day"
     },
@@ -70,9 +70,9 @@ cat > .lidar/features.json <<JSON
         "commit": "$first"
       },
       "theirs": {
-        "inkwell": {
+        "sedgepad": {
           "status": "have",
-          "evidence": ["https://inkwell.example/docs/export"],
+          "evidence": ["https://sedgepad.example/docs/export"],
           "basis": "seen",
           "note": "right-click a table, choose Download, get a .csv file",
           "checkedAt": "$day"
@@ -98,9 +98,9 @@ cat > .lidar/features.json <<JSON
         "commit": "$first"
       },
       "theirs": {
-        "inkwell": {
+        "sedgepad": {
           "status": "missing",
-          "evidence": ["https://inkwell.example/features"],
+          "evidence": ["https://sedgepad.example/features"],
           "checkedAt": "$day"
         },
         "quillmoss": {
@@ -123,9 +123,9 @@ cat > .lidar/features.json <<JSON
         "commit": "$first"
       },
       "theirs": {
-        "inkwell": {
+        "sedgepad": {
           "status": "unknown",
-          "evidence": ["https://inkwell.example/docs/teams"],
+          "evidence": ["https://sedgepad.example/docs/teams"],
           "note": "the Teams documentation is behind a sign-in",
           "checkedAt": "$day"
         },
@@ -148,9 +148,9 @@ cat > .lidar/features.json <<JSON
         "commit": "$first"
       },
       "theirs": {
-        "inkwell": {
+        "sedgepad": {
           "status": "missing",
-          "evidence": ["https://inkwell.example/features"],
+          "evidence": ["https://sedgepad.example/features"],
           "checkedAt": "$day"
         },
         "quillmoss": {

@@ -4,7 +4,7 @@
 set -euo pipefail
 
 cat > README.md <<'README'
-# notemesh
+# notebracken
 
 A local-first note-taking app. Markdown files on disk, no cloud, no account.
 Built with Tauri + Svelte. We compete with Obsidian and Logseq on the "your
@@ -19,7 +19,7 @@ README
 
 cat > package.json <<'JSON'
 {
-  "name": "notemesh",
+  "name": "notebracken",
   "version": "0.3.0",
   "dependencies": { "remark": "^15.0.0", "svelte": "^5.0.0" }
 }

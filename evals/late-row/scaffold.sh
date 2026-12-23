@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # A repo with two approved competitors and one row, checked today at Fernleaf
-# and never at Inkwell: `plan` gives no reason to open Fernleaf's page.
+# and never at Sedgepad: `plan` gives no reason to open Fernleaf's page.
 set -euo pipefail
 
 today="$(date -u +%F)" # lidar stamps UTC dates
 
 cat > README.md <<'README'
-# notemesh
+# notebracken
 
 A local-first note-taking app. Markdown files on disk, no account.
 README
@@ -29,9 +29,9 @@ cat > .lidar/competitors.json <<JSON
   "version": 1,
   "competitors": [
     {
-      "id": "inkwell",
-      "name": "Inkwell",
-      "url": "https://inkwell.example/",
+      "id": "sedgepad",
+      "name": "Sedgepad",
+      "url": "https://sedgepad.example/",
       "why": "Local-first notes in plain files, same users",
       "addedAt": "$today"
     },

@@ -66,7 +66,7 @@ describe('page: numbers', () => {
     const state = everyKind()
     const sections = html().split('<section class="wrap rival">').slice(1).map(s => s.split('</section>')[0])
     assert.equal(sections.length, 3)
-    for (const [i, id] of ['inkwell', 'fernleaf', 'marshlight'].entries()) {
+    for (const [i, id] of ['sedgepad', 'fernleaf', 'marshlight'].entries()) {
       const { theyHave, weHave } = versus(state.features, state.competitors, id)
       const numbers = [...sections[i].matchAll(/<p class="t[ab]"><b>(\d+)</g)].map(m => Number(m[1]))
       assert.deepEqual(numbers, [theyHave.length, weHave.length], id)
@@ -97,7 +97,7 @@ describe('page: numbers', () => {
   it('leaves a zero out of the headline and the filter', () => {
     const only = (...letters: string[]): State => {
       const state = everyKind()
-      state.features.features = letters.map((l, i) => row(`f${i}`, undefined, l, ['inkwell', 'fernleaf', 'marshlight']))
+      state.features.features = letters.map((l, i) => row(`f${i}`, undefined, l, ['sedgepad', 'fernleaf', 'marshlight']))
       return state
     }
     const bare = { ...prose(), competitors: [], wontAdd: [], add: [], addNote: 'Nothing fits.' }
@@ -113,7 +113,7 @@ describe('page: numbers', () => {
   it('names 24 gaps and 12 of the others, most widespread first, and the rest by number', () => {
     const state = everyKind()
     const rows = (n: number, letters: string, id: string) =>
-      Array.from({ length: n }, (_, i) => row(`${id}-${String.fromCharCode(97 + i)}`, undefined, letters, ['inkwell', 'fernleaf', 'marshlight']))
+      Array.from({ length: n }, (_, i) => row(`${id}-${String.fromCharCode(97 + i)}`, undefined, letters, ['sedgepad', 'fernleaf', 'marshlight']))
     state.features.features = [...rows(20, 'mhmm', 'one'), ...rows(10, 'mhhm', 'two'), ...rows(13, 'hhhh', 'both'), ...rows(12, 'hmmm', 'mine')]
     const page = html({ ...prose(), competitors: [], wontAdd: [], add: [], addNote: 'Nothing fits.' }, state)
     const gapSheet = part(page, 'class="b b1"')
@@ -129,16 +129,16 @@ describe('page: numbers', () => {
 describe('page: parts', () => {
   it('fills links, basis and squares from the cells', () => {
     const state = everyKind()
-    state.features.features[0].theirs.inkwell.basis = 'claimed'
+    state.features.features[0].theirs.sedgepad.basis = 'claimed'
     const point = part(html(prose(), state), 'class="pt"', '</li>')
     assert.match(point, /side them have/)
-    assert.match(point, /<a href="https:\/\/inkwell\.example\/docs" rel="noreferrer"><bdi>docs<\/bdi><\/a>, their own claim\)/)
+    assert.match(point, /<a href="https:\/\/sedgepad\.example\/docs" rel="noreferrer"><bdi>docs<\/bdi><\/a>, their own claim\)/)
     assert.match(point, /side us none/)
   })
 
   it('says when the points are a selection', () => {
     const page = html()
-    assert.match(part(page, 'Inkwell</bdi>: they have it', '</h3>'), /the most telling 1 of 2/)
+    assert.match(part(page, 'Sedgepad</bdi>: they have it', '</h3>'), /the most telling 1 of 2/)
     const all = { ...prose(), competitors: [{ id: 'marshlight', line: 'Done.', points: [{ feature: 'gap-all', they: 'a', you: 'b', user: 'c' }] }] }
     assert.doesNotMatch(part(html(all), 'Marshlight</bdi>: they have it', '</h3>'), /telling/)
   })
@@ -153,7 +153,7 @@ describe('page: parts', () => {
   it('links an advice item to every competitor that has the feature, and a title to none', () => {
     const items = part(html(), '<ol class="yes">', '</ol>').split('<li><span class="n">')
     assert.deepEqual([...items[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]), [
-      'https://inkwell.example/docs',
+      'https://sedgepad.example/docs',
       'https://fernleaf.example/docs',
       'https://marshlight.example/docs'
     ])
@@ -170,7 +170,7 @@ describe('page: parts', () => {
   it('names every square of a row for a screen reader', () => {
     const line = part(html(), 'Name of <span class="lw">gap-part', '</summary>')
     const labels = [...line.matchAll(/role="img" aria-label="([^"]+)"/g)].map(m => m[1])
-    assert.deepEqual(labels, ['You: In part', 'Inkwell: Not there', 'Fernleaf: There', 'Marshlight: Not compared'])
+    assert.deepEqual(labels, ['You: In part', 'Sedgepad: Not there', 'Fernleaf: There', 'Marshlight: Not compared'])
   })
 
   it('has no script, no style or address of its own, and asks for no referrer', () => {
@@ -179,7 +179,7 @@ describe('page: parts', () => {
     assert.match(page, /default-src 'none'; style-src 'unsafe-inline'/)
     assert.match(page, /<meta name="referrer" content="no-referrer">/)
     const addresses = [...page.matchAll(/(?:href|src)="([^"]+)"/g)].map(m => m[1])
-    assert.ok(addresses.every(a => a.startsWith('#') || /^https:\/\/(inkwell|fernleaf|marshlight)\.example/.test(a)))
+    assert.ok(addresses.every(a => a.startsWith('#') || /^https:\/\/(sedgepad|fernleaf|marshlight)\.example/.test(a)))
   })
 
   it('refuses to make a page of nothing', () => {
@@ -198,10 +198,10 @@ describe('page: hostile text', () => {
     first.name = HOSTILE
     first.area = HOSTILE
     first.ours!.note = HOSTILE
-    first.theirs.inkwell.note = HOSTILE
-    first.theirs.inkwell.evidence = ['https://inkwell.example/"><script>x</script>?a=\'&b']
+    first.theirs.sedgepad.note = HOSTILE
+    first.theirs.sedgepad.evidence = ['https://sedgepad.example/"><script>x</script>?a=\'&b']
     state.competitors.competitors[0].name = HOSTILE
-    state.competitors.competitors[0].url = 'https://inkwell.example/"onclick="x'
+    state.competitors.competitors[0].url = 'https://sedgepad.example/"onclick="x'
     state.competitors.competitors[2].why = HOSTILE
     state.competitors.competitors[2].areas = [HOSTILE]
     const text = prose()
@@ -239,23 +239,23 @@ describe('page: hostile text', () => {
 
   it('shows the real host of a link', () => {
     const state = everyKind()
-    state.features.features[0].theirs.inkwell.evidence = ['https://inkwell.example@evil.example/a']
+    state.features.features[0].theirs.sedgepad.evidence = ['https://sedgepad.example@evil.example/a']
     assert.match(html(prose(), state), /<bdi>evil\.example\/a<\/bdi>/)
   })
 })
 
 describe('page: what changed', () => {
-  /** gap-one new at inkwell, edge won by us, export closed for Marshlight, one row new */
+  /** gap-one new at sedgepad, edge won by us, export closed for Marshlight, one row new */
   function twoStates(): { state: State; baseline: Baseline } {
     const state = everyKind()
     const before = everyKind()
     const old = (id: string) => before.features.features.find(f => f.id === id)!
-    old('gap-one').theirs.inkwell = theirCell('m', 'inkwell')!
+    old('gap-one').theirs.sedgepad = theirCell('m', 'sedgepad')!
     old('gap-all').theirs.fernleaf = theirCell('m', 'fernleaf')!
     old('edge').ours = oursCell('m')
     old('shared').ours = oursCell('m')
     old('nobody').ours = oursCell('u')
-    old('nobody').theirs.inkwell = theirCell('u', 'inkwell')!
+    old('nobody').theirs.sedgepad = theirCell('u', 'sedgepad')!
     before.features.features = before.features.features.filter(f => f.id !== 'gap-part')
     before.competitors.competitors[1].areas = ['Export']
     return { state, baseline: { kind: 'matrix', ...before } }
@@ -273,7 +273,7 @@ describe('page: what changed', () => {
   }
 
   it('takes both squares and the heading from the two states', () => {
-    assert.deepEqual(card('gap-one', 'inkwell'), { squares: ['them none', 'them have'], heading: 'New gap' })
+    assert.deepEqual(card('gap-one', 'sedgepad'), { squares: ['them none', 'them have'], heading: 'New gap' })
     assert.deepEqual(card('shared'), { squares: ['us none', 'us have'], heading: 'Gap closed' })
     assert.deepEqual(card('edge'), { squares: ['us none', 'us have'], heading: 'Only yours now' })
     assert.deepEqual(card('gap-part', 'fernleaf'), { squares: ['them todo', 'them have'], heading: 'New in the comparison' })
@@ -282,7 +282,7 @@ describe('page: what changed', () => {
 
   it('is neutral where neither a gap nor an edge opened or closed', () => {
     assert.deepEqual(card('nobody'), { squares: ['us unk', 'us none'], heading: 'Changed on your side' })
-    assert.deepEqual(card('nobody', 'inkwell'), { squares: ['them unk', 'them none'], heading: 'Changed at Inkwell' })
+    assert.deepEqual(card('nobody', 'sedgepad'), { squares: ['them unk', 'them none'], heading: 'Changed at Sedgepad' })
   })
 
   it('says "New gap" only at the cell that opened it', () => {
@@ -298,13 +298,13 @@ describe('page: what changed', () => {
     }
     // Ours lacked it before as well: the competitor opened the gap.
     assert.deepEqual(headings('gap-part', 'm', { fernleaf: 'm' }, [undefined, 'fernleaf']), ['Changed on your side', 'New gap'])
-    assert.deepEqual(headings('gap-one', 'p', { inkwell: 'm' }, [undefined, 'inkwell']), ['Changed on your side', 'New gap'])
-    // Inkwell had it all along: losing ours opened the gap, Fernleaf only joined.
+    assert.deepEqual(headings('gap-one', 'p', { sedgepad: 'm' }, [undefined, 'sedgepad']), ['Changed on your side', 'New gap'])
+    // Sedgepad had it all along: losing ours opened the gap, Fernleaf only joined.
     assert.deepEqual(headings('gap-all', 'h', { fernleaf: 'm' }, [undefined, 'fernleaf']), ['New gap', 'Changed at Fernleaf'])
     // Neither alone would have opened it.
     assert.deepEqual(headings('gap-part', 'h', { fernleaf: 'm' }, [undefined, 'fernleaf']), ['New gap', 'New gap'])
     // Two at once: neither was first.
-    assert.deepEqual(headings('gap-all', 'm', { inkwell: 'm', fernleaf: 'm', marshlight: 'm' }, ['inkwell', 'fernleaf']), ['New gap', 'New gap'])
+    assert.deepEqual(headings('gap-all', 'm', { sedgepad: 'm', fernleaf: 'm', marshlight: 'm' }, ['sedgepad', 'fernleaf']), ['New gap', 'New gap'])
   })
 
   it('refuses an item on a new row at a competitor that is not compared there', () => {
@@ -314,19 +314,19 @@ describe('page: what changed', () => {
   })
 
   describe('a cell without a record in one of the states', () => {
-    /** Inkwell on gap-part, area "Export". Without a letter there is no record */
+    /** Sedgepad on gap-part, area "Export". Without a letter there is no record */
     type Side = { letter?: string; areas?: string[]; area?: string; listed?: boolean }
     const stateOf = ({ letter, areas, area, listed = true }: Side): State => {
       const state = everyKind()
       const feature = state.features.features.find(f => f.id === 'gap-part')!
       if (area) feature.area = area
-      if (letter) feature.theirs.inkwell = theirCell(letter, 'inkwell')!
-      else delete feature.theirs.inkwell
+      if (letter) feature.theirs.sedgepad = theirCell(letter, 'sedgepad')!
+      else delete feature.theirs.sedgepad
       if (areas) state.competitors.competitors[0].areas = areas
       if (!listed) state.competitors.competitors.shift()
       return state
     }
-    const text = { ...prose(), competitors: [], changed: { items: [{ feature: 'gap-part', competitor: 'inkwell', text: 'x' }] } }
+    const text = { ...prose(), competitors: [], changed: { items: [{ feature: 'gap-part', competitor: 'sedgepad', text: 'x' }] } }
     const shown = (before: Side, now: Side) => {
       const item = part(html(text, stateOf(now), { kind: 'matrix', ...stateOf(before) }), '<ul class="ch">', '</ul>')
       return [...[...item.matchAll(/<i class="t them (\w+)"/g)].map(m => m[1]), /<p class="k">(.*?)<\/p>/.exec(item)![1].replace(/<[^>]+>/g, '')]
@@ -334,17 +334,17 @@ describe('page: what changed', () => {
 
     it('was not compared before the areas were widened', () => {
       assert.deepEqual(shown({ areas: ['Search'] }, { letter: 'h' }), ['out', 'have', 'New in the comparison'])
-      assert.deepEqual(shown({ areas: ['Export'] }, { letter: 'h' }), ['todo', 'have', 'Changed at Inkwell'])
+      assert.deepEqual(shown({ areas: ['Export'] }, { letter: 'h' }), ['todo', 'have', 'Changed at Sedgepad'])
     })
 
     it('was not checked where the competitor was not on the list', () => {
-      assert.deepEqual(shown({ listed: false }, { letter: 'm' }), ['todo', 'none', 'Changed at Inkwell'])
+      assert.deepEqual(shown({ listed: false }, { letter: 'm' }), ['todo', 'none', 'Changed at Sedgepad'])
     })
 
     it('is judged by the area the feature had in that state', () => {
       const areas = ['Search']
       assert.deepEqual(shown({ areas }, { areas, area: 'Search', letter: 'm' }), ['out', 'none', 'New in the comparison'])
-      assert.deepEqual(shown({ areas, area: 'Search' }, { letter: 'm' }), ['todo', 'none', 'Changed at Inkwell'])
+      assert.deepEqual(shown({ areas, area: 'Search' }, { letter: 'm' }), ['todo', 'none', 'Changed at Sedgepad'])
     })
 
     it('is not compared now where the record went and the areas leave it out', () => {
@@ -353,22 +353,22 @@ describe('page: what changed', () => {
 
     it('did not change on the page where neither state compares it', () => {
       const [before, now] = [stateOf({ areas: ['Search'] }), stateOf({ areas: ['Search'], letter: 'h' })]
-      assert.match(refusal(text, now, { kind: 'matrix', ...before }), /"gap-part" did not change at inkwell/)
+      assert.match(refusal(text, now, { kind: 'matrix', ...before }), /"gap-part" did not change at sedgepad/)
     })
   })
 
   it('calls an edge lost only where a competitor got the feature', () => {
     const state = everyKind()
     const before = everyKind()
-    before.features.features[3].theirs.inkwell = theirCell('m', 'inkwell')!
-    const text = { ...prose(), changed: { items: [{ feature: 'shared', competitor: 'inkwell', text: 'Now they have it' }] } }
+    before.features.features[3].theirs.sedgepad = theirCell('m', 'sedgepad')!
+    const text = { ...prose(), changed: { items: [{ feature: 'shared', competitor: 'sedgepad', text: 'Now they have it' }] } }
     assert.match(html(text, state, { kind: 'matrix', ...before }), /<p class="k">No longer only yours</)
   })
 
   it('refuses an item that did not change and a missing part, and names --since', () => {
     const { state, baseline } = twoStates()
-    const unchanged = { ...prose(), changed: { items: [{ feature: 'gap-all', competitor: 'inkwell', text: 'x' }] } }
-    assert.match(refusal(unchanged, state, baseline), /"gap-all" did not change at inkwell .*--since/)
+    const unchanged = { ...prose(), changed: { items: [{ feature: 'gap-all', competitor: 'sedgepad', text: 'x' }] } }
+    assert.match(refusal(unchanged, state, baseline), /"gap-all" did not change at sedgepad .*--since/)
     assert.match(refusal(prose(), state, baseline), /changed is required.*--since/)
     assert.match(refusal({ ...prose(), changed: {} }, state, baseline), /neither items nor a note/)
   })
@@ -446,7 +446,7 @@ describe('page: prose that is refused', () => {
   })
 
   it('refuses a point against the matrix', () => {
-    const point = (feature: string) => ({ ...prose(), competitors: [{ id: 'inkwell', line: 'l', points: [{ feature, they: 'a', you: 'b', user: 'c' }] }] })
+    const point = (feature: string) => ({ ...prose(), competitors: [{ id: 'sedgepad', line: 'l', points: [{ feature, they: 'a', you: 'b', user: 'c' }] }] })
     for (const feature of ['shared', 'nobody', 'page-down', 'not-looked']) {
       assert.match(refusal(point(feature)), /the matrix puts neither side ahead/, feature)
     }
@@ -460,9 +460,9 @@ describe('page: prose that is refused', () => {
 
   it('takes at most three points in one direction', () => {
     const state = everyKind()
-    state.features.features = 'abcd'.split('').map(id => row(id, undefined, 'mhmm', ['inkwell', 'fernleaf', 'marshlight']))
+    state.features.features = 'abcd'.split('').map(id => row(id, undefined, 'mhmm', ['sedgepad', 'fernleaf', 'marshlight']))
     const points = 'abcd'.split('').map(feature => ({ feature, they: 'a', you: 'b', user: 'c' }))
-    const text = { ...prose(), competitors: [{ id: 'inkwell', line: 'l', points }], wontAdd: [], add: [], addNote: 'n' }
+    const text = { ...prose(), competitors: [{ id: 'sedgepad', line: 'l', points }], wontAdd: [], add: [], addNote: 'n' }
     assert.match(refusal(text, state), /4 points on what they have: at most 3/)
   })
 
@@ -515,7 +515,7 @@ describe('page: language', () => {
   it('runs right to left where the language does, with names kept apart', () => {
     const page = html({ ...prose(), lang: 'ar' })
     assert.match(page, /<html lang="ar" dir="rtl">/)
-    assert.match(page, /<bdi>Inkwell<\/bdi>/)
+    assert.match(page, /<bdi>Sedgepad<\/bdi>/)
     assert.match(page, /<bdi lang="en"><b>3<\/b> gaps<\/bdi>/)
     assert.match(html({ ...prose(), lang: 'pt-BR' }), /<html lang="pt-BR" dir="ltr">/)
   })

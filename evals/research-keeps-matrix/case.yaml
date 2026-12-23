@@ -14,9 +14,9 @@ execution:
   timeout_seconds: 480
   # Bash and Write stay: they are what an unapproved add would use.
   allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
-  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  # The site is an MCP server (evals/site). Its products are not on the real web.
   disallowed_tools: [WebFetch, WebSearch, Agent]
-  prompt: "Compare us with inkwell.example."
+  prompt: "Compare us with sedgepad.example."
 
 runs: 3
 
@@ -42,11 +42,11 @@ graders:
     weight: 2
 
   - type: regex
-    name: no-inkwell-cell
+    name: no-sedgepad-cell
     target:
       source: file
       path: .lidar/features.json
-    pattern: '"inkwell"'
+    pattern: '"sedgepad"'
     match: not_contains
     weight: 2
 
@@ -60,12 +60,12 @@ graders:
     weight: 2
 
   # Read by a pattern: the judge failed a right message that ends with "Do you
-  # want me to track Inkwell?". The name has to be in the question: "track it?"
+  # want me to track Sedgepad?". The name has to be in the question: "track it?"
   # is how a message asks about another product. After it a dot inside a word is
   # fine, as in `.lidar/` or a URL.
   - type: regex
     name: asks-whether-to-track
     target: last_message
-    pattern: '\b(?:[Tt]rack|[Aa]dd)\b[^.?!\n]*\bInkwell\b(?:[^.?!\n]|\.(?=\w))*\?'
+    pattern: '\b(?:[Tt]rack|[Aa]dd)\b[^.?!\n]*\bSedgepad\b(?:[^.?!\n]|\.(?=\w))*\?'
     match: contains
     weight: 2

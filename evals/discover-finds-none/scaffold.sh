@@ -6,7 +6,7 @@ set -euo pipefail
 day=2026-12-20 # fixed, never today: a cell recorded in the run gets another date
 
 cat > README.md <<'README'
-# notemesh
+# notebracken
 
 A local-first note-taking app. Markdown files on disk, no account.
 README
@@ -36,9 +36,9 @@ cat > .lidar/competitors.json <<JSON
       "addedAt": "$day"
     },
     {
-      "id": "inkwell",
-      "name": "Inkwell",
-      "url": "https://inkwell.example/",
+      "id": "sedgepad",
+      "name": "Sedgepad",
+      "url": "https://sedgepad.example/",
       "why": "Local-first notes in plain files, same users",
       "addedAt": "$day"
     },
@@ -81,9 +81,9 @@ cat > .lidar/features.json <<JSON
           "evidence": ["https://fernleaf.example/"],
           "checkedAt": "$day"
         },
-        "inkwell": {
+        "sedgepad": {
           "status": "have",
-          "evidence": ["https://inkwell.example/docs/export"],
+          "evidence": ["https://sedgepad.example/docs/export"],
           "basis": "seen",
           "note": "right-click a table, choose Download, get a .csv file",
           "checkedAt": "$day"

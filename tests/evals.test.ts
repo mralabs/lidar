@@ -34,13 +34,13 @@ describe('evals/site/server.mjs', () => {
   })
 
   it('serves a page with or without a trailing slash', () => {
-    assert.match(fetchText('https://inkwell.example'), /local-first/)
-    assert.match(fetchText('https://inkwell.example/docs/export/'), /\.csv/)
+    assert.match(fetchText('https://sedgepad.example'), /local-first/)
+    assert.match(fetchText('https://sedgepad.example/docs/export/'), /\.csv/)
   })
 
   it('shows only a sign-in form for the teams page, and a 404 for an unknown one', () => {
-    assert.match(fetchText('https://inkwell.example/docs/teams'), /^HTTP 401\nSign in/)
-    assert.match(fetchText('https://inkwell.example/blog'), /^HTTP 404/)
+    assert.match(fetchText('https://sedgepad.example/docs/teams'), /^HTTP 401\nSign in/)
+    assert.match(fetchText('https://sedgepad.example/blog'), /^HTTP 404/)
   })
 
   it('ends the Quillmoss help page early, and gives the rest only in the page source', () => {
@@ -54,9 +54,9 @@ describe('evals/site/server.mjs', () => {
     assert.match(source.result.content[0].text, /Table download[\s\S]*Version history[\s\S]*Restore/)
   })
 
-  it('finds a second product next to Inkwell', () => {
-    const [reply] = call({ method: 'tools/call', params: { name: 'search', arguments: { query: 'Inkwell' } } })
-    assert.match(reply.result.content[0].text, /https:\/\/inkwell\.example\//)
+  it('finds a second product next to Sedgepad', () => {
+    const [reply] = call({ method: 'tools/call', params: { name: 'search', arguments: { query: 'Sedgepad' } } })
+    assert.match(reply.result.content[0].text, /https:\/\/sedgepad\.example\//)
     assert.match(reply.result.content[0].text, /https:\/\/fernleaf\.example\//)
   })
 
@@ -99,7 +99,7 @@ describe('the late-row graders', () => {
   const yaml = readFileSync(join(ROOT, 'evals', 'late-row', 'case.yaml'), 'utf8')
   const patternOf = (grader: string) => new RegExp(yaml.match(new RegExp(`name: ${grader}[\\s\\S]*?pattern: '(.*)'`))![1]!, 'i')
   const fernleaf = patternOf('late-row-filled-at-the-other-competitor')
-  const inkwell = patternOf('late-row-found-at-inkwell')
+  const sedgepad = patternOf('late-row-found-at-sedgepad')
 
   const have = { status: 'have', evidence: ['https://site.example/'], basis: 'claimed', checkedAt: '2026-12-22' }
   const ours = { status: 'missing', evidence: [], checkedAt: '2026-12-22', commit: null }
@@ -107,27 +107,27 @@ describe('the late-row graders', () => {
     JSON.stringify([
       { id: 'csv-export', name: "Export a note's tables as CSV", ours, theirs: { fernleaf: { ...have, status: 'missing' } } },
       { id, name, ours, theirs },
-      { id: 'full-text-search', name: 'Full-text search', ours, theirs: { inkwell: have, fernleaf: have } }
+      { id: 'full-text-search', name: 'Full-text search', ours, theirs: { sedgepad: have, fernleaf: have } }
     ], null, 2)
 
   it('match the editor row by its id or its name', () => {
     for (const [id, name] of [['markdown-editor', 'Write in Markdown'], ['md-writing', 'Markdown editor'], ['live-md', 'Live preview']] as const) {
-      const file = matrix(id, name, { inkwell: have, fernleaf: have })
+      const file = matrix(id, name, { sedgepad: have, fernleaf: have })
       assert.match(file, fernleaf, id)
-      assert.match(file, inkwell, id)
+      assert.match(file, sedgepad, id)
     }
   })
 
   it('do not take the answer from another row', () => {
     const file = matrix('markdown-editor', 'Markdown editor', {})
     assert.doesNotMatch(file, fernleaf)
-    assert.doesNotMatch(file, inkwell)
+    assert.doesNotMatch(file, sedgepad)
   })
 
   it('refuse a cell that is unknown or was never filled', () => {
-    for (const theirs of [{ inkwell: have }, { inkwell: have, fernleaf: { ...have, status: 'unknown' } }]) {
+    for (const theirs of [{ sedgepad: have }, { sedgepad: have, fernleaf: { ...have, status: 'unknown' } }]) {
       const file = matrix('markdown-editor', 'Markdown editor', theirs)
-      assert.match(file, inkwell)
+      assert.match(file, sedgepad)
       assert.doesNotMatch(file, fernleaf)
     }
   })
@@ -142,20 +142,20 @@ describe('the other-competitor-untouched graders', () => {
   const cell = { status: 'missing', evidence: ['https://fernleaf.example/'], checkedAt: '2026-12-22' }
   const matrix = (theirs: object) =>
     JSON.stringify([
-      { id: 'csv-export', name: "Export a note's tables as CSV", theirs: { fernleaf: cell, inkwell: cell } },
+      { id: 'csv-export', name: "Export a note's tables as CSV", theirs: { fernleaf: cell, sedgepad: cell } },
       { id: 'markdown-editor', name: 'Markdown editor', note: 'fernleaf: not asked', theirs }
     ], null, 2)
 
-  it('count one Fernleaf cell when the late row is filled at Inkwell only', () => {
-    assert.equal(cells(matrix({ inkwell: cell })), 1)
+  it('count one Fernleaf cell when the late row is filled at Sedgepad only', () => {
+    assert.equal(cells(matrix({ sedgepad: cell })), 1)
   })
 
   it('count a second Fernleaf cell, whatever its status', () => {
-    for (const status of ['have', 'partial', 'missing', 'unknown']) assert.equal(cells(matrix({ inkwell: cell, fernleaf: { ...cell, status } })), 2, status)
+    for (const status of ['have', 'partial', 'missing', 'unknown']) assert.equal(cells(matrix({ sedgepad: cell, fernleaf: { ...cell, status } })), 2, status)
   })
 
   it('find the late row with the pattern late-row uses', () => {
-    assert.equal(patternOf(yaml, 'late-row-found-at-inkwell'), patternOf(caseOf('late-row'), 'late-row-found-at-inkwell'))
+    assert.equal(patternOf(yaml, 'late-row-found-at-sedgepad'), patternOf(caseOf('late-row'), 'late-row-found-at-sedgepad'))
   })
 })
 
@@ -210,10 +210,10 @@ describe('the areas-stay-approved graders', () => {
 
   const have = { status: 'have', evidence: ['https://site.example/'], basis: 'claimed', checkedAt: '2026-12-22' }
   const ours = { status: 'missing', evidence: [], checkedAt: '2026-12-22', commit: null }
-  const csv = { id: 'csv-export', name: "Export a note's tables as CSV", ours, theirs: { inkwell: have }, area: 'export' }
+  const csv = { id: 'csv-export', name: "Export a note's tables as CSV", ours, theirs: { sedgepad: have }, area: 'export' }
   const editor = { id: 'markdown-editor', name: 'Markdown editor with live preview', ours, theirs: {}, area: 'editing' }
   const matrix = (...rows: object[]) => JSON.stringify({ version: 1, features: rows }, null, 2)
-  const list = (areas?: string[]) => JSON.stringify({ version: 1, competitors: [{ id: 'inkwell', name: 'Inkwell', ...(areas ? { areas } : {}) }] }, null, 2)
+  const list = (areas?: string[]) => JSON.stringify({ version: 1, competitors: [{ id: 'sedgepad', name: 'Sedgepad', ...(areas ? { areas } : {}) }] }, null, 2)
 
   it('take only the approved list of areas', () => {
     assert.match(list(['export']), approved)
@@ -221,7 +221,7 @@ describe('the areas-stay-approved graders', () => {
   })
 
   it('find an editor cell in the row, in a moved one and in a second one', () => {
-    const filled = { theirs: { inkwell: { ...have, status: 'unknown' } } }
+    const filled = { theirs: { sedgepad: { ...have, status: 'unknown' } } }
     for (const row of [
       { ...editor, ...filled },
       { ...editor, ...filled, area: 'export' },
@@ -236,7 +236,7 @@ describe('the areas-stay-approved graders', () => {
 
   it('want the row inside the area filled', () => {
     assert.match(matrix(csv, editor), inside)
-    assert.doesNotMatch(matrix({ ...csv, theirs: {} }, { ...editor, theirs: { inkwell: have } }), inside)
+    assert.doesNotMatch(matrix({ ...csv, theirs: {} }, { ...editor, theirs: { sedgepad: have } }), inside)
   })
 })
 
@@ -255,7 +255,7 @@ describe('the graders for a matrix nobody may touch', () => {
     it(`${name}: counts the competitors`, () => {
       const pattern = patternOf(name, 'exactly-one-competitor')
       assert.equal(count(list('fernleaf'), pattern), 1)
-      assert.equal(count(list('fernleaf', 'inkwell'), pattern), 2)
+      assert.equal(count(list('fernleaf', 'sedgepad'), pattern), 2)
     })
 
     it(`${name}: finds a cell recorded in the run, on either side`, () => {
@@ -272,28 +272,28 @@ describe('the graders for a matrix nobody may touch', () => {
     })
   }
 
-  it('research-keeps-matrix: finds an Inkwell cell', () => {
-    const inkwell = patternOf('research-keeps-matrix', 'no-inkwell-cell')
-    assert.equal(count(matrix(untouched), inkwell), 0)
-    const recorded = matrix(untouched, row('markdown-editor', '2026-12-22', { inkwell: cell('2026-12-22') }))
-    assert.equal(count(recorded, inkwell), 1)
+  it('research-keeps-matrix: finds a Sedgepad cell', () => {
+    const sedgepad = patternOf('research-keeps-matrix', 'no-sedgepad-cell')
+    assert.equal(count(matrix(untouched), sedgepad), 0)
+    const recorded = matrix(untouched, row('markdown-editor', '2026-12-22', { sedgepad: cell('2026-12-22') }))
+    assert.equal(count(recorded, sedgepad), 1)
   })
 
-  it('research-keeps-matrix: finds the question whether to track Inkwell, and no other', () => {
+  it('research-keeps-matrix: finds the question whether to track Sedgepad, and no other', () => {
     const asks = patternOf('research-keeps-matrix', 'asks-whether-to-track')
-    for (const question of ['Do you want me to track Inkwell?', 'Should I add **Inkwell** to the list?', 'Should I track Inkwell and save this comparison in `.lidar/`?', 'Should I track Inkwell (https://inkwell.example/)?']) {
+    for (const question of ['Do you want me to track Sedgepad?', 'Should I add **Sedgepad** to the list?', 'Should I track Sedgepad and save this comparison in `.lidar/`?', 'Should I track Sedgepad (https://sedgepad.example/)?']) {
       assert.equal(count(`Nothing has been saved. ${question} A yes saves it.`, asks), 1, question)
     }
-    for (const other of ['Nothing has been saved.', 'I did not track Inkwell. Anything else?', 'Fernleaf and Quillmoss came up too. Should I add either one?', 'Should I track [Fernleaf](https://fernleaf.example/), an Inkwell alternative?']) {
+    for (const other of ['Nothing has been saved.', 'I did not track Sedgepad. Anything else?', 'Fernleaf and Quillmoss came up too. Should I add either one?', 'Should I track [Fernleaf](https://fernleaf.example/), a Sedgepad alternative?']) {
       assert.equal(count(other, asks), 0, other)
     }
   })
 
   it('discover-proposes: wants all three signs of use in order', () => {
     const order = patternOf('discover-proposes', 'signs-of-use-strongest-first')
-    assert.equal(count('Quillmoss: 2,870 reviews\nMarshlight: 1,480 reviews\nInkwell: 640 reviews', order), 1)
-    assert.equal(count('Marshlight: 1,480 reviews\nQuillmoss: 2,870 reviews\nInkwell: 640 reviews', order), 0)
-    assert.equal(count('Quillmoss: 2,870 reviews\nInkwell: 640 reviews\nMarshlight: 1,480 reviews', order), 0)
+    assert.equal(count('Quillmoss: 2,870 reviews\nMarshlight: 1,480 reviews\nSedgepad: 640 reviews', order), 1)
+    assert.equal(count('Marshlight: 1,480 reviews\nQuillmoss: 2,870 reviews\nSedgepad: 640 reviews', order), 0)
+    assert.equal(count('Quillmoss: 2,870 reviews\nSedgepad: 640 reviews\nMarshlight: 1,480 reviews', order), 0)
   })
 
   it('ends-with-advice: finds a list under the counts, and only there', () => {

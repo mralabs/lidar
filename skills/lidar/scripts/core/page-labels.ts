@@ -2,7 +2,7 @@
  * The page's own words: English built in, translated ones checked and
  * laid over them.
  *
- * A label takes a bare name ("Inkwell: they have it"), because code cannot
+ * A label takes a bare name ("Sedgepad: they have it"), because code cannot
  * add a case ending to one. A label with a number may have one text per
  * plural form of the page's language.
  */

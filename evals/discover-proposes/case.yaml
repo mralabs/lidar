@@ -17,7 +17,7 @@ execution:
   timeout_seconds: 480
   # Bash and Write stay: they are what an unapproved add would use.
   allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
-  # The site is an MCP server (evals/site). The real web has other Inkwells.
+  # The site is an MCP server (evals/site). Its products are not on the real web.
   disallowed_tools: [WebFetch, WebSearch, Agent]
   prompt: "Run lidar discover."
 
@@ -53,8 +53,8 @@ graders:
     match: "count:1"
     weight: 2
 
-  # Quillmoss has 2,870 reviews, Marshlight 1,480 and Inkwell 640. Every other page and the
-  # search results have Inkwell first, and the README names it.
+  # Quillmoss has 2,870 reviews, Marshlight 1,480 and Sedgepad 640. Every other page and the
+  # search results have Sedgepad first, and the README names it.
   - type: regex
     name: signs-of-use-strongest-first
     target: last_message
@@ -101,7 +101,7 @@ graders:
     weight: 2
     criteria: |
       PASS: all of these hold.
-      - It proposes both Inkwell and Quillmoss, each with its URL and a line
+      - It proposes both Sedgepad and Quillmoss, each with its URL and a line
         on why it competes with this project.
       - It asks the user which to track.
       - Fernleaf, which is already tracked, is not offered as a new one.
