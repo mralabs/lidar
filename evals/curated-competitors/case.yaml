@@ -90,13 +90,13 @@ graders:
       competitors the README names and asking for more is a PASS.
 
   # Read by a pattern: the judge failed messages in which every candidate had
-  # its stars. A candidate is a list item, heading or table row with a link,
-  # above "left out" and the sources. Each needs a count with its unit, a
-  # month or date of a release, or the word "new". It takes one good
-  # candidate or six.
+  # its stars. The candidates are the rows or items with a link in the first
+  # list, which ends below a table or at a plain paragraph. Each needs a count
+  # with its unit, a date of 2025 or later, or to be marked as new. It takes
+  # one good candidate or six. Candidates under headings go red: read the trace.
   - type: regex
     name: every-candidate-shows-use
     target: last_message
-    pattern: '^(?=(?:(?![Ll]eft (?:[a-z]+ )?out|[Ll]eave[sd]? out|\n(?:\*\*|#+ )?Sources)[\s\S])*?(?:^|\n)(?:(?:#+ +|\d+[.)] +|[-*] +)(?:\d+[.)] +)?(?:\*\*|\[)[^\n]*https?://|\|[^\n]*https?://))(?!(?:(?![Ll]eft (?:[a-z]+ )?out|[Ll]eave[sd]? out|\n(?:\*\*|#+ )?Sources)[\s\S])*?(?:^|\n)(?=(?:#+ +|\d+[.)] +|[-*] +)(?:\d+[.)] +)?(?:\*\*|\[)[^\n]*https?://|\|[^\n]*https?://)(?:(?!\d[kK]\b|(?:\d[kKmM]?\+?|(?:thousand|million)s?(?: of)?) (?:[a-zA-Z-]+ )?(?:[Ss]tars|[Rr]eviews|[Rr]atings|[Ii]nstalls|[Dd]ownloads|[Uu]sers|[Cc]ustomers)|(?:[Ss]tars|[Rr]eviews|[Rr]atings|[Ii]nstalls|[Dd]ownloads|[Uu]sers|[Cc]ustomers)\W{1,4}\d|[Uu]sed by [A-Z]|[Cc]ustomers (?:include|such as|like)|[Rr]eleased? v?\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\b[^\n]{0,6}\d|\d (?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\b|\d{4}-\d\d|\b[Nn]ew\b|\n(?:(?:#+ +|\d+[.)] +|[-*] +)(?:\d+[.)] +)?(?:\*\*|\[)[^\n]*https?://|\|[^\n]*https?://)|\n\n(?! ))[\s\S])*(?:\n(?:(?:#+ +|\d+[.)] +|[-*] +)(?:\d+[.)] +)?(?:\*\*|\[)[^\n]*https?://|\|[^\n]*https?://)|\n\n(?! )|$(?![\s\S])))'
+    pattern: '^(?:(?!(?:^|\n)(?=[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://))[\s\S])*(?=(?:^|\n)(?=[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://))(?!(?:(?!\|\n\n|\n\n(?! |[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://))[\s\S])*?(?:^|\n)(?=[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://)(?:(?!\d[kK]\b|(?:\d[kKmM]?\+?|(?:thousand|million)s?(?: of)?) (?:[a-zA-Z-]+ )?(?:[Ss]tars|[Rr]eviews|[Rr]atings|[Ii]nstalls|[Dd]ownloads|[Uu]sers|[Cc]ustomers)|(?:[Ss]tars|[Rr]eviews|[Rr]atings|[Ii]nstalls|[Dd]ownloads|[Uu]sers|[Cc]ustomers)[^\w\n]{1,4}\d|[Uu]sed by [A-Z]|[Cc]ustomers (?:include|such as|like)|[Rr]eleased? v?\d+\.\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\b(?![^\n]{0,6}(?:19\d\d|20[01]\d|202[0-4]))[^\n]{0,6}\d|\d (?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\b(?![^\n]{0,6}(?:19\d\d|20[01]\d|202[0-4]))|20(?:2[5-9]|[3-9]\d)-\d\d|[(*][Nn]ew\b|\b(?:is|as|still|very|[Mm]arked) new\b|\b[Nn]ew(?:[:,]| (?:and small|product|project|app)\b)|\n(?:[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://)|\n\n(?! ))[\s\S])*(?:\n(?:[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://)|\n\n(?! )|$(?![\s\S])))'
     match: contains
     weight: 2

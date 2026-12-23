@@ -704,11 +704,13 @@ more condition in `proposes-and-asks` it made the judge fail a right proposal,
 and as a criterion of its own it failed another one, in which all six candidates
 had their stars. `every-candidate-shows-use` is a pattern now. Its first version
 wanted digits and failed a right proposal that said "about one million users".
-The one that stayed is right on the nine kept proposals written with the rule,
-on the 41 from before it, on three from a broken copy and on fifteen hand-made
-ones. With it the case passed three fresh runs at 1.00, and 0.78 with the rule
-turned around. It checks that a sign is there, not that it is true or that its
-link is right.
+The review then found that it took "the same users." before the next list number
+for a count, and "a new note" for the mark; and a fresh run went red on notes
+with links below the table, read as candidates. The one that stayed looks at the
+first list only. It is right on fifteen kept proposals written with the rule, on
+the 41 from before it, on five from a broken copy and on 32 hand-made ones, and
+the case then passed three fresh runs at 1.00, with 0.78 for the broken copy. It
+checks that a sign is there, not that it is true or that its link is right.
 
 ## Deliberately not built
 

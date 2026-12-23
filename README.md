@@ -96,8 +96,8 @@ In the repo you want analysed:
 - `/lidar discover`: proposes competitors you do not track yet. You pick.
 
 A proposal can be short. A product with no sign of use, or without a release
-for about a year, is named with the reason but not proposed. You can still ask
-for it.
+for about a year, is named with the reason but not proposed, unless other
+evidence shows that people use it. You can still ask for it.
 
 In Codex, type `$lidar` instead of `/lidar`. In any agent, asking "what are
 we missing compared to our competitors?" should start it too.
