@@ -608,7 +608,9 @@ The matrix held the facts for concrete ones; the report did not use them.
 - **A page the user adds does not change the kind of run.** "Read this article
   too" is still a plain run, so the pointer to `discover` stays. What the page
   did not show is a limit of the reading. A product met on it is one question
-  above Next, with all there is to say about it, and gets no section.
+  above Next, with all there is to say about it, and gets no section. No page is
+  opened and nothing is searched for that question: that is what `discover` is for.
+  Left out of the text once, the agent opened the product's site in every run.
 - **A failed `diff` does not hide what this run saw itself.** Told to say at most
   that what changed is unknown, one report of three left out a gap that its own
   reading had just closed. That one is told all the same.

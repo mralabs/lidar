@@ -115,7 +115,8 @@ What they do not prove:
   changes, and look at a long report in a narrow terminal. Run it with "Run
   lidar." and with a page to read added to that. Read by hand what no pattern
   reads: the length of the Result, which limits stand under the counts, and
-  that a page the user gave or an untracked product gets no section.
+  that a page the user gave or an untracked product gets no section. Look in the
+  trace too: no page of an untracked product may be opened.
 - **Where a claim in a proposal comes from.** No grader compares it with the
   pages that were opened. After a change to that rule, read the messages of
   `curated-competitors` next to their traces.

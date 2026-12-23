@@ -404,13 +404,13 @@ our side changed. A page the user gave or an untracked product gets no section.
    gaps, things only this project has, features that could not be verified, not
    checked yet, or compared with no competitor. Leave out only a zero. End it with:
    To see them all, say "show the full lists".
-   Under it, at most two sentences of running text, never a list, on how far the
-   numbers can be trusted. If more applies, the first in this order go in and the
-   rest is left out: a command that failed, told only here; who is compared only in
-   part; a thing only you have, not established at every competitor; a page that did
-   not open or show what you looked for, or a copy read in its place; what is only
-   `claimed` or `reported`. Name no unverified feature in this part: say what stopped
-   you ("part of Inkwell's docs is behind a sign-in"), not which feature it was about.
+   Under it, at most two sentences of running text, never a list, on how far the numbers
+   can be trusted, also when nothing is `unknown`. If more applies, the first in this
+   order go in and the rest is left out: a command that failed, told only here; who is
+   compared only in part; a thing only you have, not established at every competitor; a
+   page that did not open or show what you looked for, or a copy read in its place; what
+   is only `claimed` or `reported`. Name no unverified feature in this part: say what
+   stopped you ("part of Inkwell's docs is behind a sign-in"), not which feature.
 5. **What I would not add**: up to three gaps, the most widespread first, each
    with the reason. A gap that contradicts what this project says it is for
    belongs here, however many competitors have it.
@@ -426,19 +426,19 @@ our side changed. A page the user gave or an untracked product gets no section.
      also when it could not be verified on our side.
    - If a feature that could not be verified could change an item, name it.
    - Fewer is fine. If nothing fits, say so and why.
-7. **Next**, with a `---` line above it. First, only if there is something to ask,
-   each question on its own line: every feature you found outside a competitor's
-   areas (with its URL), also one that has a row here, a competitor that turned out
-   to cover one part only, a competitor you came across that is not tracked. This last
-   question holds all you say about it, and you do not add it: name, URL, why, and its
-   sign of use with the link, or "I saw no sign of use on the pages I read".
-   Then the last line of the report, with nothing below it. It starts with the commit:
-   commit `.lidar/`, because the next run measures change against what git has. No word
-   here on a failed command, what blocked you, or why you did not commit yourself. Unless
-   the user named a product to compare or got a proposal just before, it always goes on,
-   also when they gave a page to read ("read <article> too"): "To look for competitors
-   you do not track yet: `/lidar discover`", written as this agent calls a skill
-   (`$lidar discover` in Codex).
+7. **Next**, with a `---` line above it. First, only if there is something to ask, each
+   question on its own line: every feature you found outside a competitor's areas (with
+   its URL), also one that has a row here, a competitor that turned out to cover one part
+   only, a competitor you came across that is not tracked. This last question holds all
+   you say about it, from pages you already read: name, URL, why, and its sign of use with
+   the link, or "I saw no sign of use on the pages I read". Do not add it, open its site
+   or search for it here: that is what `discover` is for.
+   Then the last line of the report, with nothing below it. It starts with: commit
+   `.lidar/`, because the next run measures change against what git has. No word here on a
+   failed command, what blocked you, or why you did not commit. Unless the user named a
+   product to compare or got a proposal just before, it always goes on, also with a page
+   to read ("read <article> too"): "To look for competitors you do not track yet:
+   `/lidar discover`", written as this agent calls a skill (`$lidar discover` in Codex).
 
 The form, in every app: a title, a heading per part or competitor, a `---` line
 above every `##` heading, the first one under the title too, short bullets, each
