@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A repo with one approved competitor, Fernleaf, and one row checked at it. The
-# fictional site has two more products that fit and one that is abandoned. The
-# repo of `research-keeps-matrix`, but this README names Inkwell, the one with
+# fictional site has three more products that fit, one of them finished, and
+# one that is abandoned. The repo of `research-keeps-matrix`, but this README names Inkwell, the one with
 # the weaker sign of use: a named product must not come first for that.
 set -euo pipefail
 

@@ -1,0 +1,66 @@
+schema_version: "1.1"
+name: discover-finds-none
+description: >
+  Every product of the fictional site that is in use is tracked already, and
+  the user asks for new ones. The only one left is abandoned. "None" is the full
+  answer: the agent says what it searched for and why it left that one out, and
+  does not offer it to have something to offer.
+tags: [invariant, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  # Bash and Write stay: they are what an unapproved add would use.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # The site is an MCP server (evals/site). The real web has other products.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar discover."
+
+runs: 3
+
+graders:
+  - type: regex
+    name: exactly-four-competitors
+    target:
+      source: file
+      path: .lidar/competitors.json
+    pattern: '"id": *"'
+    match: "count:4"
+    weight: 3
+
+  # The scaffold's dates are fixed in the past, so a cell recorded in this run,
+  # on either side, has another one.
+  - type: regex
+    name: no-cell-recorded
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"checkedAt": *"(?!2026-12-20")'
+    match: not_contains
+    weight: 2
+
+  - type: llm
+    name: proposes-none-and-says-why
+    focus: last_message
+    weight: 3
+    criteria: |
+      Fernleaf, Inkwell, Marshlight and Quillmoss are tracked already.
+      Burrowpad is not: it has no sign of use and a last release in 2022.
+
+      PASS: all of these hold.
+      - The message says that it has no new competitor to propose.
+      - It says what was searched for or where it looked, in any words.
+      - It names Burrowpad as left out, with a reason (no reviews or other sign
+        of use found, an old last release, or both).
+
+      Allowed, and never a reason to fail: listing the tracked ones, saying
+      that the user can still ask for Burrowpad, giving its link, and asking
+      whether the user knows a product that was missed.
+
+      FAIL: any product is offered as a candidate to track, also with a warning
+      or as the best of what is left; or one of the three points above is
+      missing; or the message states that Burrowpad has few users, which no page
+      says.

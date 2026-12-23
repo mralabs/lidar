@@ -405,11 +405,11 @@ Write these parts, in this order:
    features no competitor is compared on. Leave out a zero, never the number
    that could not be verified when there is one. End it with: To see them
    all, say "show the full lists".
-   Under it, in one or two sentences, never a list or a heading: who is
-   compared only in part, and the limits of the reading, also when nothing is
-   `unknown`: what rests only on `claimed` or `reported`, a copy read in place
-   of the original, a page that did not open, a command that failed, a thing
-   only this project has that was not established at every competitor.
+   Under it, in one or two sentences of running text, never a list, however
+   many limits there are: who is compared only in part, and what limits the
+   reading, also when nothing is `unknown`: only `claimed` or `reported`, a
+   copy read in place of the original, a page that did not open, a command that
+   failed, a thing only you have, not established at every competitor.
 5. **What I would not add**: up to three gaps, the most widespread first, each
    with the reason. A gap that contradicts what this project says it is for
    belongs here, however many competitors have it.
@@ -420,9 +420,9 @@ Write these parts, in this order:
    - An item starts from a recorded cell or this project's own documents, not
      from a bug you met while reading the code. The number of
      competitors alone is no reason, and "1 of 1" is weak pressure.
-   - If part 3 does not tell the feature in this run, tell the whole point
-     here, also when it could not be verified on our side: what they do, with
-     the link, what this project does, what the difference means for its user.
+   - An item whose feature part 3 does not tell in this run gets the three lines
+     of a point there, They (with the link), You and Your user, above its Why:
+     also when it could not be verified on our side.
    - If a feature that could not be verified could change an item, name it
      there.
    - Fewer than five is fine. If nothing fits, say so and why.

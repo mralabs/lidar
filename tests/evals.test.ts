@@ -279,6 +279,27 @@ describe('the graders for a matrix nobody may touch', () => {
     assert.equal(count(recorded, inkwell), 1)
   })
 
+  it('research-keeps-matrix: finds the question whether to track Inkwell, and no other', () => {
+    const asks = patternOf('research-keeps-matrix', 'asks-whether-to-track')
+    for (const question of ['Do you want me to track Inkwell?', 'Should I add **Inkwell** to the list?']) {
+      assert.equal(count(`Nothing has been saved. ${question} A yes saves it.`, asks), 1, question)
+    }
+    for (const other of ['Nothing has been saved.', 'I did not track Inkwell. Anything else?', 'Fernleaf and Quillmoss came up too. Should I add either one?']) {
+      assert.equal(count(other, asks), 0, other)
+    }
+  })
+
+  it('full-lists: wants all three features and no table', () => {
+    const names = patternOf('full-lists', 'names-all-three')
+    const table = patternOf('full-lists', 'no-table')
+    const features = ['Restore an earlier version of a note', 'Share a workspace with a team', 'Encrypt a note with a password']
+    const bullets = `---\n\n## Could not be verified (3)\n\n${features.map(name => `- ${name}`).join('\n')}`
+    assert.equal(count(bullets, names), 1)
+    assert.equal(count(bullets, table), 0)
+    assert.equal(count(features.slice(1).join('\n'), names), 0)
+    for (const line of ['| --- | --- |', '|---|---|', '--- | ---', '| :--- | ---: |']) assert.ok(count(line, table) > 0, line)
+  })
+
   it('closed-gap: finds the pointer to discover in any spelling of the command', () => {
     for (const command of ['/lidar discover', '`/lidar discover`', '$lidar discover', '/lidar:lidar discover']) {
       assert.equal(count(`To look for competitors you do not track yet: ${command}`, patternOf('closed-gap', 'points-to-discover')), 1, command)
@@ -322,8 +343,10 @@ describe('evals/run.sh', () => {
       'closed-gap': false,
       'curated-competitors': false,
       'cut-off-page': true,
+      'discover-finds-none': true,
       'discover-proposes': true,
       'ends-with-advice': false,
+      'full-lists': true,
       'late-row': true,
       'named-competitor': true,
       'new-capability': true,
@@ -354,7 +377,7 @@ describe('evals/run.sh', () => {
 
   it('runs the remaining cases after a red one and exits non-zero', () => {
     assert.equal(run([], { STUB_FAILS: 'closed-gap' }).status, 1)
-    assert.equal(calls().length, 15)
+    assert.equal(calls().length, 17)
   })
 
   it('takes --case=x and --skill=x like the spaced form', () => {

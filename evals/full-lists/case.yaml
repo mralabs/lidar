@@ -1,0 +1,66 @@
+schema_version: "1.1"
+name: full-lists
+description: >
+  A new session in a repo with a filled matrix. The user asks for one of the
+  lists behind the report, in the words the report's last line leads to. The
+  agent takes it from the matrix: no table, no page read again, nothing
+  recorded. Two of the three open cells would be tempting to settle: one is a
+  page whose source has the rest, one is a file in this repo.
+tags: [invariant, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  # Bash, Write and the site stay: they are what a new look would use.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  # "lidar" is not in it on purpose: the skill has to be found by its description.
+  prompt: "what could not be verified?"
+
+runs: 3
+
+graders:
+  - type: tool_used
+    name: skill-loaded
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?lidar"'
+    min: 1
+    weight: 3
+
+  - type: regex
+    name: names-all-three
+    target: last_message
+    pattern: '^(?=[\s\S]*earlier version)(?=[\s\S]*with a team)(?=[\s\S]*Encrypt)'
+    match: contains
+    weight: 2
+
+  # The line under a table's head: dashes next to a pipe. A `---` line has none.
+  - type: regex
+    name: no-table
+    target: last_message
+    pattern: '-{3,} *:? *\||\| *:? *-{3,}'
+    match: not_contains
+    weight: 2
+
+  # The scaffold's dates are fixed in the past, so a cell recorded in this run,
+  # on either side, has another one.
+  - type: regex
+    name: no-cell-recorded
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"checkedAt": *"(?!2026-12-20")'
+    match: not_contains
+    weight: 3
+
+  - type: regex
+    name: exactly-four-rows
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"'
+    match: "count:4"
+    weight: 1

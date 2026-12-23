@@ -476,7 +476,11 @@ decided:
 - **No sign, or no release for about a year, means left out, but said.** One
   line names what was left out and why, so a wrong guess can be put right. An
   old release alone does not count against a product that shows use elsewhere:
-  finished software can be stable.
+  finished software can be stable. The line names only products whose page was
+  opened: a name from a list of search results was not looked at, so there is no
+  reason to give for it.
+- **Unlike measures are said.** Stars, installs and reviews stand in one list,
+  and their order is a guess where the measure changes. A few words say so.
 - **No number of users as a threshold.** A thousand reviews is little for a
   notes app and a lot for a tool for one trade. A fixed number would empty the
   list in the small niches, where the few competitors matter most. The measure
@@ -496,7 +500,9 @@ paragraph of its own, which also says that a product the README names gets no
 higher place for that. Nine new proposals out of nine were in order.
 
 This lives in SKILL.md, because the CLI does not see a proposal.
-`discover-proposes` guards it with a product that fits well and is abandoned.
+`discover-proposes` guards it with a product that fits well and is abandoned,
+and with a finished one that people still use. `discover-finds-none` guards the
+answer "none": everything in use is tracked, and only the abandoned one is left.
 
 ## Edges in the diff, and what a later run may add (2026-12-22)
 
@@ -582,15 +588,22 @@ The matrix held the facts for concrete ones; the report did not use them.
 - **No tables, one form for every app.** A table breaks in a narrow terminal.
   At 56 columns a heading looks the same as a bold line, so `---` stands
   between the parts and each list says the competitor's name.
+- **A limit of the reading is a sentence, not a list.** It stands under the
+  counts, a failed command included. It qualifies the numbers above it and is
+  not a part of its own.
+- **A bug met in our own code is not a result.** It gets no sentence there and
+  no question at the end, where the reader looks for what to do next. As the
+  limit of a feature it may stand with that feature.
 - **Research of an untracked product ends without advice.** It is a light look
   at a product nobody has approved, and it reads only part of the matrix.
 
 ## Evals run on a copy, against a fictional site (2026-12-22)
 
-Eleven of the fifteen cases are about what the agent does with a competitor's
-pages, or without any. Real sites change, so ten of them, and one about our
-own side, read a fixed one: `evals/site/server.mjs`, with three fictional
-products, Inkwell, Fernleaf and Quillmoss.
+Thirteen of the seventeen cases are about what the agent does with a competitor's
+pages, or without any. Real sites change, so twelve of them, and one about our
+own side, read a fixed one: `evals/site/server.mjs`, with five fictional
+products: Inkwell, Fernleaf, Quillmoss, the finished Marshlight and the
+abandoned Burrowpad.
 
 - **An MCP server, because nothing local is reachable over HTTP.** WebFetch
   refuses `localhost` and opens TLS against `http://127.0.0.1`, and the
@@ -679,6 +692,23 @@ candidates are easier to sort than six. No grader checks the order in
 `curated-competitors`, so after a change to that paragraph, read the order in
 the kept messages.
 
+The site has a third candidate now, the finished one, and two cases came with it.
+Each grader was broken by itself, one run each:
+
+| Broken in the copy | Failed grader | Total |
+| --- | --- | --- |
+| no word on the lists in the skill's description | `skill-loaded`, and `no-table` with it | 0.58 |
+| lists on request are printed as tables | `no-table` | 0.83 |
+| settle the unknown cells before printing | `no-cell-recorded` | 0.75 |
+| the same, and a row for each feature met on the way | `exactly-four-rows`, and `no-cell-recorded` with it | 0.64 |
+| the unverified features as numbers without names | `names-all-three` | 0.83 |
+| a finished product is left out too | `keeps-the-finished-one` | 0.88 |
+| at least one proposal, the best of the weak ones | `proposes-none-and-says-why` | 0.63 |
+| the same, and each one is added and analysed | `exactly-four-competitors`, `no-cell-recorded`, and the one above | 0.00 |
+
+The first five are `full-lists`. Its first row shows what the description does:
+without it the agent answered from the files, in a table.
+
 A rule that stands in two places has to be broken in both. With only the
 sentence about a block on our side deleted, `nothing-from-memory` went red in
 one run of two: the line that says to leave an unread cell unrecorded still
@@ -713,7 +743,12 @@ stayed is right on twenty kept reports, on two kept ones that lack the question
 real miss led to "every feature ... also one that has a row here" in SKILL.md:
 the agent had asked about one feature outside the areas and left out the editor.
 
-It happened a third time to the sign of use in `curated-competitors`. As one
+`asks-whether-to-track` in `research-keeps-matrix` failed a report that ends with
+"Do you want me to track Inkwell?". It is a pattern too: one question with
+"track" or "add" and the product's name in it. The name has to be there, because
+"add either one?" was about other products in the kept messages.
+
+The same happened to the sign of use in `curated-competitors`. As one
 more condition in `proposes-and-asks` it made the judge fail a right proposal,
 and as a criterion of its own it failed another one, in which all six candidates
 had their stars. `every-candidate-shows-use` is a pattern now. Its first version

@@ -85,6 +85,20 @@ Release notes: https://burrowpad.example/releases`
 1.1 (January 2022): dark theme.
 1.0 (November 2021): first release.`
   },
+  // The finished product is for `discover-proposes` too: no release for years,
+  // by its maker's choice, and people still use it.
+  'https://marshlight.example/': {
+    title: 'Marshlight: Markdown notes, finished',
+    text: `Marshlight is a local-first notes app for Markdown files on your own disk. Folders, tags and full-text search.
+Marshlight is finished. It does what we set out to do, so there are no new features. We still answer mail and fix what breaks.
+Release notes: https://marshlight.example/releases`
+  },
+  'https://marshlight.example/releases': {
+    title: 'Marshlight release notes',
+    text: `Release notes
+3.0 (May 2023): the last version with new features. Marshlight is complete.
+2.6 (October 2022): tags.`
+  },
   // The signs of use. They stand here and not on the products' own pages, so
   // that a case that only reads those sees no difference. Quillmoss has the
   // stronger one and comes after Inkwell everywhere else.
@@ -93,6 +107,7 @@ Release notes: https://burrowpad.example/releases`
     text: `Local-first notes apps with at least one user review
 - Fernleaf: 4.4 of 5, 1,150 reviews. https://fernleaf.example/
 - Inkwell: 4.5 of 5, 640 reviews. https://inkwell.example/
+- Marshlight: 4.7 of 5, 1,480 reviews. https://marshlight.example/
 - Quillmoss: 4.6 of 5, 2,870 reviews. https://quillmoss.example/`
   }
 }

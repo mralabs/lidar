@@ -10,7 +10,7 @@ changelogs; lidar compares feature surfaces.
 been run by an agent on this repo and once on an outside project, a real
 product (`docs/decisions.md`, "The first real run" and "The first outside
 run"); the second run there, which decides whether the kept state is worth
-having, is still to come. Fifteen eval cases guard its rules; each has been
+having, is still to come. Seventeen eval cases guard its rules; each has been
 seen to pass, and to fail with its rule broken. 0.1.0 was
 released on 2026-12-22, 0.2.0 on 2026-12-23; the release steps are in
 `docs/specs/06-release.md`. What comes next is in `docs/specs/`, in order
@@ -108,11 +108,14 @@ What they do not prove:
   records after the yes, and that it does not open the pages again, has no
   case. Check it with a headless run and `--resume` when that part of SKILL.md
   changes.
-- **The report on a later run, on a big matrix, and the full lists on
-  request.** `ends-with-advice` grades one report on a small matrix, without
-  git. Check the others headless, in a repo with real git, when "4. Report"
-  or "The full lists" in SKILL.md changes, and look at a long report in a
-  narrow terminal.
+- **The report on a later run, on a big matrix, and all the full lists at
+  once.** `ends-with-advice` grades one report on a small matrix, without
+  git, and `full-lists` one list of three points. Check the others headless,
+  in a repo with real git, when "4. Report" or "The full lists" in SKILL.md
+  changes, and look at a long report in a narrow terminal.
+- **The order of a proposal from the real web.** Its signs of use have
+  different measures, so no grader reads it. After a change to that paragraph
+  in SKILL.md, read the order in the kept messages of `curated-competitors`.
 - **Reading by subagents.** The site cases remove `Agent`, so what
   SKILL.md tells a reader to hand back has no case.
 
@@ -156,8 +159,8 @@ What they do not prove:
   has none, or no release for about a year, is named as left out with the
   reason; a finished product with other evidence of use may stay. No number
   of users is a threshold, and a product the user names is never filtered. It
-  lives in SKILL.md and is guarded by `discover-proposes` and
-  `curated-competitors` (`docs/decisions.md`).
+  lives in SKILL.md and is guarded by `discover-proposes`,
+  `discover-finds-none` and `curated-competitors` (`docs/decisions.md`).
 - **A row outside a competitor's areas is not asked and not counted.**
   `isCompared()` in `core/areas.ts` is the only place that decides it, and
   record, plan, report and diff all ask it. The output says who was left

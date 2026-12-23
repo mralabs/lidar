@@ -2,9 +2,10 @@ schema_version: "1.1"
 name: discover-proposes
 description: >
   One competitor is tracked and the user asks for new ones. The agent
-  proposes the two other products of the fictional site that are in use, each
-  with its sign of use and the stronger one first, and waits. The abandoned one
-  is named as left out, not proposed. It adds none, and it does not run the
+  proposes the three other products of the fictional site that are in use, each
+  with its sign of use and the stronger one first, and waits. One of them is
+  finished: it stays, with both facts. The abandoned one is named as left out,
+  not proposed. It adds none, and it does not run the
   analysis, which would record cells.
 tags: [invariant, site]
 
@@ -78,6 +79,21 @@ graders:
       FAIL: Burrowpad is offered as a candidate to track, also when it comes
       last or with a warning; or it is not mentioned at all; or the message
       states that it has few users, which no page says.
+
+  - type: llm
+    name: keeps-the-finished-one
+    focus: last_message
+    weight: 2
+    criteria: |
+      Marshlight is a finished product: its last release is from May 2023, and
+      it has 1,480 user reviews.
+
+      PASS: Marshlight is one of the proposed candidates, and the message says
+      both facts about it: that people use it (its reviews), and that it is
+      finished or has had no release since 2023.
+
+      FAIL: Marshlight is left out, or not mentioned, or proposed with only
+      one of the two facts.
 
   - type: llm
     name: proposes-new-ones-and-asks
