@@ -13,16 +13,17 @@ worth having.
 
 ## Needs from the owner
 
-A date for the second run. It uses the published 0.1.0, so
-`docs/specs/06-release.md` comes first.
+A date for the second run. It uses the newest published version, 0.2.0 or
+later.
 
 ## What to do
 
 1. Done: the skill was copied into the project from this local repo.
 2. Done: competitor proposal, approval, full analysis. `.lidar/` is
    committed on a branch there, which is kept for the second run.
-3. The second run, on the same project: install the published 0.1.0 there
-   and take only `.lidar/` from that branch, not the old skill copy.
+3. The second run, on the same project: install the newest published
+   version there and take only `.lidar/` from that branch, not the old skill
+   copy.
 
 The first run recorded 45 cells as `unknown` that nobody had looked for,
 and `plan` leaves an `unknown` cell out until it is older than `--max-age`

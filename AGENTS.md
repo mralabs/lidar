@@ -6,14 +6,15 @@ consuming repo's code. Each run reports what changed. Sibling of
 [radar](https://github.com/mralabs/radar), which tracks versions and
 changelogs; lidar compares feature surfaces.
 
-**Status: 0.1.0.** The CLI and its tests are done. SKILL.md has
+**Status: 0.2.0.** The CLI and its tests are done. SKILL.md has
 been run by an agent on this repo and once on an outside project, a real
 product (`docs/decisions.md`, "The first real run" and "The first outside
 run"); the second run there, which decides whether the kept state is worth
 having, is still to come. Fifteen eval cases guard its rules; each has been
 seen to pass, and to fail with its rule broken. 0.1.0 was
-released on 2026-12-22; the release steps are in `docs/specs/06-release.md`. What comes
-next is in `docs/specs/`, in order (`docs/specs/README.md`).
+released on 2026-12-22, 0.2.0 on 2026-12-23; the release steps are in
+`docs/specs/06-release.md`. What comes next is in `docs/specs/`, in order
+(`docs/specs/README.md`).
 
 ## Layout
 
