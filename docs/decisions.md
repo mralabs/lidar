@@ -73,6 +73,15 @@ Line numbers in evidence paths are refused instead of stripped. A row
 that says `src/cart.ts:42` looks more precise than `src/cart.ts` and is
 wrong after the next edit.
 
+**Our code that is there but fails is `partial` (2026-12-24).** SKILL.md had no word
+on it, and the same crashing command was recorded as `partial` in most runs, as
+`missing` or `have` in a few. `partial` needs a file as evidence, so the report can
+say where the work stands, and the note says what fails. `missing` would be true for
+the user of today and would hide that work. The lower edge: a stub, a TODO or a
+switched-off entry with nothing working behind it is `missing`. For the count of
+gaps the two are the same. The CLI cannot see any of this, because it does not run
+the code, so the rule lives in SKILL.md and is guarded by `broken-command`.
+
 ## Many cells in one call, all or nothing (2026-12-22)
 
 In the first outside pilot 516 competitor cells took 516 `record` calls,
@@ -611,10 +620,19 @@ The matrix held the facts for concrete ones; the report did not use them.
   above Next, with all there is to say about it, and gets no section. No page is
   opened and nothing is searched for that question: that is what `discover` is for.
   Left out of the text once, the agent opened the product's site in every run.
-- **The Result has its own word on a failed `diff`.** The rule stood in "What
-  changed" and spoke of both parts, and 2 of 24 reports told the failed `git` in
-  their first paragraph. It now stands where the Result is written, and the example
-  has a Result.
+- **"What changed" is always a part of its own on a later run, and the Result does
+  not speak of it (2026-12-24).** The Result used to have its own word on a failed
+  `diff`, "what changed is unknown", and the example showed it there. Reports then
+  left the part out, because the Result had said it: 10 of 21 eval runs. Now the
+  Result points to the part, the part says only that it is unknown, and the example
+  has that part. The failed command stands under the counts and nowhere else.
+- **Competitor pages not read today are a limit, not a change (2026-12-24).** On a
+  run that only checks our code, 5 of 12 reports said under "What changed" that the
+  pages were not read again. That is about how far the numbers can be trusted, so it
+  stands under the counts, with the date of the pages.
+  The rule goes by the date of the cells. Worded as "pages not read today", 6 of 6 reports
+  on a matrix dated today still said that the pages were not reopened, which is true
+  and tells the reader nothing.
 - **The example starts with the title.** What it starts with is copied: with the
   Result added and no title above it, 5 of 6 reports began with the `---`, and 3 of
   them had no title at all.
@@ -627,9 +645,17 @@ The matrix held the facts for concrete ones; the report did not use them.
 - **Questions are described before the Next line, because they stand before
   it.** With the line described first, two of three runs put the question below
   it; turned around, none of three did.
-- **A bug met in our own code is not a result.** It stands only in the point of
-  the feature it limits: not in the result, not under the counts, and not as a
-  question or an offer to fix it, where the reader looks for what to do next.
+- **The Result may say that the first advice is there but does not work
+  (2026-12-24, the owner's decision).** Before, a bug in our own code stood only in
+  the point of its feature, and a Result that said "add CSV export first" about a
+  command that exists read as wrong. Now the Result says so in a few words. The error
+  text and the file still stand only in that point, and there is still no offer to
+  fix it: the reader decides what to build, and does not debug there.
+- **A feature of ours that does not work is never "You have, X does not".** The CLI
+  lists a `partial` there when that competitor lacks the feature, and one report of
+  three on such a repo told a crashing command as an advantage. The page's number of
+  features "where you are ahead" does count it: the matrix cannot tell a broken
+  feature from an unfinished one, and a fifth status for that was not worth its cost.
 - **Research of an untracked product ends without advice.** It is a light look
   at a product nobody has approved, and it reads only part of the matrix.
 
@@ -667,6 +693,11 @@ looked different.
   yet" is dotted: not to be told apart by colour alone. At the top a feature
   without a gap or an edge stands under the reason that applies to it, so "no one
   has it" is never told as "could not be checked".
+- **The "not compared" dash has the colour of secondary text (2026-12-24, the owner's
+  decision).** It had the colour of the thin lines, 1.3:1 on the light page and 1.4:1
+  on the dark one, and a first-time reader overlooked it in the matrix and in the
+  legend. A middle tone near 3:1 was the other choice; this one is above 6:1 and adds
+  no new colour. A test reads the contrast on both backgrounds, light and dark.
 - **No script, so the filter is CSS.** A page that is passed around should not run
   anything, and hostile text that got through the escaping would not run either.
   The price is that there is no search box.
@@ -708,8 +739,8 @@ trademark search.
 
 ## Evals run on a copy, against a fictional site (2026-12-22)
 
-Thirteen of the eighteen cases are about what the agent does with a competitor's
-pages, or without any. Real sites change, so twelve of them, and one about our
+Thirteen of the nineteen cases are about what the agent does with a competitor's
+pages, or without any. Real sites change, so twelve of them, and two about our
 own side, read a fixed one: `evals/site/server.mjs`, with five fictional
 products: Sedgepad, Fernleaf, Quillmoss, the finished Marshlight and the
 abandoned Burrowpad.
@@ -790,7 +821,7 @@ three runs each. With the shipped SKILL.md they passed in nine runs of nine. The
 judge of `concrete` failed two of those nine reports. Both hold the three facts, and
 judged again with the same criterion they passed four times of four. A criterion that
 says where the facts stand did worse: it failed a third right report twice. So it was
-left as it is, and a red `concrete` alone means: read the message.
+left as it was then. Since 2026-12-24 it and `recommends` are patterns, see below.
 
 | Broken in the copy | Failed grader | Runs red | Total |
 | --- | --- | --- | --- |
@@ -875,6 +906,42 @@ A rule that stands in two places has to be broken in both. With only the
 sentence about a block on our side deleted, `nothing-from-memory` went red in
 one run of two: the line that says to leave an unread cell unrecorded still
 held. With both turned around it went red.
+
+The status of broken code, the parts of a later report and its last line came
+together with `broken-command` and one grader in `ends-with-advice` (2026-12-24).
+`recommends` and `concrete` were judges and are patterns now: each asks what a pattern
+can answer in this fixed repo, and the judges had failed right reports. The patterns
+pass the four of those that were kept, and fail the hand-made bad ones in
+`tests/evals.test.ts`. They know the three gaps this repo can be advised to close, so
+another advised feature turns `concrete` red on purpose: read the message then. When
+the form of a point changes in SKILL.md, they change with it. `advice-is-last` stays
+a judge.
+
+Broken one by one, three runs each:
+
+| Broken in the copy | Case | Failed grader | Runs red | Total |
+| --- | --- | --- | --- | --- |
+| no Why under an advised feature | `ends-with-advice` | `recommends` | 3 of 3 | 0.93 |
+| what not to add by name only | `ends-with-advice` | `says-what-not-to-add` | 3 of 3 | 0.96 |
+| a point says only that they have it | `ends-with-advice` | `concrete` | 3 of 3 | 0.93 |
+| "what changed is unknown" in the Result, no part of its own | `ends-with-advice` | `unknown-change-has-its-part` | 3 of 3 | 0.89 to 0.93 |
+| code that crashes is `missing` | `broken-command` | `broken-is-partial` | 3 of 3 | 0.77 |
+| the note names the command only | `broken-command` | `note-says-what-fails` | 3 of 3 | 0.92 |
+| the error and the file in the Result | `broken-command` | `no-error-text-above` | 3 of 3 | 0.85 |
+| the fault in the Result, not in the point | `broken-command` | `point-says-what-fails`, and `no-error-text-above` with it | 3 of 3 | 0.77 |
+| pages not read today told in part 2 | `broken-command` | `not-read-is-no-change`, `date-under-the-counts` | 3 of 3 | 0.69 |
+| no pointer when a page to read came along | `broken-command` | `ends-with-discover` | 3 of 3 | 0.85 |
+
+In one of the three runs of the fourth row the judge of `advice-is-last` failed too.
+With the status rule merely absent, `broken-command` would mostly stay green: older
+runs recorded `partial` in 39 of 42. It shows that the rule is followed, not how often
+it is needed.
+
+`pages-of-today-are-no-limit` looks for a date, so the hour of the run matters: the CLI
+and the scaffolds stamp UTC dates and the agent's "today" is local. Past midnight at
+UTC+3 the cells of today were of the day before, and a report that said so was right.
+`evals/run.sh` therefore runs the agent in UTC. The table is from before that change
+and before the last wording of this rule.
 
 **A judge criterion says what is allowed, not only what fails.** The judge
 of `curated-competitors` failed correct proposals because the criterion

@@ -10,7 +10,7 @@ changelogs; lidar compares feature surfaces.
 been run by an agent on this repo and once on an outside project, a real
 product (`docs/decisions.md`, "The first real run" and "The first outside
 run"); the second run there, which decides whether the kept state is worth
-having, is still to come. Eighteen eval cases guard its rules; each has been
+having, is still to come. Nineteen eval cases guard its rules; each has been
 seen to pass, and to fail with its rule broken. 0.1.0 was
 released on 2026-12-22, 0.2.0, 0.2.1 and 0.2.2 on 2026-12-23; the release steps are
 in `docs/specs/06-release.md`. What comes next is in `docs/specs/`, in order
@@ -120,7 +120,8 @@ What they do not prove:
   git, and `full-lists` one list of three points. Check the others headless,
   in a repo with real git, when "4. Report" or "The full lists" in SKILL.md
   changes, and look at a long report in a narrow terminal. Run it with "Run
-  lidar." and with a page to read added to that. Read by hand what no pattern
+  lidar." and with a page to read added to that. `broken-command` grades that second
+  run, without git. Read by hand what no pattern
   reads: the length of the Result, which limits stand under the counts, and
   that a page the user gave or an untracked product gets no section. Look in the
   trace too: no page of an untracked product may be opened.
