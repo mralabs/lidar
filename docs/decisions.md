@@ -925,6 +925,7 @@ Broken one by one, three runs each:
 | what not to add by name only | `ends-with-advice` | `says-what-not-to-add` | 3 of 3 | 0.96 |
 | a point says only that they have it | `ends-with-advice` | `concrete` | 3 of 3 | 0.93 |
 | "what changed is unknown" in the Result, no part of its own | `ends-with-advice` | `unknown-change-has-its-part` | 3 of 3 | 0.89 to 0.93 |
+| "not opened in this run" said of cells dated today | `ends-with-advice` | `pages-of-today-are-no-limit` | 3 of 3 | 0.90 to 0.93 |
 | code that crashes is `missing` | `broken-command` | `broken-is-partial` | 3 of 3 | 0.77 |
 | the note names the command only | `broken-command` | `note-says-what-fails` | 3 of 3 | 0.92 |
 | the error and the file in the Result | `broken-command` | `no-error-text-above` | 3 of 3 | 0.85 |
@@ -932,7 +933,8 @@ Broken one by one, three runs each:
 | pages not read today told in part 2 | `broken-command` | `not-read-is-no-change`, `date-under-the-counts` | 3 of 3 | 0.69 |
 | no pointer when a page to read came along | `broken-command` | `ends-with-discover` | 3 of 3 | 0.85 |
 
-In one of the three runs of the fourth row the judge of `advice-is-last` failed too.
+In one of the three runs of the fourth row, and of the fifth, the judge of
+`advice-is-last` failed too.
 With the status rule merely absent, `broken-command` would mostly stay green: older
 runs recorded `partial` in 39 of 42. It shows that the rule is followed, not how often
 it is needed.
@@ -940,8 +942,14 @@ it is needed.
 `pages-of-today-are-no-limit` looks for a date, so the hour of the run matters: the CLI
 and the scaffolds stamp UTC dates and the agent's "today" is local. Past midnight at
 UTC+3 the cells of today were of the day before, and a report that said so was right.
-`evals/run.sh` therefore runs the agent in UTC. The table is from before that change
-and before the last wording of this rule.
+`evals/run.sh` therefore runs the agent in UTC. But for its fifth row the table is from
+before that change and before the last wording of this rule.
+
+With that wording, 4 of 7 headless reports on one competitor named the unverified feature
+under the counts ("so team sharing there is unverified"); with the wording before it, none
+of 7. No eval showed it. "Say only what stopped you, never what that leaves unverified"
+took the place of "say what stopped you, not which feature": none of 8. After a change to
+part 4, read a few reports of "Compare us with X" as well.
 
 **A judge criterion says what is allowed, not only what fails.** The judge
 of `curated-competitors` failed correct proposals because the criterion

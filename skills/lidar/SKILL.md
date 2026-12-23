@@ -420,8 +420,8 @@ our side changed. A page the user gave or an untracked product gets no section.
    competitor cells dated before today (not in part 2), with the date, but never that
    today's were not reopened; a page that did not
    open or show what you looked for, or a copy read in its place; what is only `claimed` or
-   `reported`. Name no unverified feature in this part: say what
-   stopped you ("part of Sedgepad's docs is behind a sign-in"), not which feature.
+   `reported`. Name no unverified feature here: say only what stopped you
+   ("part of Sedgepad's docs is behind a sign-in"), never what that leaves unverified.
 5. **What I would not add**: up to three gaps, the most widespread first, each with the
    reason. A gap that contradicts what this project says it is for belongs here, however
    many competitors have it.
