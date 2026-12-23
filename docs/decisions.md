@@ -694,7 +694,7 @@ looked different.
   without a gap or an edge stands under the reason that applies to it, so "no one
   has it" is never told as "could not be checked".
 - **The "not compared" dash has the colour of secondary text (2026-12-24, the owner's
-  decision).** It had the colour of the thin lines, 1.3:1 on the light page and 1.4:1
+  decision).** It had the colour of the thin lines, 1.3:1 on the light page and 1.6:1
   on the dark one, and a first-time reader overlooked it in the matrix and in the
   legend. A middle tone near 3:1 was the other choice; this one is above 6:1 and adds
   no new colour. A test reads the contrast on both backgrounds, light and dark.
@@ -908,7 +908,8 @@ one run of two: the line that says to leave an unread cell unrecorded still
 held. With both turned around it went red.
 
 The status of broken code, the parts of a later report and its last line came
-together with `broken-command` and one grader in `ends-with-advice` (2026-12-24).
+together with `broken-command` and two graders in `ends-with-advice` (2026-12-24),
+`unknown-change-has-its-part` and `pages-of-today-are-no-limit`.
 `recommends` and `concrete` were judges and are patterns now: each asks what a pattern
 can answer in this fixed repo, and the judges had failed right reports. The patterns
 pass the four of those that were kept, and fail the hand-made bad ones in

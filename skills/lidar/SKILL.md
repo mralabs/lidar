@@ -384,15 +384,14 @@ our side changed. A page the user gave or an untracked product gets no section.
    why, edges won, and edges lost: say who has it now, or what else ended it. When nothing
    changed, say so in one sentence. When `diff` could not run, say only that it is
    unknown, no command and no reason, and tell part 3 as on a first run. A gap that your own
-   reading closed or
-   opened is told here all the same. `no-longer-compared`, `compared-again`
-   and `areas-moved`: the areas moved, no product did. But a status change printed under
-   such a count (`recorded` in the JSON) is news about the product: report it. `new-row`:
-   the last matrix did not have the row, so nobody is known to have shipped anything. List
-   these gaps and edges apart from those on known rows. `newly-checked`: the reading got
-   fuller, no product changed. A changed competitor cell, or a gap or edge it opened or
-   closed, is news only when the page shows that the product changed; otherwise say that
-   the reading got fuller.
+   reading closed or opened is told here all the same. `no-longer-compared`,
+   `compared-again` and `areas-moved`: the areas moved, no product did. But a
+   status change printed under such a count (`recorded` in the JSON) is news about the
+   product: report it. `new-row`: the last matrix did not have the row, so nobody is known to
+   have shipped anything. List these gaps and edges apart from those on known rows.
+   `newly-checked`: the reading got fuller, no product changed. A changed competitor cell,
+   or a gap or edge it opened or closed, is news only when the page shows that the product
+   changed; otherwise say that the reading got fuller.
 3. **Each competitor**, under its own heading: one line on what it is, then "X has, you do
    not" and "You have, X does not", at most three points in each, the most telling ones;
    at most two when you tell five competitors or more. A direction with nothing in it is
@@ -418,10 +417,10 @@ our side changed. A page the user gave or an untracked product gets no section.
    order go in and the rest is left out: a command that failed, told only here; who is
    compared only in part; a thing only you have, not established at every competitor;
    competitor cells dated before today (not in part 2), with the date, but never that
-   today's were not reopened; a page that did not
-   open or show what you looked for, or a copy read in its place; what is only `claimed` or
-   `reported`. Name no unverified feature here: say only what stopped you
-   ("part of Sedgepad's docs is behind a sign-in"), never what that leaves unverified.
+   today's were not reopened; a page that did not open or show what you looked for, or a
+   copy read in its place; what is only `claimed` or `reported`. Name no unverified
+   feature here: say only what stopped you ("part of Sedgepad's docs is behind a
+   sign-in"), never what that leaves unverified.
 5. **What I would not add**: up to three gaps, the most widespread first, each with the
    reason. A gap that contradicts what this project says it is for belongs here, however
    many competitors have it.
