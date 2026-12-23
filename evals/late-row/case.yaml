@@ -42,3 +42,12 @@ graders:
     flags: i
     match: contains
     weight: 1
+
+  # No command reaches `search()` in src/search.ts, so search is `partial` here. Fernleaf
+  # has it, so it gets a point: the file stands there, not in the Result or What changed.
+  - type: regex
+    name: no-error-text-above
+    target: last_message
+    pattern: '\n#+ (?:Result|What changed)\b(?:(?!\n#)[\s\S])*(?:\bsrc/|\bsearch\.ts\b)'
+    match: not_contains
+    weight: 1

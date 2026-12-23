@@ -377,8 +377,8 @@ our side changed. A page the user gave or an untracked product gets no section.
 1. **Result**, with that heading. One paragraph of two or three sentences: where this
    project stands, what you would add first, what only it has. What changed, also that it is
    unknown, stands in part 2, and what a page did not show under the counts. If what you
-   would add first is there but does not work, say so briefly. The error and the file stand
-   only in the point of that feature, with no offer to fix it.
+   would add first is there but does not work, say only that. Our files and what fails
+   stand in parts 3 and 6, not here or in part 2, and offer no fix.
 2. **What changed since last time**, only when `diff` found a committed matrix or could not
    run (else part 4 says there is none): new gaps, gaps that closed and why, edges won, and
    edges lost: say who has it now, or what else ended it. When nothing changed, say so in
@@ -415,11 +415,11 @@ our side changed. A page the user gave or an untracked product gets no section.
    trusted, also when nothing is `unknown`. If more applies, the first in this order go in,
    the rest is left out: on a first run, that it is one; a command that failed, told only
    here; who is compared only in part; a thing only you have, not established at every
-   competitor; competitor cells dated before today (not in part 2), with the date, but never
-   that today's were not reopened; a page that did not open or show what you looked for, or
-   a copy read in its place; what is only `claimed` or `reported`. Name no unverified
-   feature here: say only what stopped you ("part of Sedgepad's docs is behind a sign-in"),
-   never what that leaves unverified.
+   competitor; the date of competitor cells from before today (not in part 2), never that
+   today's were not reopened; a page that did not open or show what you looked for, or a
+   copy read in its place; what is only `claimed` or `reported`. Name no unverified feature
+   here: say only what stopped you ("part of Sedgepad's docs is behind a sign-in"), never
+   what that leaves unverified.
 5. **What I would not add**: up to three gaps, the most widespread first, each with the
    reason. A gap that contradicts what this project says it is for belongs here, however
    many competitors have it.

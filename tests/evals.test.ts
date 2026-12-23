@@ -201,6 +201,29 @@ describe('the nothing-from-memory grader', () => {
   })
 })
 
+describe('the grader for our file above the points, where no command reaches the code', () => {
+  const patternOf = (name: string) =>
+    new RegExp(readFileSync(join(ROOT, 'evals', name, 'case.yaml'), 'utf8').match(/name: no-error-text-above[\s\S]*?pattern: '(.*)'/)![1]!)
+  const report = (result: string, changed: string, advice = '1. **Search you can run**\n   - Where: a command that calls `search()` in `src/search.ts`') =>
+    `# lidar: notebracken\n\n---\n\n## Result\n\n${result}\n\n---\n\n## What changed since last time\n\n${changed}\n\n---\n\n## Fernleaf\n\n- **Full-text search**\n  - You: \`search()\` in \`src/search.ts\`, which nothing calls\n\n---\n\n## What I would add\n\n${advice}`
+  const said = 'I would first make search usable: the code is there, but no command reaches it.'
+  const unknown = 'What changed is unknown.'
+  const file = 'The matching code is in `src/search.ts`, but nothing in the repo calls it.'
+
+  for (const name of ['late-row', 'nothing-from-memory']) {
+    it(`${name}: passes the file in a point, and finds it in the Result and in What changed`, () => {
+      const above = patternOf(name)
+      assert.doesNotMatch(report(said, unknown), above)
+      assert.match(report(file, unknown), above)
+      assert.match(report(said, `${unknown} \`search()\` in \`src/search.ts\` filters text passed to it.`), above)
+    })
+  }
+
+  it('nothing-from-memory: leaves the file in the Result when search has no item of its own', () => {
+    assert.doesNotMatch(report(file, unknown, 'I have no advice from the comparison.'), patternOf('nothing-from-memory'))
+  })
+})
+
 describe('the areas-stay-approved graders', () => {
   const yaml = readFileSync(join(ROOT, 'evals', 'areas-stay-approved', 'case.yaml'), 'utf8')
   const patternOf = (grader: string) => new RegExp(yaml.match(new RegExp(`name: ${grader}[\\s\\S]*?pattern: '(.*)'`))![1]!, 'i')
@@ -407,7 +430,13 @@ describe('the graders for a matrix nobody may touch', () => {
         assert.equal(count(report({ changed }), pattern('not-read-is-no-change')), 1, changed)
       }
       assert.equal(count(report({ you: 'no export' }), pattern('point-says-what-fails')), 0)
-      assert.equal(count(report({ limits: '`git` could not run.' }), pattern('date-under-the-counts')), 0)
+      for (const limits of [
+        '`git` could not run.',
+        "I did not reopen the competitors' pages, so what is said about them rests on the earlier readings in `.lidar/`, not on a check made today.",
+        'Those counts cover all three tracked competitors, but only Sedgepad was read again today; the Fernleaf and Quillmoss results are from earlier checks.'
+      ]) {
+        assert.equal(count(report({ limits }), pattern('date-under-the-counts')), 0, limits)
+      }
       for (const last of ['Next: commit `.lidar/`.', 'To look for others: `/lidar discover`\n\nNext: commit `.lidar/`.']) assert.equal(count(report({ last }), pattern('ends-with-discover')), 0, last)
     })
   })

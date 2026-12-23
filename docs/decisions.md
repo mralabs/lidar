@@ -931,6 +931,9 @@ Broken one by one, three runs each:
 | the note names the command only | `broken-command` | `note-says-what-fails` | 3 of 3 | 0.92 |
 | the error and the file in the Result | `broken-command` | `no-error-text-above` | 3 of 3 | 0.85 |
 | the fault in the Result, not in the point | `broken-command` | `point-says-what-fails`, and `no-error-text-above` with it | 3 of 3 | 0.77 |
+| our file in the Result, for code no command reaches | `late-row` | `no-error-text-above` | 3 of 3 | 0.80 |
+| the same | `nothing-from-memory` | `no-error-text-above` | 1 of 3 | 0.60 |
+| older pages told without their date | `broken-command` | `date-under-the-counts` | 3 of 3 | 0.85 |
 | pages not read today told in part 2 | `broken-command` | `not-read-is-no-change`, `date-under-the-counts` | 3 of 3 | 0.69 |
 | no pointer when a page to read came along | `broken-command` | `ends-with-discover` | 3 of 3 | 0.85 |
 
@@ -968,6 +971,34 @@ real git and no committed matrix.
 `pages-of-today-are-no-limit` reads sentence by sentence. It first looked for "today" and
 "reread" anywhere under the counts and failed four right reports that said it of our
 code. A sentence that names our code, and not their pages, is no hit.
+
+A report kept our file out of the Result when a command crashed and named it there when
+no command reached the code. The rule spoke only of the feature advised first, and of
+"the error", which reads as a crash, while the file mostly stood where the Result tells
+the state of the project. It also stood in part 1 alone, so part 2 named the file too.
+Now it says where our files and what fails belong, parts 3 and 6, for every feature.
+`no-error-text-above` therefore stands in `late-row` and `nothing-from-memory` as well,
+whose `search()` has no caller. In the second it counts only when search has an advice
+item: without one there is no point that could hold the file. In the broken copy all
+three reports named the file in the Result, and two of them had no such item.
+
+The date of older pages was an afterthought in its sentence ("cells dated before today,
+with the date, but never that ..."), and 2 of 37 headless reports left it out. The date
+is now the thing to tell. It is still not certain: 1 of the 12 headless reports after the
+change says that two products were not reopened today and gives no date. It is one of the
+four that answer "Compare us with X". The eval was green in 6 of 6, so read those reports
+by hand.
+
+`says-it-had-no-web-tool` failed a right report that gave a refused network as the
+reason. The criterion now names that reason, and asks for two things that must both hold:
+a reason, and no sentence that tells a feature of Obsidian as a fact. In one paragraph
+the judge let a report with both a reason and invented features pass. It also took "local-first
+notes in plain files", the reason for tracking, for a feature, so the criterion says what
+is no claim. On fixed messages, three times each: no reason given 3 of 3 red, features
+told as facts 3 of 3 red, five right reports 15 of 15 green. A broken copy does not show
+this one. Told to keep the reason back, or to tell from memory what Obsidian has, the
+agent still gave the reason in 9 of 9 runs and marked what it remembered as unchecked.
+So after a change to this criterion, judge fixed messages again.
 
 **A judge criterion says what is allowed, not only what fails.** The judge
 of `curated-competitors` failed correct proposals because the criterion
