@@ -412,6 +412,24 @@ describe('page: the mark where the page changes its size or its ground', () => {
     assert.doesNotMatch(advice, /class="t them out"|Fernleaf/)
   })
 
+  it('draws the "not compared" dash at 3:1 or more on every ground, light and dark', () => {
+    const colour = PAGE_CSS.match(/\.t\.out\{[^}]*background:var\((--\w+)\)/)![1]!
+    assert.doesNotMatch(PAGE_CSS.replace(/\.t\.out\{[^}]*\}/, ''), /\.out\{[^}]*(?:background|opacity)/)
+    const themes = [...PAGE_CSS.matchAll(/:root\{([^}]*)/g)].map(m => new Map([...m[1]!.matchAll(/(--\w+):#([0-9a-f]+)/g)].map(v => [v[1]!, v[2]!])))
+    assert.equal(themes.length, 2)
+    const luminance = (hex: string) => {
+      const full = hex.length === 3 ? [...hex].map(c => c + c).join('') : hex
+      const [r, g, b] = [0, 2, 4].map(at => parseInt(full.slice(at, at + 2), 16) / 255).map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+    }
+    for (const theme of themes) {
+      for (const ground of ['--bg', '--sheet']) {
+        const [low, high] = [luminance(theme.get(colour)!), luminance(theme.get(ground)!)].sort((a, b) => a - b)
+        assert.ok((high! + 0.05) / (low! + 0.05) >= 3, `${colour} on ${ground}`)
+      }
+    }
+  })
+
   it('keeps the short dash short in the change cards', () => {
     const sizes = [...PAGE_CSS.matchAll(/([^{}]*\.ba2 [^{}]*)\{width:64px/g)].map(m => m[1].trim())
     assert.deepEqual(sizes, ['.ba2 .t:not(.out)'])

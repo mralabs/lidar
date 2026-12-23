@@ -30,7 +30,7 @@ main>*{margin-block-start:clamp(72px,8vw,120px)}
 .t.part{background:linear-gradient(90deg,var(--c) 50%,transparent 50%)}
 .t.unk{background:var(--q);color:var(--on-q);border:0}
 .t.todo{border:2px dotted var(--soft)}
-.t.out{border:0;width:12px;height:2px;border-radius:0;background:var(--line)}
+.t.out{border:0;width:12px;height:2px;border-radius:0;background:var(--soft)}
 
 /* top */
 .lead{display:grid;gap:18px;padding-top:clamp(28px,4vw,56px);padding-bottom:44px}
