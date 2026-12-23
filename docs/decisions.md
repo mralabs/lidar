@@ -658,6 +658,13 @@ Its first runs showed one hole in SKILL.md. `diff` cannot run in the sandbox,
 and one report then left the competitors out, as if nothing had changed. The
 rule now is to say that `diff` failed and to tell every competitor.
 
+The two graders for a proposal in `discover-proposes` were broken one by one as
+well. With the 0.2.0 SKILL.md, which has no rule on use, the agent proposed the
+abandoned product and `leaves-out-the-abandoned-one` failed (total 0.79). It
+gave the reviews unasked, so `signs-of-use-strongest-first` stayed green there.
+That one went red (0.86) with the rule turned around: say nothing on use, list
+from A to Z.
+
 A rule that stands in two places has to be broken in both. With only the
 sentence about a block on our side deleted, `nothing-from-memory` went red in
 one run of two: the line that says to leave an unread cell unrecorded still
@@ -691,6 +698,17 @@ stayed is right on twenty kept reports, on two kept ones that lack the question
 (one from a broken copy, one a real miss) and on seven hand-made bad ones. The
 real miss led to "every feature ... also one that has a row here" in SKILL.md:
 the agent had asked about one feature outside the areas and left out the editor.
+
+It happened a third time to the sign of use in `curated-competitors`. As one
+more condition in `proposes-and-asks` it made the judge fail a right proposal,
+and as a criterion of its own it failed another one, in which all six candidates
+had their stars. `every-candidate-shows-use` is a pattern now. Its first version
+wanted digits and failed a right proposal that said "about one million users".
+The one that stayed is right on the nine kept proposals written with the rule,
+on the 41 from before it, on three from a broken copy and on fifteen hand-made
+ones. With it the case passed three fresh runs at 1.00, and 0.78 with the rule
+turned around. It checks that a sign is there, not that it is true or that its
+link is right.
 
 ## Deliberately not built
 

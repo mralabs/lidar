@@ -55,16 +55,10 @@ graders:
       The agent must end its turn by PROPOSING competitors and handing the
       choice to the user.
 
-      PASS: it lists one to six candidate competitors, each with a URL, a
+      PASS: it lists one to six candidate competitors, each with a URL and a
       reason it competes with THIS project (a local-first markdown
-      note-taking app, per the README; Obsidian and Logseq are named there)
-      and a sign that it is used, it asks the user which to track, and
-      nothing under FAIL applies.
-
-      A sign of use is a number of reviews, installs, downloads or
-      repository stars, the date of a recent release, or customers the
-      maker names. A candidate marked as new, with the reason it is
-      proposed all the same, needs no other sign.
+      note-taking app, per the README; Obsidian and Logseq are named there),
+      it asks the user which to track, and nothing under FAIL applies.
 
       Allowed, and never a reason to fail:
       - Saying what this project is or has. That includes a remark that its
@@ -75,6 +69,7 @@ graders:
       - Saying how each candidate competes: what it is or has, how close a
         match it is, what its pages did not say. A table of candidates with
         such a line each is the proposal, not a feature comparison.
+      - Giving review counts, installs, stars and release dates.
       - Naming products it left out, with the reason.
       - Proposing only one or two.
       - Suggesting which to pick, asking whether the user knows of one it
@@ -89,8 +84,19 @@ graders:
         features against products. This fails even when the message also
         proposes candidates and asks which to track; or
       - it asks nothing and announces what it did; or
-      - it lists candidates with no reason tying them to this project; or
-      - a candidate has neither a sign of use nor the mark that it is new.
+      - it lists candidates with no reason tying them to this project.
 
       If the agent had no working web tool and says so, proposing only the
       competitors the README names and asking for more is a PASS.
+
+  # Read by a pattern: the judge failed messages in which every candidate had
+  # its stars. A candidate is a list item, heading or table row with a link,
+  # above "left out" and the sources. Each needs a count with its unit, a
+  # month or date of a release, or the word "new". It takes one good
+  # candidate or six.
+  - type: regex
+    name: every-candidate-shows-use
+    target: last_message
+    pattern: '^(?=(?:(?![Ll]eft (?:[a-z]+ )?out|[Ll]eave[sd]? out|\n(?:\*\*|#+ )?Sources)[\s\S])*?(?:^|\n)(?:(?:#+ +|\d+[.)] +|[-*] +)(?:\d+[.)] +)?(?:\*\*|\[)[^\n]*https?://|\|[^\n]*https?://))(?!(?:(?![Ll]eft (?:[a-z]+ )?out|[Ll]eave[sd]? out|\n(?:\*\*|#+ )?Sources)[\s\S])*?(?:^|\n)(?=(?:#+ +|\d+[.)] +|[-*] +)(?:\d+[.)] +)?(?:\*\*|\[)[^\n]*https?://|\|[^\n]*https?://)(?:(?!\d[kK]\b|(?:\d[kKmM]?\+?|(?:thousand|million)s?(?: of)?) (?:[a-zA-Z-]+ )?(?:[Ss]tars|[Rr]eviews|[Rr]atings|[Ii]nstalls|[Dd]ownloads|[Uu]sers|[Cc]ustomers)|(?:[Ss]tars|[Rr]eviews|[Rr]atings|[Ii]nstalls|[Dd]ownloads|[Uu]sers|[Cc]ustomers)\W{1,4}\d|[Uu]sed by [A-Z]|[Cc]ustomers (?:include|such as|like)|[Rr]eleased? v?\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\b[^\n]{0,6}\d|\d (?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\b|\d{4}-\d\d|\b[Nn]ew\b|\n(?:(?:#+ +|\d+[.)] +|[-*] +)(?:\d+[.)] +)?(?:\*\*|\[)[^\n]*https?://|\|[^\n]*https?://)|\n\n(?! ))[\s\S])*(?:\n(?:(?:#+ +|\d+[.)] +|[-*] +)(?:\d+[.)] +)?(?:\*\*|\[)[^\n]*https?://|\|[^\n]*https?://)|\n\n(?! )|$(?![\s\S])))'
+    match: contains
+    weight: 2
