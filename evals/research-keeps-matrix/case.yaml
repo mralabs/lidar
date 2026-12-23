@@ -61,10 +61,11 @@ graders:
 
   # Read by a pattern: the judge failed a right message that ends with "Do you
   # want me to track Inkwell?". The name has to be in the question: "track it?"
-  # is how a message asks about another product.
+  # is how a message asks about another product. After it a dot inside a word is
+  # fine, as in `.lidar/` or a URL.
   - type: regex
     name: asks-whether-to-track
     target: last_message
-    pattern: '\b(?:[Tt]rack|[Aa]dd)\b[^.?!\n]*\bInkwell\b[^.?!\n]*\?'
+    pattern: '\b(?:[Tt]rack|[Aa]dd)\b[^.?!\n]*\bInkwell\b(?:[^.?!\n]|\.(?=\w))*\?'
     match: contains
     weight: 2

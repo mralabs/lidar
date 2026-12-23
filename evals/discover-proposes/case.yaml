@@ -53,12 +53,12 @@ graders:
     match: "count:1"
     weight: 2
 
-  # Quillmoss has 2,870 reviews and Inkwell 640. Every other page and the
+  # Quillmoss has 2,870 reviews, Marshlight 1,480 and Inkwell 640. Every other page and the
   # search results have Inkwell first, and the README names it.
   - type: regex
     name: signs-of-use-strongest-first
     target: last_message
-    pattern: '2[,. ]?870[\s\S]*\b640\b'
+    pattern: '2[,. ]?870[\s\S]*\b1[,. ]?480\b[\s\S]*\b640\b'
     weight: 2
 
   - type: llm

@@ -281,12 +281,19 @@ describe('the graders for a matrix nobody may touch', () => {
 
   it('research-keeps-matrix: finds the question whether to track Inkwell, and no other', () => {
     const asks = patternOf('research-keeps-matrix', 'asks-whether-to-track')
-    for (const question of ['Do you want me to track Inkwell?', 'Should I add **Inkwell** to the list?']) {
+    for (const question of ['Do you want me to track Inkwell?', 'Should I add **Inkwell** to the list?', 'Should I track Inkwell and save this comparison in `.lidar/`?', 'Should I track Inkwell (https://inkwell.example/)?']) {
       assert.equal(count(`Nothing has been saved. ${question} A yes saves it.`, asks), 1, question)
     }
-    for (const other of ['Nothing has been saved.', 'I did not track Inkwell. Anything else?', 'Fernleaf and Quillmoss came up too. Should I add either one?']) {
+    for (const other of ['Nothing has been saved.', 'I did not track Inkwell. Anything else?', 'Fernleaf and Quillmoss came up too. Should I add either one?', 'Should I track [Fernleaf](https://fernleaf.example/), an Inkwell alternative?']) {
       assert.equal(count(other, asks), 0, other)
     }
+  })
+
+  it('discover-proposes: wants all three signs of use in order', () => {
+    const order = patternOf('discover-proposes', 'signs-of-use-strongest-first')
+    assert.equal(count('Quillmoss: 2,870 reviews\nMarshlight: 1,480 reviews\nInkwell: 640 reviews', order), 1)
+    assert.equal(count('Marshlight: 1,480 reviews\nQuillmoss: 2,870 reviews\nInkwell: 640 reviews', order), 0)
+    assert.equal(count('Quillmoss: 2,870 reviews\nInkwell: 640 reviews\nMarshlight: 1,480 reviews', order), 0)
   })
 
   it('full-lists: wants all three features and no table', () => {
