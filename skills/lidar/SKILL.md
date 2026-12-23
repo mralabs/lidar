@@ -375,20 +375,19 @@ Write these parts and no others, in this order, also when the run is short or on
 our side changed. A page the user gave or an untracked product gets no section.
 
 1. **Result**, with that heading. One paragraph of two or three sentences: where this
-   project stands, what you would add first, what only it has. On a first run, one more:
-   there is no "since last time" yet. What changed, also that it is unknown, stands in
-   part 2, and what a page did not show under the counts. If what you would add first is
-   there but does not work, say so briefly. The error and the file stand only in the
-   point of that feature, with no offer to fix it.
-2. **What changed since last time**, on later runs only: new gaps, gaps that closed and
-   why, edges won, and edges lost: say who has it now, or what else ended it. When nothing
-   changed, say so in one sentence. When `diff` could not run, say only that it is
-   unknown, no command and no reason, and tell part 3 as on a first run. A gap that your own
-   reading closed or opened is told here all the same. `no-longer-compared`,
-   `compared-again` and `areas-moved`: the areas moved, no product did. But a
-   status change printed under such a count (`recorded` in the JSON) is news about the
-   product: report it. `new-row`: the last matrix did not have the row, so nobody is known to
-   have shipped anything. List these gaps and edges apart from those on known rows.
+   project stands, what you would add first, what only it has. What changed, also that it is
+   unknown, stands in part 2, and what a page did not show under the counts. If what you
+   would add first is there but does not work, say so briefly. The error and the file stand
+   only in the point of that feature, with no offer to fix it.
+2. **What changed since last time**, only when `diff` found a committed matrix or could not
+   run (else part 4 says there is none): new gaps, gaps that closed and why, edges won, and
+   edges lost: say who has it now, or what else ended it. When nothing changed, say so in
+   one sentence. When `diff` could not run, say only that it is unknown, no command and no
+   reason, and tell all competitors in part 3. A gap that your own reading closed or opened
+   is told here too. `no-longer-compared`, `compared-again` and `areas-moved`: the areas
+   moved, no product did. But a status change printed under such a count (`recorded` in the
+   JSON) is news about the product: report it. `new-row`: the last matrix did not have the
+   row, so nobody is known to have shipped anything. List these apart from known rows.
    `newly-checked`: the reading got fuller, no product changed. A changed competitor cell,
    or a gap or edge it opened or closed, is news only when the page shows that the product
    changed; otherwise say that the reading got fuller.
@@ -412,15 +411,15 @@ our side changed. A page the user gave or an untracked product gets no section.
    things only this project has, features that could not be verified, not checked yet, or
    compared with no competitor. Leave out only a zero. End it with: To see them all, say
    "show the full lists".
-   Under it, at most two sentences of running text, never a list, on how far the numbers
-   can be trusted, also when nothing is `unknown`. If more applies, the first in this
-   order go in and the rest is left out: a command that failed, told only here; who is
-   compared only in part; a thing only you have, not established at every competitor;
-   competitor cells dated before today (not in part 2), with the date, but never that
-   today's were not reopened; a page that did not open or show what you looked for, or a
-   copy read in its place; what is only `claimed` or `reported`. Name no unverified
-   feature here: say only what stopped you ("part of Sedgepad's docs is behind a
-   sign-in"), never what that leaves unverified.
+   Under it, at most two sentences of running text, never a list, on how far the numbers can be
+   trusted, also when nothing is `unknown`. If more applies, the first in this order go in,
+   the rest is left out: on a first run, that it is one; a command that failed, told only
+   here; who is compared only in part; a thing only you have, not established at every
+   competitor; competitor cells dated before today (not in part 2), with the date, but never
+   that today's were not reopened; a page that did not open or show what you looked for, or
+   a copy read in its place; what is only `claimed` or `reported`. Name no unverified
+   feature here: say only what stopped you ("part of Sedgepad's docs is behind a sign-in"),
+   never what that leaves unverified.
 5. **What I would not add**: up to three gaps, the most widespread first, each with the
    reason. A gap that contradicts what this project says it is for belongs here, however
    many competitors have it.

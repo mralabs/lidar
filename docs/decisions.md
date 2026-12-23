@@ -943,14 +943,31 @@ it is needed.
 `pages-of-today-are-no-limit` looks for a date, so the hour of the run matters: the CLI
 and the scaffolds stamp UTC dates and the agent's "today" is local. Past midnight at
 UTC+3 the cells of today were of the day before, and a report that said so was right.
-`evals/run.sh` therefore runs the agent in UTC. But for its fifth row the table is from
-before that change and before the last wording of this rule.
+`evals/run.sh` therefore runs the agent in UTC. But for its fourth and fifth rows the
+table is from before that change and before the last wording of this rule.
 
 With that wording, 4 of 7 headless reports on one competitor named the unverified feature
 under the counts ("so team sharing there is unverified"); with the wording before it, none
 of 7. No eval showed it. "Say only what stopped you, never what that leaves unverified"
 took the place of "say what stopped you, not which feature": none of 8. After a change to
 part 4, read a few reports of "Compare us with X" as well.
+
+The Result once said that there is no comparison with the last run, on a run where git
+was refused. The sentence came from the rule for a first run, which stood in the Result,
+and from "tell part 3 as on a first run" beside the rule for a failed `diff`. A ban next
+to them would have left the cause: now a first run has no part 2 and is named under the
+counts, and the Result knows nothing of it. "On later runs only" was not enough for
+that. With a matrix on disk that was never committed, all of 7 headless reports wrote
+"What changed is unknown", as the example report does, and only 1 said that nothing came
+before. Part 2 now goes by what `diff` found, and names part 4 for the other case;
+without that pointer 3 of 8 reports said nothing of a first run, with it 2 of 12, and no
+report of the 20 had a part 2. The eval cannot show this, because without git `diff`
+fails on every run: after a change to parts 1, 2 or 4, read a few reports in a repo with
+real git and no committed matrix.
+
+`pages-of-today-are-no-limit` reads sentence by sentence. It first looked for "today" and
+"reread" anywhere under the counts and failed four right reports that said it of our
+code. A sentence that names our code, and not their pages, is no hit.
 
 **A judge criterion says what is allowed, not only what fails.** The judge
 of `curated-competitors` failed correct proposals because the criterion
