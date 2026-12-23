@@ -296,7 +296,8 @@ ${told ? points(competitor, 'theyHave', told.they, theyHave.length) + points(com
   /** The arrow of a row stays on the line of the last word, unless that word needs the whole line */
   const withArrow = (name: string): string => {
     const [, start, last] = /^(.*?)(\S+)$/s.exec(name)!
-    return last.length > 20 ? `${esc(name)}<span class="lw"></span>` : `${esc(start)}<span class="lw">${esc(last)}</span>`
+    const insideCode = start.split('`').length % 2 === 0
+    return last.length > 20 || insideCode ? `${prose(name)}<span class="lw"></span>` : `${prose(start)}<span class="lw">${prose(last)}</span>`
   }
   const rowHtml = (row: Row): string => {
     const feature = featureOf.get(row.id)!

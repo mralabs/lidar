@@ -220,6 +220,16 @@ describe('page: hostile text', () => {
     assert.match(page, /&#60;script&#62;alert\(&#34;1&#34;\)/)
   })
 
+  it('shows backticks in a name of the feature list as code', () => {
+    const listed = (name: string) => {
+      const state = everyKind()
+      state.features.features[0].name = name
+      return /<span class="fn"><bdi>(.*?)<\/bdi>/.exec(html(prose(), state).slice(html(prose(), state).indexOf('<details class="row')))![1]
+    }
+    assert.equal(listed('Search with `--tag`'), 'Search with <span class="lw"><code>--tag</code></span>')
+    assert.equal(listed('Search with `find <b>`'), 'Search with <code>find &#60;b&#62;</code><span class="lw"></span>')
+  })
+
   it('reads backticks as code and nothing else, and leaves a brace in prose alone', () => {
     const page = html({ ...prose(), project: '{n}', result: 'Use `a <b>` and **c** {name}' })
     assert.match(page, /Use <code>a &#60;b&#62;<\/code> and \*\*c\*\* \{name\}/)
@@ -272,6 +282,34 @@ describe('page: what changed', () => {
   it('is neutral where neither a gap nor an edge opened or closed', () => {
     assert.deepEqual(card('nobody'), { squares: ['us unk', 'us none'], heading: 'Changed on your side' })
     assert.deepEqual(card('nobody', 'inkwell'), { squares: ['them unk', 'them none'], heading: 'Changed at Inkwell' })
+  })
+
+  it('says "New gap" only at the cell that opened it', () => {
+    const headings = (id: string, ours: string, theirs: Record<string, string>, asked: (string | undefined)[]) => {
+      const state = everyKind()
+      const before = everyKind()
+      const old = before.features.features.find(f => f.id === id)!
+      old.ours = oursCell(ours)
+      for (const [competitor, letter] of Object.entries(theirs)) old.theirs[competitor] = theirCell(letter, competitor)!
+      const items = asked.map(competitor => ({ feature: id, competitor, text: 'It moved' }))
+      const page = html({ ...prose(), changed: { items } }, state, { kind: 'matrix', ...before })
+      return [...page.matchAll(/<p class="k">(.*?)<\/p>/g)].map(m => m[1].replace(/<[^>]+>/g, ''))
+    }
+    // Ours lacked it before as well: the competitor opened the gap.
+    assert.deepEqual(headings('gap-part', 'm', { fernleaf: 'm' }, [undefined, 'fernleaf']), ['Changed on your side', 'New gap'])
+    assert.deepEqual(headings('gap-one', 'p', { inkwell: 'm' }, [undefined, 'inkwell']), ['Changed on your side', 'New gap'])
+    // Inkwell had it all along: losing ours opened the gap, Fernleaf only joined.
+    assert.deepEqual(headings('gap-all', 'h', { fernleaf: 'm' }, [undefined, 'fernleaf']), ['New gap', 'Changed at Fernleaf'])
+    // Neither alone would have opened it.
+    assert.deepEqual(headings('gap-part', 'h', { fernleaf: 'm' }, [undefined, 'fernleaf']), ['New gap', 'New gap'])
+    // Two at once: neither was first.
+    assert.deepEqual(headings('gap-all', 'm', { inkwell: 'm', fernleaf: 'm', marshlight: 'm' }, ['inkwell', 'fernleaf']), ['New gap', 'New gap'])
+  })
+
+  it('refuses an item on a new row at a competitor that is not compared there', () => {
+    const { state, baseline } = twoStates()
+    const text = { ...prose(), changed: { items: [{ feature: 'gap-part', competitor: 'marshlight', text: 'x' }] } }
+    assert.match(refusal(text, state, baseline), /"gap-part" did not change at marshlight/)
   })
 
   it('calls an edge lost only where a competitor got the feature', () => {
@@ -371,6 +409,8 @@ describe('page: prose that is refused', () => {
     assert.match(message, /add\[0\] needs a feature .* one of the two/)
     assert.match(message, /add\[1\] needs a feature/)
     assert.match(refusal({ ...prose(), add: [] }), /addNote is required when add is empty/)
+    const both = { ...prose(), wontAdd: [{ feature: 'gap-all', why: 'w' }, { feature: 'edge', why: 'w' }], add: [{ feature: 'gap-all', why: 'w', where: 'w' }, { feature: 'shared', why: 'w', where: 'w' }] }
+    assert.match(refusal(both), /wontAdd\[1\] feature "edge": the matrix says that your side has it[\s\S]*add\[0\] feature "gap-all" is in wontAdd too[\s\S]*add\[1\] feature "shared": the matrix says/)
   })
 
   it('refuses what is not a JSON object, and values of the wrong type', () => {

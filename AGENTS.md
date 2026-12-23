@@ -196,7 +196,8 @@ What they do not prove:
   rows; it does not decide sameness (`docs/decisions.md`).
 - **The page says only what the matrix says.** Every number, square and link
   comes from the cells; there is no field for one in the agent's JSON, and a
-  sentence that goes against the matrix is refused. All text is escaped,
+  point, a changed item or advice on a feature that goes against the matrix is
+  refused. All text is escaped,
   cells too, because it comes from web pages. No script and no request, by its
   content security policy, and no referrer. A page is never overwritten
   (`docs/decisions.md`, "The page").

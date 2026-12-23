@@ -76,7 +76,7 @@ h1{font-size:clamp(40px,8.6vw,132px);line-height:1;letter-spacing:-.03em}h1 span
 .rival header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px 64px;align-items:end;padding-top:28px;border-top:4px solid var(--ink)}
 .rival h2 a{text-decoration:none}.rival h2 a:hover{text-decoration:underline;text-decoration-thickness:4px}
 .rival header p{margin-top:12px;max-width:46ch}
-.tug{display:grid;grid-template-columns:minmax(0,calc(var(--a)*1fr)) minmax(0,calc(var(--b)*1fr));grid-template-columns:auto auto;justify-content:space-between;gap:10px 28px}
+.tug{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:10px 28px}
 .rival .tug p{margin:0;line-height:1.2}.tug b{font:700 44px/1 var(--display)}
 .tb{text-align:end}.ba,.bb{display:flex;flex-wrap:wrap;align-content:start;gap:4px}.bb{justify-content:flex-end}.tug .t{width:20px;height:28px}
 .rival>h3{margin-top:36px}

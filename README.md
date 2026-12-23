@@ -170,7 +170,7 @@ committed with `.lidar/`. It names your gaps and files of your code, and holds
 the advice: in a public repo, everyone can read that. lidar reads no page back,
 so you can delete one whenever you like.
 
-Do not edit them by hand. The CLI refuses claims without evidence, and it
+Do not edit the two JSON files by hand. The CLI refuses claims without evidence, and it
 refuses a file that contains one.
 
 ## License

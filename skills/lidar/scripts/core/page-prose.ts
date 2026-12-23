@@ -258,11 +258,19 @@ export function readProse(
 
   const limits = required('', root, 'limits')
 
+  const weHaveIt = (at: string, id: string) => {
+    if (features.features.find(f => f.id === id)!.ours?.status === 'have') {
+      problems.push(`${at}feature ${JSON.stringify(id)}: the matrix says that your side has it, so there is nothing to add`)
+    }
+  }
   const refusedFeatures = new Set<string>()
   const wontAdd = list('', root, 'wontAdd', MAX_WONT_ADD).map(([at, entry]) => {
     onlyFields(at, entry, ['feature', 'why'])
     const feature = required(at, entry, 'feature')
-    if (knownFeature(at, feature)) once(at, refusedFeatures, feature, `feature ${JSON.stringify(feature)}`)
+    if (knownFeature(at, feature)) {
+      once(at, refusedFeatures, feature, `feature ${JSON.stringify(feature)}`)
+      weHaveIt(at, feature)
+    }
     return { feature, why: required(at, entry, 'why') }
   })
 
@@ -274,7 +282,11 @@ export function readProse(
     if ((entry.feature === undefined) === (entry.title === undefined)) {
       problems.push(`${at}needs a feature of the matrix or a title of its own, one of the two`)
     }
-    if (knownFeature(at, feature)) once(at, advised, feature, `feature ${JSON.stringify(feature)}`)
+    if (knownFeature(at, feature)) {
+      once(at, advised, feature, `feature ${JSON.stringify(feature)}`)
+      weHaveIt(at, feature)
+      if (refusedFeatures.has(feature)) problems.push(`${at}feature ${JSON.stringify(feature)} is in wontAdd too: it is one or the other`)
+    }
     return {
       feature,
       title,

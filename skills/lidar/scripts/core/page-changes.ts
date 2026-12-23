@@ -36,7 +36,12 @@ function heading(diff: Diff, feature: string, competitor: string | undefined, fr
   const gotIt = hasIt(to) && !hasIt(from)
 
   const opened = diff.newGaps.find(g => g.id === feature)
-  if (opened && !opened.why && (ours ? lacksIt(to) : gotIt)) return 'newGap'
+  if (opened && !opened.why) {
+    const justGotIt = [...diff.theirsChanges, ...diff.comparisonChanges].filter(c => c.feature === feature && !hasIt(c.from)).map(c => c.competitor)
+    const hadItAlready = opened.haveIt.some(id => !justGotIt.includes(id))
+    // A gap needs both: we lack it and someone has it. What was so before did not open it.
+    if (ours ? lacksIt(to) && !lacksIt(from) : gotIt && !hadItAlready) return 'newGap'
+  }
   const closed = diff.closedGaps.find(g => g.feature === feature)
   if (closed?.why === 'we-have-it' && ours) return 'gapClosed'
   if (closed?.why === 'no-competitor-has-it' && !ours && hasIt(from)) return 'gapClosed'
@@ -48,7 +53,7 @@ function heading(diff: Diff, feature: string, competitor: string | undefined, fr
   return ours ? 'changedYours' : 'changedAt'
 }
 
-/** null when the cell is the same in both states */
+/** null when the cell is the same in both states, or a new row is not compared there */
 export function changeOf(
   diff: Diff,
   features: FeaturesFile,
@@ -57,7 +62,8 @@ export function changeOf(
   competitor?: string
 ): Change | null {
   if (diff.newFeatures.includes(feature)) {
-    return { from: 'unchecked', to: stateNow(features, competitors, feature, competitor), heading: 'newInComparison' }
+    const to = stateNow(features, competitors, feature, competitor)
+    return to === 'not-compared' ? null : { from: 'unchecked', to, heading: 'newInComparison' }
   }
   const cell = [...diff.oursChanges, ...diff.theirsChanges, ...diff.comparisonChanges].find(
     c => c.feature === feature && c.competitor === competitor
