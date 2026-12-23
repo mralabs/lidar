@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A repo with one approved competitor, Fernleaf, and one row checked at it. The
-# fictional site has two more products that fit. The same repo as
+# fictional site has two more products that fit and one that is abandoned. The same repo as
 # `research-keeps-matrix`.
 set -euo pipefail
 

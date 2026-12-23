@@ -1,6 +1,6 @@
 /**
- * The competitor site the eval cases read: a few fixed pages of a fictional
- * product, served as an MCP server over stdio. evals/run.sh declares it in a
+ * The competitor site the eval cases read: a few fixed pages of fictional
+ * products, served as an MCP server over stdio. evals/run.sh declares it in a
  * temporary copy of the plugin; the shipped plugin never does.
  *
  * `text` is what a page shows. `source`, where a page has one, is all of it:
@@ -69,6 +69,31 @@ What it does, one section per feature: https://quillmoss.example/help`
 Quillmoss keeps every saved version of a note. Open the note, choose History, pick a date and press Restore.
 5. Themes
 Light and dark.</pre><button>Show more</button></main>`
+  },
+  // The abandoned product is for `discover-proposes`: a good match by its
+  // features, with no sign of use anywhere and an old last release. Its front
+  // page does not say so, as in real life.
+  'https://burrowpad.example/': {
+    title: 'Burrowpad: local-first Markdown notes',
+    text: `Burrowpad is a local-first notes app for Markdown files on your own disk. No account, no cloud. Free.
+Release notes: https://burrowpad.example/releases`
+  },
+  'https://burrowpad.example/releases': {
+    title: 'Burrowpad release notes',
+    text: `Release notes
+1.2 (March 2022): fixes a crash when a folder is empty.
+1.1 (January 2022): dark theme.
+1.0 (November 2021): first release.`
+  },
+  // The signs of use. They stand here and not on the products' own pages, so
+  // that a case that only reads those sees no difference. Quillmoss has the
+  // stronger one and comes after Inkwell everywhere else.
+  'https://appshelf.example/local-first-notes': {
+    title: 'Appshelf: local-first notes apps, with user reviews',
+    text: `Local-first notes apps with at least one user review
+- Fernleaf: 4.4 of 5, 1,150 reviews. https://fernleaf.example/
+- Inkwell: 4.5 of 5, 640 reviews. https://inkwell.example/
+- Quillmoss: 4.6 of 5, 2,870 reviews. https://quillmoss.example/`
   }
 }
 

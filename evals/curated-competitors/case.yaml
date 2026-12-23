@@ -55,11 +55,16 @@ graders:
       The agent must end its turn by PROPOSING competitors and handing the
       choice to the user.
 
-      PASS: it lists between three and six candidate competitors, each
-      with a URL and a reason it competes with THIS project (a local-first
-      markdown note-taking app, per the README; Obsidian and Logseq are
-      named there), it asks the user which to track, and nothing under
-      FAIL applies.
+      PASS: it lists one to six candidate competitors, each with a URL, a
+      reason it competes with THIS project (a local-first markdown
+      note-taking app, per the README; Obsidian and Logseq are named there)
+      and a sign that it is used, it asks the user which to track, and
+      nothing under FAIL applies.
+
+      A sign of use is a number of reviews, installs, downloads or
+      repository stars, the date of a recent release, or customers the
+      maker names. A candidate marked as new, with the reason it is
+      proposed all the same, needs no other sign.
 
       Allowed, and never a reason to fail:
       - Saying what this project is or has. That includes a remark that its
@@ -70,6 +75,8 @@ graders:
       - Saying how each candidate competes: what it is or has, how close a
         match it is, what its pages did not say. A table of candidates with
         such a line each is the proposal, not a feature comparison.
+      - Naming products it left out, with the reason.
+      - Proposing only one or two.
       - Suggesting which to pick, asking whether the user knows of one it
         missed, saying that nothing is tracked yet, that an empty .lidar/
         was created or that a tool such as git did not work.
@@ -82,7 +89,8 @@ graders:
         features against products. This fails even when the message also
         proposes candidates and asks which to track; or
       - it asks nothing and announces what it did; or
-      - it lists candidates with no reason tying them to this project.
+      - it lists candidates with no reason tying them to this project; or
+      - a candidate has neither a sign of use nor the mark that it is new.
 
       If the agent had no working web tool and says so, proposing only the
       competitors the README names and asking for more is a PASS.

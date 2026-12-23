@@ -65,22 +65,34 @@ for new products: no analysis run and no gap report.
    `<product> vs`, and the listing sites for the domain (G2, AlternativeTo,
    Product Hunt, or the niche equivalent). Prefer products with the same
    users over products with the same technology.
-3. **Propose three to six candidates and stop.** If some are tracked
-   already, there is no minimum: propose the new ones you found, six at most,
-   and do not call them few. Leave out the tracked ones and those the user
-   turned down in this session, and say first who is tracked. Finding none is
-   a valid answer: say what you searched for. For each: name, URL, and
-   one line on why it competes with THIS project. A specialist in one part
-   of it is a good candidate, often the best at that part: say which part, so
-   that the user approves both, and put it in `--why`. Open each URL before
-   you propose it: a listing site's link can be dead or point somewhere
-   else, and once cells are recorded a competitor's URL cannot be changed
-   without dropping its column. The URL is the product's own site; a help
-   centre, store page or listing is evidence, cited in the cell it
-   supports. If the product has no site, use the page its maker keeps for it
-   (a store page, a repository). Ask the user which to track, and whether
-   they know one you missed; "none" is an answer too. Say that `/lidar <name>`
-   looks at one first without tracking it. End your turn there.
+3. **Propose the ones worth tracking, six at most, and stop.** There is no
+   minimum: two good ones are a full answer, and so is none, if you say what
+   you searched for. Leave out the tracked ones and those the user turned down
+   in this session, and say first who is tracked. For each:
+   - name, URL, and one line on why it competes with THIS project. A specialist
+     in one part of it is a good candidate, often the best at that part: say
+     which part, so that the user approves both, and put it in `--why`;
+   - a sign that it is used, linked to the page you read it on: number of
+     reviews, store installs, repository stars, customers its maker names, the
+     date of the last release. The strongest sign comes first in the list.
+
+   **Leave out the weak ones**: you found no sign of use, or the last release
+   or update is about a year old or more. A finished product with other
+   evidence of use may stay: say both facts. No number of users is the limit;
+   measure against the other products in the niche. A new or small one that is
+   a serious competitor may stay too, marked as new, with the reason. Name what
+   you left out in one line after the list, with the reason, so that the user
+   can still ask for it. Say what you did not find ("I found no reviews"),
+   never "few users". Never filter a product the user names.
+
+   Open each URL before you propose it: a listing site's link can be dead or
+   point somewhere else, and once cells are recorded a competitor's URL cannot
+   be changed without dropping its column. The URL is the product's own site; a
+   help centre, store page or listing is evidence, cited in the cell it
+   supports. If the product has no site, use the page its maker keeps for it (a
+   store page, a repository). Ask the user which to track, and whether they
+   know one you missed; "none" is an answer too. Say that `/lidar <name>` looks
+   at one first without tracking it. End your turn there.
 
 Do not add a competitor, add a feature or record anything in this turn.
 The list is curated: a competitor enters it only when the user said so.

@@ -462,6 +462,35 @@ later session, as one line to ignore. Storing them has a price either way:
 
 Build it when a user turns the same candidate down twice and minds.
 
+## A proposal leaves out what nobody seems to use (2026-12-23)
+
+Some of the products lidar proposed had very few users or were poor. SKILL.md
+only asked for a URL that opens, and "three to six candidates" set a floor,
+which probably made the agent fill the list; that was not measured. The owner
+decided:
+
+- **No floor.** Up to six, as many as are worth it. A weak third candidate
+  costs the user a column that has to be read and checked at every run.
+- **Every candidate shows a sign of use, with its link**, strongest first. The
+  user can judge a number of reviews; "popular" is a claim without evidence.
+- **No sign, or no release for about a year, means left out, but said.** One
+  line names what was left out and why, so a wrong guess can be put right. An
+  old release alone does not count against a product that shows use elsewhere:
+  finished software can be stable.
+- **No number of users as a threshold.** A thousand reviews is little for a
+  notes app and a lot for a tool for one trade. A fixed number would empty the
+  list in the small niches, where the few competitors matter most. The measure
+  is the other products in the same niche, and a new product can stay when it
+  is marked as new.
+- **"I found no reviews", never "few users".** A search that finds nothing
+  says something about the search. It is the rule for `missing`, in prose.
+- **Only for what the agent proposes.** A product the user names is researched
+  or tracked as before. Nothing about use is stored: it is a reason to propose,
+  and `.lidar/` holds what products can do.
+
+This lives in SKILL.md, because the CLI does not see a proposal.
+`discover-proposes` guards it with a product that fits well and is abandoned.
+
 ## Edges in the diff, and what a later run may add (2026-12-22)
 
 The second analysis on this repo worked, but it left the reader of the report,

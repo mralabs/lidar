@@ -15,7 +15,7 @@ different set of competitors and no memory of the first. lidar keeps the
 parts that should not change between runs:
 
 - **A competitor list you approved.** On the first run the agent proposes
-  candidates and waits. Later runs use the same list, and ask before
+  up to six candidates, each with a sign that people use it, and waits. Later runs use the same list, and ask before
   adding to it.
 - **A feature matrix in git.** One row per feature, with what your code
   has and what each competitor has. Every claim carries its evidence: a
@@ -94,6 +94,10 @@ In the repo you want analysed:
 - `/lidar acme.com` or "compare us with Acme": compares you with Acme. If
   you do not track it yet, nothing is saved unless you say yes.
 - `/lidar discover`: proposes competitors you do not track yet. You pick.
+
+A proposal can be short. A product with no sign of use, or without a release
+for about a year, is named with the reason but not proposed. You can still ask
+for it.
 
 In Codex, type `$lidar` instead of `/lidar`. In any agent, asking "what are
 we missing compared to our competitors?" should start it too.

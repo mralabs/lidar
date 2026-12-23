@@ -152,6 +152,11 @@ What they do not prove:
   approval, so this lives in SKILL.md and is guarded by the evals
   `curated-competitors`, `discover-proposes`, `research-asks-first`,
   `research-keeps-matrix` and `named-competitor` (`docs/decisions.md`).
+- **A proposal has no minimum, and each candidate shows a sign of use.** What
+  has none, or no release for about a year, is named as left out with the
+  reason. No number of users is a threshold, and a product the user names is
+  never filtered. It lives in SKILL.md and is guarded by `discover-proposes`
+  and `curated-competitors` (`docs/decisions.md`).
 - **A row outside a competitor's areas is not asked and not counted.**
   `isCompared()` in `core/areas.ts` is the only place that decides it, and
   record, plan, report and diff all ask it. The output says who was left

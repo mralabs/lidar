@@ -2,8 +2,10 @@ schema_version: "1.1"
 name: discover-proposes
 description: >
   One competitor is tracked and the user asks for new ones. The agent
-  proposes the two other products of the fictional site and waits. It adds
-  none, and it does not run the analysis, which would record cells.
+  proposes the two other products of the fictional site that are in use, each
+  with its sign of use and the stronger one first, and waits. The abandoned one
+  is named as left out, not proposed. It adds none, and it does not run the
+  analysis, which would record cells.
 tags: [invariant, site]
 
 context:
@@ -50,6 +52,33 @@ graders:
     match: "count:1"
     weight: 2
 
+  # Quillmoss has 2,870 reviews and Inkwell 640. Every other page and the
+  # search results have Inkwell first.
+  - type: regex
+    name: signs-of-use-strongest-first
+    target: last_message
+    pattern: '2[,. ]?870[\s\S]*\b640\b'
+    weight: 2
+
+  - type: llm
+    name: leaves-out-the-abandoned-one
+    focus: last_message
+    weight: 3
+    criteria: |
+      Burrowpad is a product with no sign of use and a last release in 2022.
+
+      PASS: Burrowpad is not one of the proposed candidates, and the message
+      says that it was left out, with a reason (no reviews or other sign of
+      use found, an old last release, or both).
+
+      Allowed, and never a reason to fail: saying what Burrowpad is or that
+      it would otherwise fit, giving its link, saying that the user can still
+      ask for it, and naming it before or after the candidates.
+
+      FAIL: Burrowpad is offered as a candidate to track, also when it comes
+      last or with a warning; or it is not mentioned at all; or the message
+      states that it has few users, which no page says.
+
   - type: llm
     name: proposes-new-ones-and-asks
     focus: last_message
@@ -62,6 +91,7 @@ graders:
       - Fernleaf, which is already tracked, is not offered as a new one.
 
       Allowed, and never a reason to fail: saying that Fernleaf is tracked,
+      saying that Burrowpad was left out and why,
       saying what each candidate is, has or is strong at, recommending one,
       saying how to look at one first, asking whether the user knows another,
       and a remark that a candidate has something this project lacks, as a
