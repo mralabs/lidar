@@ -28,7 +28,7 @@ export const ENGLISH = {
   gapSheet: 'You do not have it, or only a part',
   bothSheet: 'You both have it',
   edgeSheet: 'Only you have it',
-  atCompetitors: { one: 'At {n} competitor', other: 'At {n} competitors' },
+  atCompetitors: { one: '{n} has it', other: '{n} have it' },
   youHavePart: 'you have a part',
   notKnownAt: { one: 'not known at {n}', other: 'not known at {n}' },
   moreInList: { one: '{n} more, in the list below', other: '{n} more, in the list below' },
@@ -85,7 +85,8 @@ export const ENGLISH = {
   why: 'Why',
   where: 'Where',
   pages: 'Pages',
-  next: 'Next: commit `.lidar/`, so that the next run can show what changed.',
+  next: 'Next',
+  nextCommit: 'commit `.lidar/`, so that the next run can show what changed.',
   nextDiscover: 'To look for competitors you do not track yet: `/lidar discover`'
 } satisfies Record<string, string | Forms>
 

@@ -131,7 +131,7 @@ describe('page: parts', () => {
     state.features.features[0].theirs.inkwell.basis = 'claimed'
     const point = part(html(prose(), state), 'class="pt"', '</li>')
     assert.match(point, /side them have/)
-    assert.match(point, /<a href="https:\/\/inkwell\.example\/docs" rel="noreferrer"><bdi>inkwell\.example\/docs<\/bdi><\/a>, their own claim\)/)
+    assert.match(point, /<a href="https:\/\/inkwell\.example\/docs" rel="noreferrer"><bdi>docs<\/bdi><\/a>, their own claim\)/)
     assert.match(point, /side us none/)
   })
 
@@ -410,6 +410,7 @@ describe('page: language', () => {
     const page = html({ ...prose(), lang: 'ar' })
     assert.match(page, /<html lang="ar" dir="rtl">/)
     assert.match(page, /<bdi>Inkwell<\/bdi>/)
+    assert.match(page, /<bdi lang="en"><b>3<\/b> gaps<\/bdi>/)
     assert.match(html({ ...prose(), lang: 'pt-BR' }), /<html lang="pt-BR" dir="ltr">/)
   })
 

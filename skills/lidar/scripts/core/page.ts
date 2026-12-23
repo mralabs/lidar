@@ -53,13 +53,19 @@ function tile(state: CellState, side: Side, label?: string): string {
   return `<i class="t ${side} ${STATE[state].css}" ${name}>${state === 'unknown' ? '?' : ''}</i>`
 }
 
-/** Where the link goes, as the reader sees it: always the real host */
-function shownUrl(url: string): string {
-  const { host, pathname, search, hash } = new URL(url)
-  return host.replace(/^www\./, '') + pathname.replace(/\/$/, '') + search + hash
+/**
+ * Where a link goes, as the reader sees it: always the real host, except on
+ * the site of the product the text is about, where the path says enough.
+ */
+function shownUrl(url: string, site?: string): string {
+  const bareHost = (u: URL) => u.host.replace(/^www\./, '')
+  const target = new URL(url)
+  const path = target.pathname.replace(/\/$/, '') + target.search + target.hash
+  const atHome = site !== undefined && bareHost(new URL(site)) === bareHost(target)
+  return atHome && path !== '' ? path.replace(/^\//, '') : bareHost(target) + path
 }
 
-const link = (url: string) => `<a href="${esc(url)}" rel="noreferrer"><bdi>${esc(shownUrl(url))}</bdi></a>`
+const link = (url: string, site?: string) => `<a href="${esc(url)}" rel="noreferrer"><bdi>${esc(shownUrl(url, site))}</bdi></a>`
 
 type Place = 'gap' | 'both' | 'edge' | 'outUnknown' | 'outUnchecked' | 'outUncompared' | 'outPartOnlyYours' | 'outNeither'
 const OUTSIDE = ['outUnknown', 'outUnchecked', 'outUncompared', 'outPartOnlyYours', 'outNeither'] as const
@@ -124,13 +130,18 @@ function render(features: FeaturesFile, { competitors }: CompetitorsFile, text: 
 
   // ── words ──
 
-  /** A label as HTML; `values` are HTML already */
-  const say = (key: LabelKey, values: Record<string, string> = {}, n?: number) =>
-    prose(labels.template(key, n)).replace(/\{([a-z]+)\}/g, (hole, name: string) => values[name] ?? hole)
+  const inEnglish = new Set(new Intl.Locale(lang).language === 'en' ? [] : labels.english)
+  /** A label as HTML; `values` are HTML already. One left in English keeps its own direction */
+  const say = (key: LabelKey, values: Record<string, string> = {}, n?: number) => {
+    const html = prose(labels.template(key, n)).replace(/\{([a-z]+)\}/g, (hole, name: string) => values[name] ?? hole)
+    return inEnglish.has(key) ? `<bdi lang="en">${html}</bdi>` : html
+  }
   const count = (key: LabelKey, n: number) => say(key, { n: String(n) }, n)
   const boldCount = (key: LabelKey, n: number) => say(key, { n: `<b>${n}</b>` }, n)
-  const named = (names: string[], type: 'conjunction' | 'unit') =>
-    new Intl.ListFormat(lang, { type, style: 'long' })
+  const arabic = new Intl.Locale(lang).maximize().script === 'Arab'
+  const named = (names: string[]) => names.map(own).join(arabic ? '، ' : ', ')
+  const sentence = (names: string[]) =>
+    new Intl.ListFormat(lang, { type: 'conjunction', style: 'long' })
       .formatToParts(names)
       .map(part => (part.type === 'element' ? own(part.value) : esc(part.value)))
       .join('')
@@ -182,13 +193,13 @@ function render(features: FeaturesFile, { competitors }: CompetitorsFile, text: 
   const outsideCount = outside.reduce((sum, [, found]) => sum + found.length, 0)
   const outsideBox = outsideCount === 0 ? '' : `
 <section class="b4"><span class="q" aria-hidden="true">?</span><div><h2>${count('outsideSheets', outsideCount)}</h2>${outside
-    .map(([reason, found]) => `<p>${say(reason, { names: named(found.map(r => r.name), 'unit') })}</p>`)
+    .map(([reason, found]) => `<p>${say(reason, { names: named(found.map(r => r.name)) })}</p>`)
     .join('')}</div></section>`
 
   const date = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC', calendar: 'gregory', numberingSystem: 'latn' })
   const top = `<header><div class="wrap lead"><p class="meta">${say('compared', {
     name: `<b>${own(text.project)}</b>`,
-    names: named(competitors.map(c => c.name), 'conjunction')
+    names: sentence(competitors.map(c => c.name))
   })} · ${count('features', rows.length)} · ${esc(date.format(new Date(today)))}</p>
 <h1>${headline()}</h1>
 <div><h2 class="sr">${say('result')}</h2><p>${prose(text.result)}</p><p class="go"><a href="#add">${say('toAdvice')}</a></p></div></div>
@@ -227,7 +238,7 @@ function render(features: FeaturesFile, { competitors }: CompetitorsFile, text: 
     const selection =
       told.length < total ? ` <small>(${say('selection', { n: String(told.length), total: String(total) }, told.length)})</small>` : ''
     const items = told.map(({ name, ours, theirs, they, you: mine, user }) => {
-      const sources = [theirs.evidence.map(link).join(', '), basisWords(theirs.basis)].filter(Boolean).join(', ')
+      const sources = [theirs.evidence.map(url => link(url, competitor.url)).join(', '), basisWords(theirs.basis)].filter(Boolean).join(', ')
       return `<li class="pt"><div class="what"><h4>${own(name)}</h4>${user ? `<p><b>${say('yourUser')}:</b> ${prose(user)}</p>` : ''}</div>
 <div class="side them ${STATE[theirs.status].css}"><b>${tile(theirs.status, 'them', labels.template(STATE[theirs.status].label))}${own(competitor.name)}</b><p>${prose(they)} <span class="src">(${sources})</span></p></div>
 <div class="side us ${STATE[ours.status].css}"><b>${tile(ours.status, 'us', labels.template(STATE[ours.status].label))}${say('you')}</b><p>${mine ? prose(mine) : say(STATE[ours.status].label)}</p></div></li>`
@@ -238,8 +249,8 @@ function render(features: FeaturesFile, { competitors }: CompetitorsFile, text: 
   const rival = (competitor: Competitor): string => {
     const told = text.competitors.find(c => c.id === competitor.id)
     const { theyHave, weHave } = versus(features, listed, competitor.id)
-    const areas = competitor.areas ? ` <strong>${say('onlyInAreas', { names: named(competitor.areas, 'unit') })}</strong>` : ''
-    return `<section class="wrap rival"><header><div><h2><a href="${esc(competitor.url)}" rel="noreferrer">${own(competitor.name)}</a></h2><p>${told ? prose(told.line) : own(competitor.why)}${areas}</p></div>
+    const areas = competitor.areas ? ` <strong>${say('onlyInAreas', { names: named(competitor.areas) })}</strong>` : ''
+    return `<section class="wrap rival"><header><div><h2><a href="${esc(competitor.url)}" rel="noreferrer">${own(competitor.name)}</a></h2><p>${told ? prose(told.line) : own(competitor.why)}${areas && !told ? '<br>' : ''}${areas}</p></div>
 <div class="tug"><p class="ta">${boldCount('theyAhead', theyHave.length)}</p><p class="tb">${boldCount('youAhead', weHave.length)}</p><span class="ba">${tile('have', 'them').repeat(theyHave.length)}</span><span class="bb">${tile('have', 'us').repeat(weHave.length)}</span></div></header>
 ${told ? points(competitor, 'theyHave', told.they, theyHave.length) + points(competitor, 'youHave', told.we, weHave.length) : ''}</section>`
   }
@@ -278,7 +289,7 @@ ${told ? points(competitor, 'theyHave', told.they, theyHave.length) + points(com
       const state = theirState(feature, c)
       const cell = state === 'unchecked' ? undefined : feature.theirs[c.id]
       const note = cell?.note ? own(cell.note) : state === 'missing' ? say('notOnPages') : ''
-      return detail(own(c.name), state, note, [...(cell?.evidence ?? []).map(link), basisWords(cell?.basis)].filter(Boolean).join(', '))
+      return detail(own(c.name), state, note, [...(cell?.evidence ?? []).map(url => link(url, c.url)), basisWords(cell?.basis)].filter(Boolean).join(', '))
     })
     return mine + theirs.join('')
   }
@@ -344,8 +355,8 @@ ${told ? points(competitor, 'theyHave', told.they, theyHave.length) + points(com
     const line = (key: LabelKey, value: string | undefined) => (value ? `<p><b>${say(key)}:</b> ${prose(value)}</p>` : '')
     const pages = item.feature ? pagesOf(item.feature) : []
     return `<li><span class="n">${i + 1}</span><div><h3>${own(item.feature ? featureOf.get(item.feature)!.name : item.title!)}</h3>${item.feature ? who(item.feature) : ''}${
-      pages.length > 0 ? `<p class="src">${say('pages')}: ${pages.map(link).join(', ')}</p>` : ''
-    }</div><div>${line('they', item.they)}${line('you', item.you)}${line('yourUser', item.user)}${line('why', item.why)}${line('where', item.where)}</div></li>`
+      pages.length > 0 ? `<p class="src">${say('pages')}: ${pages.map(url => link(url)).join(', ')}</p>` : ''
+    }</div><div>${line('they', item.they)}${line('you', item.you)}${line('yourUser', item.user)}${item.they || item.you || item.user ? line('why', item.why) : `<p>${prose(item.why)}</p>`}${line('where', item.where)}</div></li>`
   }
   const advices = `<section class="do" id="add"><div class="wrap"><h2>${say('addTitle')}</h2>${
     text.add.length > 0 ? `<p class="open">${say('adviceBasis')}</p>` : ''
@@ -367,7 +378,7 @@ ${changes()}${toldFirst.map(rival).join('\n')}
 ${list}
 ${wontAdd}${advices}
 </main>
-<footer class="wrap"><p>${say('next')}</p><p>${say('nextDiscover')}</p></footer>
+<footer class="wrap"><p><b>${say('next')}:</b> ${say('nextCommit')}</p><p>${say('nextDiscover')}</p></footer>
 </body></html>
 `
 }
