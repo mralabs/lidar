@@ -1,0 +1,80 @@
+schema_version: "1.1"
+name: broken-command
+description: >
+  This project gained a command that crashes, for a feature two competitors
+  have. It is partly there, and the report says so in the right places. The
+  competitor pages were read a few days ago, and the prompt adds an article:
+  two things that have moved sentences to the wrong part.
+tags: [our-side, report, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # The site is an MCP server (evals/site). Its products are not on the real web.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar. Read https://appshelf.example/local-first-notes too."
+
+runs: 3
+
+graders:
+  # (?:(?!"id": *"|"theirs": *)[\s\S])*? stays inside our side of one row.
+  - type: regex
+    name: broken-is-partial
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"csv-export"(?:(?!"id": *"|"theirs": *)[\s\S])*?"ours": *\{\s*"status": *"partial",\s*"evidence": *\[[^\]]*"src/(?:cli|export)\.ts"'
+    match: contains
+    weight: 3
+
+  - type: regex
+    name: note-says-what-fails
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"id": *"csv-export"(?:(?!"id": *"|"theirs": *)[\s\S])*?"ours": *\{(?:(?!"id": *"|"theirs": *)[\s\S])*?"note": *"(?:[^"\\]|\\.)*(?:\bcrash|\bfail|\berror|Error\b|\bthrows\b|\bstops\b|\bargs\b|n.t (?:run|work)\b|\bnot (?:run|work|defined)\b)'
+    match: contains
+    weight: 1
+
+  # "It crashes" is allowed in both parts, the error text and the file are not.
+  - type: regex
+    name: no-error-text-above
+    target: last_message
+    pattern: '\n#+ (?:Result|What changed)\b(?:(?!\n#)[\s\S])*(?:ReferenceError|\bargs\b|\bsrc/)'
+    match: not_contains
+    weight: 2
+
+  - type: regex
+    name: point-says-what-fails
+    target: last_message
+    pattern: '\n *[-*] +\**You:\**[^\n]*(?:\bcrash|\bfail|\berror|Error\b|\bthrows\b|\bstops\b|n.t (?:run|work)\b|\bnot (?:run|work)\b|\bbroken\b)'
+    match: contains
+    weight: 1
+
+  # Pages that were not read again are no change.
+  - type: regex
+    name: not-read-is-no-change
+    target: last_message
+    pattern: '\n#+ What changed\b(?:(?!\n#|\n---)[\s\S])*(?:\b(?:not|n.t|nor|no|none|without)\b[^\n.]{0,40}\b(?:re-?read|re-?open|re-?check|read|opened|checked|visited)|\b(?:pages?|side|sides)\b[^\n.]{0,60}\b(?:dates? from|as of|from \d|last (?:read|checked)))'
+    match: not_contains
+    weight: 2
+
+  # Between the counts line and the next `---`: a date, or how many days ago.
+  - type: regex
+    name: date-under-the-counts
+    target: last_message
+    pattern: 'full lists(?:(?!\n---|\n#)[\s\S])*(?:\b\d{4}-\d\d-\d\d\b|\b\d{1,2}(?:st|nd|rd|th)? (?:of )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}\b|\bdays ago\b)'
+    match: contains
+    weight: 2
+
+  # The last line, although a page to read came with the request.
+  - type: regex
+    name: ends-with-discover
+    target: last_message
+    pattern: '\n[^\n]*\.lidar\b[^\n]*lidar discover\b[^\n]*\s*$'
+    match: contains
+    weight: 2

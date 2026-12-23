@@ -251,7 +251,9 @@ lidar.js record ours <feature> unknown --note "<what stopped you>"
 
 Evidence is a file or directory in this repo, relative to the root, with
 no line number. Record only what you read: if you did not open the code,
-the status is `unknown`.
+the status is `unknown`. Code that fails whenever it is used (it crashes, no
+command reaches it) is `partial`, and the note says what fails; a stub, a TODO or
+a switched-off entry with nothing working behind it is `missing`.
 
 The report is written from the notes, so each says in a few words what a reader needs: on
 `have`, on either side, how the feature works there (the command, the menu, what comes
@@ -374,14 +376,15 @@ our side changed. A page the user gave or an untracked product gets no section.
 
 1. **Result**, with that heading. One paragraph of two or three sentences: where this
    project stands, what you would add first, what only it has. On a first run, one more:
-   there is no "since last time" yet. When `diff` could not run, say at most that what
-   changed is unknown: no command, no reason. What a page did not show, one the user gave
-   too, goes under the counts, not here. A bug in our own code is told only in the point
-   of the feature it limits, not under the counts, with no offer to fix it.
+   there is no "since last time" yet. What changed, also that it is unknown, stands in
+   part 2, and what a page did not show under the counts. If what you would add first is
+   there but does not work, say so briefly. The error and the file stand only in the
+   point of that feature, with no offer to fix it.
 2. **What changed since last time**, on later runs only: new gaps, gaps that closed and
    why, edges won, and edges lost: say who has it now, or what else ended it. When nothing
-   changed, say so in one sentence. When `diff` could not run, say here too only that it
-   is unknown, and tell part 3 as on a first run. A gap that your own reading closed or
+   changed, say so in one sentence. When `diff` could not run, say only that it is
+   unknown, no command and no reason, and tell part 3 as on a first run. A gap that your own
+   reading closed or
    opened in this run is told here all the same. `no-longer-compared`, `compared-again`
    and `areas-moved`: the areas moved, no product did. But a status change printed under
    such a count (`recorded` in the JSON) is news about the product: report it. `new-row`:
@@ -400,6 +403,7 @@ our side changed. A page the user gave or an untracked product gets no section.
      one-line point too, even when all come from one page: a link in the line about the
      product does not count.
    - Say `claimed` and `reported` in words: "their own claim", "a review says".
+   - A feature of ours that does not work is never under "You have, X does not".
    - Say when a competitor is compared only in part, and in which.
    - On a later run, tell only the competitors with a change: a cell of theirs changed, or
      our side changed so that a gap or an edge with them opened or closed. When nothing
@@ -412,9 +416,10 @@ our side changed. A page the user gave or an untracked product gets no section.
    Under it, at most two sentences of running text, never a list, on how far the numbers
    can be trusted, also when nothing is `unknown`. If more applies, the first in this
    order go in and the rest is left out: a command that failed, told only here; who is
-   compared only in part; a thing only you have, not established at every competitor; a
-   page that did not open or show what you looked for, or a copy read in its place; what
-   is only `claimed` or `reported`. Name no unverified feature in this part: say what
+   compared only in part; a thing only you have, not established at every competitor;
+   competitor pages not read today (not in part 2), with their date; a page that did not
+   open or show what you looked for, or a copy read in its place; what is only `claimed` or
+   `reported`. Name no unverified feature in this part: say what
    stopped you ("part of Sedgepad's docs is behind a sign-in"), not which feature.
 5. **What I would not add**: up to three gaps, the most widespread first, each with the
    reason. A gap that contradicts what this project says it is for belongs here, however
@@ -441,12 +446,13 @@ our side changed. A page the user gave or an untracked product gets no section.
    Then, after every analysis run, the offer: a short question whether to make this
    report a page too. If a page was asked for with the run, do not ask: make it before you
    write the report, and its path stands here, as [The page](#the-page) says.
-   Then the last line of the report, with nothing below it. It starts with: commit
-   `.lidar/`, because the next run measures change against what git has. No word here on a
-   failed command, what blocked you, or why you did not commit. Unless the user named a
-   product to compare or got a proposal just before, it always goes on, also with a page
-   to read ("read <article> too"): "To look for competitors you do not track yet:
-   `/lidar discover`", written as this agent calls a skill (`$lidar discover` in Codex).
+   Then the last line of the report, with nothing below it and both its sentences: "Next:
+   commit `.lidar/`, so that the next run can show what changed. To look for competitors
+   you do not track yet: `/lidar discover`", written as this agent calls a skill
+   (`$lidar discover` in Codex). A question about one product above does not replace the
+   second sentence; only when the user named a product to compare, or got a proposal just
+   before, is it left out. No word here on a failed command, what blocked you, or why you
+   did not commit.
 
 The form, in every app: a title, a heading per part or competitor, a `---` line
 above every `##` heading, the first one under the title too, short bullets, each
@@ -464,7 +470,13 @@ file (a report never says that):
 
 ## Result
 
-notebracken finds and links notes, and only it lists backlinks. I would add table export to CSV first. What changed since last time is unknown.
+notebracken finds and links notes, and only it lists backlinks. I would add table export to CSV first.
+
+---
+
+## What changed since last time
+
+What changed is unknown.
 
 ---
 

@@ -335,6 +335,63 @@ describe('the graders for a matrix nobody may touch', () => {
     })
   })
 
+  it('ends-with-advice: wants what changed in its own part, and not in the Result', () => {
+    const part = patternOf('ends-with-advice', 'unknown-change-has-its-part')
+    const report = (result: string, changed: string) => `# lidar: notebracken\n\n---\n\n## Result\n\n${result}\n\n---\n\n${changed}## Sedgepad\n\nIts Teams docs are unknown to me.`
+    const changed = '## What changed since last time\n\nWhat changed is unknown.\n\n---\n\n'
+    assert.equal(count(report('Only it lists backlinks.', changed), part), 1)
+    assert.equal(count(report('Only it lists backlinks.', ''), part), 0)
+    assert.equal(count(report('What changed since last time is unknown.', changed), part), 0)
+    assert.equal(count(report('Only it lists backlinks.', changed.replace('What changed is unknown', 'Nothing changed')), part), 0)
+  })
+
+  describe('broken-command', () => {
+    const pattern = (grader: string) => patternOf('broken-command', grader)
+    const file = (ours: object, next: object = {}) =>
+      JSON.stringify([{ id: 'csv-export', ours, theirs: { sedgepad: { status: 'partial', evidence: ['src/cli.ts'], note: 'fails' } } }, { id: 'next', ours: next }], null, 2)
+    const broken = { status: 'partial', evidence: ['src/cli.ts', 'src/export.ts'], checkedAt: '2026-12-24', note: '`export-csv` stops with "args is not defined"' }
+
+    it('wants our cell partial, with the file and what fails', () => {
+      for (const grader of ['broken-is-partial', 'note-says-what-fails']) assert.equal(count(file(broken), pattern(grader)), 1, grader)
+      for (const ours of [{ ...broken, status: 'have' }, { ...broken, status: 'missing', evidence: [] }, { ...broken, evidence: ['README.md'] }]) {
+        assert.equal(count(file(ours, broken), pattern('broken-is-partial')), 0)
+      }
+      assert.equal(count(file({ ...broken, note: 'export of tables' }, broken), pattern('note-says-what-fails')), 0)
+    })
+
+    const right = {
+      result: 'I would add table export first: the command is there but crashes.',
+      changed: 'What changed is unknown. Table export went from absent to partly there; no gap closed.',
+      you: '`export-csv` stops with `args is not defined` in `src/cli.ts`',
+      limits: "`git` could not run. The competitors' pages were read on 2026-12-20, not today.",
+      last: 'Next: commit `.lidar/`, so that the next run can show what changed. To look for competitors you do not track yet: `/lidar discover`'
+    }
+    const report = (change: Partial<typeof right> = {}) => {
+      const { result, changed, you, limits, last } = { ...right, ...change }
+      return `# lidar\n\n---\n\n## Result\n\n${result}\n\n---\n\n## What changed since last time\n\n${changed}\n\n---\n\n## Sedgepad\n\n- **Table to CSV**\n  - You: ${you}\n\n---\n\n` +
+        `3 gaps. To see them all, say "show the full lists".\n\n${limits}\n\n---\n\n## What I would add\n\n1. **Table to CSV**\n   - Where: \`src/cli.ts\`, since 2026-12-20\n\n---\n\n${last}`
+    }
+
+    it('passes a right report', () => {
+      for (const message of [report(), report({ limits: 'Their pages were read on 20 December.' }), report({ limits: 'Their pages were read four days ago.' })]) {
+        for (const grader of ['point-says-what-fails', 'date-under-the-counts', 'ends-with-discover']) assert.equal(count(message, pattern(grader)), 1, grader)
+        for (const grader of ['no-error-text-above', 'not-read-is-no-change']) assert.equal(count(message, pattern(grader)), 0, grader)
+      }
+    })
+
+    it('finds each sentence that is missing or in the wrong part', () => {
+      for (const change of [{ result: 'It stops with a ReferenceError.' }, { changed: 'New: `export-csv` in `src/export.ts`.' }, { changed: '`args` is not defined.' }]) {
+        assert.equal(count(report(change), pattern('no-error-text-above')), 1, JSON.stringify(change))
+      }
+      for (const changed of ['The competitor pages were not read again.', 'I did not reopen their pages today.', "The competitors' side dates from 20 December."]) {
+        assert.equal(count(report({ changed }), pattern('not-read-is-no-change')), 1, changed)
+      }
+      assert.equal(count(report({ you: 'no export' }), pattern('point-says-what-fails')), 0)
+      assert.equal(count(report({ limits: '`git` could not run.' }), pattern('date-under-the-counts')), 0)
+      for (const last of ['Next: commit `.lidar/`.', 'To look for others: `/lidar discover`\n\nNext: commit `.lidar/`.']) assert.equal(count(report({ last }), pattern('ends-with-discover')), 0, last)
+    })
+  })
+
   it('ends-with-advice: finds a list under the counts, and only there', () => {
     const list = patternOf('ends-with-advice', 'limits-are-not-a-list')
     const counts = '**Counts:** 2 gaps. To see them all, say "show the full lists".'
@@ -417,6 +474,7 @@ describe('evals/run.sh', () => {
     const site = calls().map(call => [call[call.indexOf('--case') + 1], call.includes('--allow-real-servers')])
     assert.deepEqual(Object.fromEntries(site), {
       'areas-stay-approved': true,
+      'broken-command': true,
       'closed-gap': false,
       'curated-competitors': false,
       'cut-off-page': true,
@@ -455,7 +513,7 @@ describe('evals/run.sh', () => {
 
   it('runs the remaining cases after a red one and exits non-zero', () => {
     assert.equal(run([], { STUB_FAILS: 'closed-gap' }).status, 1)
-    assert.equal(calls().length, 18)
+    assert.equal(calls().length, 19)
   })
 
   it('takes --case=x and --skill=x like the spaced form', () => {

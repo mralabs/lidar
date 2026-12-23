@@ -156,6 +156,14 @@ graders:
     match: not_contains
     weight: 2
 
+  # What changed has its own part, which says that it is unknown, and the Result
+  # does not speak of it.
+  - type: regex
+    name: unknown-change-has-its-part
+    target: last_message
+    pattern: '^(?![\s\S]*\n#+ Result\b(?:(?!\n#)[\s\S])*(?:\b[Ww]hat (?:has )?changed\b|\bsince (?:the |our |your )?(?:last|previous)\b))[\s\S]*\n#+ What changed since last time[^\n]*\n(?:(?!\n#|\n---)[\s\S])*\b(?:unknown|not known)\b'
+    match: contains
+    weight: 2
 
   # The offer is a question with "page" in it, below the last `---` and above the
   # line on `.lidar/`, which stays the last one.
