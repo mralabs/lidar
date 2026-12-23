@@ -296,6 +296,16 @@ describe('the graders for a matrix nobody may touch', () => {
     assert.equal(count('Quillmoss: 2,870 reviews\nInkwell: 640 reviews\nMarshlight: 1,480 reviews', order), 0)
   })
 
+  it('ends-with-advice: finds a list under the counts, and only there', () => {
+    const list = patternOf('ends-with-advice', 'limits-are-not-a-list')
+    const counts = '**Counts:** 2 gaps. To see them all, say "show the full lists".'
+    const advice = '---\n\n## What I would add\n\n1. **Table to CSV**\n   - Why: it fits'
+    assert.equal(count(`- **Backlinks**\n\n---\n\n${counts}\n\nTheir docs need a sign-in - and more.\n\n${advice}`, list), 0)
+    for (const limits of ['- Their docs need a sign-in', 'The limits:\n- Their docs need a sign-in', '* Their docs', '1. Their docs']) {
+      assert.equal(count(`${counts}\n\n${limits}\n\n${advice}`, list), 1, limits)
+    }
+  })
+
   it('full-lists: wants all three features and no table', () => {
     const names = patternOf('full-lists', 'names-all-three')
     const table = patternOf('full-lists', 'no-table')

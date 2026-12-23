@@ -589,11 +589,12 @@ The matrix held the facts for concrete ones; the report did not use them.
   At 56 columns a heading looks the same as a bold line, so `---` stands
   between the parts and each list says the competitor's name.
 - **A limit of the reading is a sentence, not a list.** It stands under the
-  counts, a failed command included. It qualifies the numbers above it and is
-  not a part of its own.
-- **A bug met in our own code is not a result.** It gets no sentence there and
-  no question at the end, where the reader looks for what to do next. As the
-  limit of a feature it may stand with that feature.
+  counts, a failed command included, and that is its only place. It qualifies
+  the numbers above it and is not a part of its own. The example in SKILL.md
+  shows that part.
+- **A bug met in our own code is not a result.** It stands only in the point of
+  the feature it limits: not in the result, not under the counts, and not as a
+  question or an offer to fix it, where the reader looks for what to do next.
 - **Research of an untracked product ends without advice.** It is a light look
   at a product nobody has approved, and it reads only part of the matrix.
 
@@ -659,7 +660,7 @@ ways: with the 0.1.0 SKILL.md, where a name is an approval, and with `init` run
 first. The second stayed green until the sentences that say to save nothing were
 reworded as well.
 
-`ends-with-advice` has six graders for six rules, so it was broken six
+`ends-with-advice` has seven graders for seven rules, so it was broken seven
 times, one run each. Each time the grader of that rule failed; read the grader,
 not the total:
 
@@ -671,12 +672,14 @@ not the total:
 | recommend by number of competitors only | `fits-the-project` | 0.71 |
 | links left out of the points | `points-have-links`, and `concrete` with it | 0.67 |
 | no `---` above the headings | `rule-before-advice` | 0.89 |
+| the limits under the counts as a bulleted list | `limits-are-not-a-list` | 0.82 |
 
-The first four totals are from before the last two graders were added.
+The first four totals are from before the last three graders were added, the
+next two from before the last one.
 
 Its first runs showed one hole in SKILL.md. `diff` cannot run in the sandbox,
 and one report then left the competitors out, as if nothing had changed. The
-rule now is to say that `diff` failed and to tell every competitor.
+rule now is to say that what changed is unknown and to tell every competitor.
 
 The two graders for a proposal in `discover-proposes` were broken one by one as
 well. With the 0.2.0 SKILL.md, which has no rule on use, the agent proposed the

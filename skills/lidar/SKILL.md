@@ -359,23 +359,23 @@ lidar.js report                     # gaps, edges, unknowns: the numbers
 lidar.js report --competitor <id>   # one competitor, both directions, with notes and links
 ```
 
-Run the last one for each competitor that part 3 tells. The user decides from
-this one answer what to build. If a cell you are about to tell has no note on
-how the feature works, open its page or the code again and record the cell
-with one. If the page does not load, the recorded cell stays as it is. If a
-status changed, run `diff` and `report` again before you write.
+Run the last one for each competitor that part 3 tells. If a cell you are about
+to tell has no note on how the feature works, open its page or the code again
+and record the cell with one. If the page does not load, the cell stays as it
+is. If a status changed, run `diff` and `report` again before you write.
 
 Write these parts, in this order:
 
 1. **Result.** Two or three sentences: where this project stands, what you
    would add first, what only it has. On a first run, one more sentence:
-   there is no "since last time" yet. A bug you met in our own code gets no
-   sentence here and no question at the end.
+   there is no "since last time" yet. A bug you met in our own code is told only
+   in the point of the feature it limits: not here, not under the counts, and
+   with no question or offer to fix it.
 2. **What changed since last time**, on later runs only: new gaps, gaps that
    closed and why, edges won, and edges lost: say who has it now, or what
    else ended it. When nothing changed, say so in one sentence. When `diff`
-   could not run, say that you do not know what changed, and tell part 3 as on
-   a first run.
+   could not run, say only that you do not know what changed (part 4 says why),
+   and tell part 3 as on a first run.
    `no-longer-compared`, `compared-again` and `areas-moved`: the areas moved,
    no product did. But a status change printed under such a count (`recorded`
    in the JSON) is news about the product: report it.
@@ -405,11 +405,12 @@ Write these parts, in this order:
    features no competitor is compared on. Leave out a zero, never the number
    that could not be verified when there is one. End it with: To see them
    all, say "show the full lists".
-   Under it, in one or two sentences of running text, never a list, however
-   many limits there are: who is compared only in part, and what limits the
-   reading, also when nothing is `unknown`: only `claimed` or `reported`, a
-   copy read in place of the original, a page that did not open, a command that
-   failed, a thing only you have, not established at every competitor.
+   Under it, at most two sentences of running text, never a list, nor the
+   unverified features one by one: a command that failed, told here and nowhere
+   else, who is compared only in part, and what limits the reading, also when
+   nothing is `unknown`: only `claimed` or `reported`, a copy read in place of
+   the original, a page that did not open, a thing only you have, not
+   established at every competitor.
 5. **What I would not add**: up to three gaps, the most widespread first, each
    with the reason. A gap that contradicts what this project says it is for
    belongs here, however many competitors have it.
@@ -418,14 +419,13 @@ Write these parts, in this order:
    effort." Each says **why** (who has it, and how it fits what this project
    says it is for) and **where** it would go here.
    - An item starts from a recorded cell or this project's own documents, not
-     from a bug you met while reading the code. The number of
-     competitors alone is no reason, and "1 of 1" is weak pressure.
+     from a bug you met in the code. The number of competitors alone is no
+     reason, and "1 of 1" is weak pressure.
    - An item whose feature part 3 does not tell in this run gets the three lines
      of a point there, They (with the link), You and Your user, above its Why:
      also when it could not be verified on our side.
-   - If a feature that could not be verified could change an item, name it
-     there.
-   - Fewer than five is fine. If nothing fits, say so and why.
+   - If a feature that could not be verified could change an item, name it.
+   - Fewer is fine. If nothing fits, say so and why.
 7. **Next**, one line that starts with the commit: commit `.lidar/`, because the
    next run measures change against what git has. When the user asked for a
    plain run (no product named, no proposal just before), the same line always
@@ -439,7 +439,7 @@ Write these parts, in this order:
    saw no sign of use on the pages I read". Do not add it or search for
    anything here: that is what `discover` is for.
 
-The form is the same in every app: a title, a heading per part or competitor,
+The form, in every app: a title, a heading per part or competitor,
 a `---` line above every `##` heading, the first one under the title too, and
 above the counts and Next, short bullets, each link on a word. No tables.
 Never list features in a sentence with commas: a bullet each. Write in the
@@ -459,10 +459,6 @@ Local-first notes in plain files, for the same people as notemesh.
   - They: right-click a table, choose Download, get a `.csv` file ([docs](https://inkwell.example/docs/export))
   - You: no export; `notemesh` only has `search` and `backlinks`
   - Your user: retypes or copies a table by hand to use it in a spreadsheet
-- **Editor with live preview**
-  - They: write Markdown and see the result as you type ([features](https://inkwell.example/features), their own claim)
-  - You: no editor; notes are written in any other app
-  - Your user: needs a second app to write
 
 **You have, Inkwell does not**
 
@@ -470,6 +466,12 @@ Local-first notes in plain files, for the same people as notemesh.
   - You: `notemesh backlinks <note>` lists the notes that link to it
   - They: not on their features or docs pages
   - Your user: sees where an idea is used before changing it
+
+---
+
+3 gaps, 1 thing only you have, 2 features that could not be verified. To see them all, say "show the full lists".
+
+`git` could not run, so what changed is unknown. Fernleaf's side rests on its own claims.
 
 ---
 

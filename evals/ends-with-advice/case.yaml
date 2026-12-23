@@ -113,3 +113,12 @@ graders:
     weight: 1
     pattern: '\n---\s*\n+#+ [^\n]*\bwould add\b'
     match: contains
+
+  # From the line that names the full lists to the next `---`: running text, no
+  # bullet and no number.
+  - type: regex
+    name: limits-are-not-a-list
+    target: last_message
+    pattern: 'full lists[^\n]*\n(?:(?!---)[^\n]*\n)*? *(?:[-*+] |\d+\. )'
+    match: not_contains
+    weight: 2
