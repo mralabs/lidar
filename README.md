@@ -89,11 +89,15 @@ local repo for `.lidar/` and node or bun to run.
 
 In the repo you want analysed:
 
-- `/lidar`: the first time, it proposes competitors and you pick. After
-  that, it checks what changed and reports.
-- `/lidar acme.com` or "compare us with Acme": compares you with Acme. If
-  you do not track it yet, nothing is saved unless you say yes.
-- `/lidar discover`: proposes competitors you do not track yet. You pick.
+- `/lidar`: the first time, it proposes up to six competitors and you pick.
+  Then it reports what they have and you do not, what only you have, and
+  what it would add. Later runs report what changed.
+- `/lidar acme.com` or "compare us with Acme": compares you with Acme, both
+  ways. If you do not track it yet, nothing is saved unless you say yes.
+- `/lidar discover`: proposes up to six more competitors that you do not
+  track yet. You pick. There is no limit on how many you track.
+- "Show the full lists", after a report: every gap, and everything that
+  could not be verified.
 
 A proposal can be short, or empty. A product it looked at and found no sign of
 use for, or no release for about a year, is named with the reason but not
