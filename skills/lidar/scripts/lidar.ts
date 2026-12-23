@@ -731,6 +731,7 @@ Run from the root of the repo being analysed. State lives in .lidar/.
                 {"project", "lang", "labels"?, "result", "changed"?: {"note"?, "items"?: [{"feature", "competitor"?, "text"}]},
                  "competitors": [{"id", "line", "points": [{"feature", "they", "you"?, "user"?}]}], "limits",
                  "wontAdd": [{"feature", "why"}], "add": [{"feature" | "title", "why", "where", "they"?, "you"?, "user"?}], "addNote"?}
+                "addNote" only says why nothing, or nothing more, is advised; the page itself says what the advice rests on
                 counts, squares and links come from the matrix; --since names the last run's commit (default HEAD)
   page --labels                          the page's English labels as JSON, to translate into "labels"
   help

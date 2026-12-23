@@ -1,7 +1,7 @@
 ---
 name: lidar
 license: MIT
-description: Competitive feature gap analysis for this repo — keeps an approved list of competitors and a feature matrix checked against THIS project's code, and on each run reports how each competitor differs, what changed and what it would add. Use for "/lidar", "/lidar <product or URL>" (compares with it and asks before tracking it), "/lidar discover" or "find new competitors" (proposes ones not tracked yet), "track X", "what are we missing", "what should we add", "compare us with X", "feature parity", "gap analysis", in a repo with `.lidar/` also for "show the full lists", "show all gaps", "what could not be verified", "what was not checked", or when the user names a competitor or pastes a competitor's URL.
+description: Competitive feature gap analysis for this repo — keeps an approved list of competitors and a feature matrix checked against THIS project's code, and on each run reports how each competitor differs, what changed and what it would add. Use for "/lidar", "/lidar <product or URL>" (compares with it and asks before tracking it), "/lidar discover" or "find new competitors" (proposes ones not tracked yet), "track X", "what are we missing", "what should we add", "compare us with X", "feature parity", "gap analysis", in a repo with `.lidar/` also for "show the full lists", "show all gaps", "what could not be verified", "what was not checked", "make the report a page", "the last report as a page", "a page I can share", or when the user names a competitor or pastes a competitor's URL.
 ---
 
 # lidar
@@ -34,17 +34,23 @@ Then take the first line that fits the request:
 1. **The user asks for the full lists behind a report** ("show the full
    lists", "show all gaps", "what could not be verified?") →
    [The full lists](#the-full-lists).
-2. **The user asks for new competitors** (`/lidar discover`, "find new
+2. **The user asks for a page of a report that exists** (a yes to your offer,
+   "make the last report a page", also as a document, an HTML file or
+   something to share) → [The page](#the-page).
+3. **The user asks for new competitors** (`/lidar discover`, "find new
    competitors") → [Propose competitors](#propose-competitors).
-3. **The user says to track or add one** ("track X", "add X", a pick from
+4. **The user says to track or add one** ("track X", "add X", a pick from
    your proposal) → that is the approval, so do not ask again:
    [Track a competitor](#track-a-competitor).
-4. **The user names a product or gives its URL** (`/lidar X`, "compare us
+5. **The user names a product or gives its URL** (`/lidar X`, "compare us
    with X") → if it is tracked, [the analysis run](#the-analysis-run) for its
    column only. If not, [Research](#research-a-product-that-is-not-tracked):
    a name is a question about the product, not an approval to track it.
-5. **The list is empty** → [Propose competitors](#propose-competitors).
-6. **Otherwise** → [The analysis run](#the-analysis-run).
+6. **The list is empty** → [Propose competitors](#propose-competitors).
+7. **Otherwise** → [The analysis run](#the-analysis-run).
+
+A run asked for with a page ("run lidar and give me a page") takes the line it would
+take anyway. After an analysis run it makes [the page](#the-page) in place of the offer.
 
 A product is tracked when its id, its name or the site of its URL is in the
 list. On a host that many products share (a store, a code host), the page has
@@ -432,6 +438,9 @@ our side changed. A page the user gave or an untracked product gets no section.
    you say about it, from pages you already read: name, URL, why, and its sign of use with
    the link, or "I saw no sign of use on the pages I read". Do not add it, open its site
    or search for it here: that is what `discover` is for.
+   Then, after every analysis run, the offer: a short question whether to make this
+   report a page too. If a page was asked for with the run, do not ask: make it before you
+   write the report, and its path stands here, as [The page](#the-page) says.
    Then the last line of the report, with nothing below it. It starts with: commit
    `.lidar/`, because the next run measures change against what git has. No word here on a
    failed command, what blocked you, or why you did not commit. Unless the user named a
@@ -441,7 +450,9 @@ our side changed. A page the user gave or an untracked product gets no section.
 
 The form, in every app: a title, a heading per part or competitor, a `---` line
 above every `##` heading, the first one under the title too, short bullets, each
-link on a word. No tables, no features in a sentence with commas: a bullet each.
+link on a word. The report is your answer in the chat, never a document or a page you
+write; a page comes only from the command in [The page](#the-page). No tables, no
+features in a sentence with commas: a bullet each.
 Write in the user's language, headings included, and in the user's words: "edge",
 "cell", "row" and "basis" stay out of it. For example:
 
@@ -498,6 +509,8 @@ My advice, from the comparison above and your README. I did not estimate effort.
 
 ---
 
+Shall I make this report a page too, to keep or to show to others?
+
 Next: commit `.lidar/`, so that the next run can show what changed. To look for competitors you do not track yet: `/lidar discover`
 ```
 
@@ -519,6 +532,30 @@ tracked, say so and stop.
   bullet each, when there are any.
 
 Each heading carries its number. The form rules of the report hold here too.
+
+## The page
+
+`lidar.js page --from -` writes the report as one HTML file and prints its path. Your part
+is the sentences, as JSON through stdin (`lidar.js help` lists the fields); numbers,
+squares and links come from the matrix. A refusal names every problem and writes nothing:
+fix the sentences and run it again. A product that is not tracked has no page.
+
+- **Right after a report**, pass the sentences of that report: its Result, points, limits
+  and advice. No new judgment, no page to read, no code to check, nothing to record.
+- **In a later session**, write them from `diff`, `report`, `report --competitor <id>`, the
+  notes in the cells and the README, and give the advice anew. Here too: open no page of a
+  competitor and check no code. An old page in `.lidar/reports/` is no source.
+- **If `.lidar/` was committed after the report**, pass `--since` with the commit before
+  that one, to `diff` too. When git could not run, `changed` has only a `note` that what
+  changed is unknown.
+- **If the user's language is not English**, translate what `lidar.js page --labels`
+  prints, all of it, and pass it as `labels`.
+
+Answer with the path and that the file is committed with `.lidar/`, so whoever can read the
+repo can read it. If this app can publish a page, add a clause that offers a link. Publish
+only after a yes, because the page names gaps and files, and publish that file unchanged.
+Never build a page, document or artifact of your own from the report, also when the
+command fails: say what failed.
 
 ## Rules
 

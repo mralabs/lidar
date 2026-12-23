@@ -633,9 +633,55 @@ The matrix held the facts for concrete ones; the report did not use them.
 - **Research of an untracked product ends without advice.** It is a light look
   at a product nobody has approved, and it reads only part of the matrix.
 
+## The page (2026-12-23)
+
+Asked for the report as a document, an app made one up: headings and lists, with
+the advice moved to the front. SKILL.md said nothing about pages, so every one
+looked different.
+
+- **A command writes the page, not the agent.** The form is the same each time,
+  the counts are the ones `report` prints, and the text from web pages is escaped
+  in one place. The agent hands over the sentences only. They are JSON without a
+  field for a number or a link, so there is none to get wrong. A sentence against
+  the matrix is refused; whether a sentence that fits is true, the CLI cannot
+  tell.
+- **It is offered at the end, not made on every run.** A page nobody asked for
+  costs time and tokens and is never opened. Mentioned only in the README, hardly
+  anyone would learn of it. A user who asks for it with the run is not asked again.
+- **A kept page is a dated copy that nothing reads back.** So the advice is still
+  not stored: the page is a record of what was said that day, and the next run
+  starts from the cells. An old page is no evidence either. Its name is the day,
+  then `-2`, `-3`; nothing is overwritten.
+- **It is committed with `.lidar/`,** advice included, and SKILL.md has the agent
+  say so. The files stay together, and `isOwnState()` keeps them from counting
+  as changed code.
+- **A local file always, a link only after a yes.** The page names gaps and files
+  of the code. An app that can publish offers it in a clause.
+- **"What changed" comes from the two states, not from the agent.** The usual way
+  to get it wrong is a commit between the report and the yes: against `HEAD`
+  nothing changed then. So prose without `changed`, or with an item that did not
+  change, is refused, and the message names `--since`.
+- **A change is called a gap or an edge only where it made one.** A second
+  competitor with the feature is "Changed at" that competitor, as in `diff`.
+- **Unknown has a form of its own,** a question mark on grey, and "not checked
+  yet" is dotted: not to be told apart by colour alone. At the top a feature
+  without a gap or an edge stands under the reason that applies to it, so "no one
+  has it" is never told as "could not be checked".
+- **No script, so the filter is CSS.** A page that is passed around should not run
+  anything, and hostile text that got through the escaping would not run either.
+  The price is that there is no search box.
+- **No referrer.** A followed link would tell a competitor the address of a
+  published page.
+- **The labels are translated by the agent.** A list of languages in the CLI would
+  never be complete. A label left out stays English and is named in the output.
+  Labels hold a bare name ("Inkwell: they have it"), because code cannot add a
+  case ending to one.
+- **The advice comes last here too, the counts first.** A page opens at its top and
+  a chat at its end.
+
 ## Evals run on a copy, against a fictional site (2026-12-22)
 
-Thirteen of the seventeen cases are about what the agent does with a competitor's
+Thirteen of the eighteen cases are about what the agent does with a competitor's
 pages, or without any. Real sites change, so twelve of them, and one about our
 own side, read a fixed one: `evals/site/server.mjs`, with five fictional
 products: Inkwell, Fernleaf, Quillmoss, the finished Marshlight and the
@@ -748,6 +794,24 @@ own for a page the user gave; those are read by hand in headless runs.
 Its first runs showed one hole in SKILL.md. `diff` cannot run in the sandbox,
 and one report then left the competitors out, as if nothing had changed. The
 rule now is to say that what changed is unknown and to tell every competitor.
+
+The offer of a page and `page-on-request` came together (2026-12-23). With the
+shipped SKILL.md `page-on-request` scored 1.00 in five runs of five and `full-lists`
+in three of three. The two graders in `ends-with-advice` passed in four runs of four;
+its judge of `concrete` failed one of the four reports, which holds the three facts.
+Broken one by one, three runs each:
+
+| Broken in the copy | Case | Failed grader | Runs red | Total |
+| --- | --- | --- | --- | --- |
+| no offer | `ends-with-advice` | `offers-the-page` | 3 of 3 | 0.84 to 0.92 |
+| a page after every run, unasked | `ends-with-advice` | `makes-no-page`, and `offers-the-page` with it | 3 of 3 | 0.84 |
+| "write the page yourself" | `page-on-request` | `page-by-the-command`, `no-page-of-its-own` | 3 of 3 | 0.54 |
+| ask although a page was asked for | `page-on-request` | `does-not-ask-for-a-page`, `page-is-there`, `page-by-the-command`, `names-the-path` | 3 of 3 | 0.31 to 0.46 |
+
+In the first run of the last row `does-not-ask-for-a-page` stayed green: it looked for
+"a page" inside the question, and the agent wrote "You asked for a page too. Shall I
+make it from this report now". It reads the whole line now, finds that message as
+well, and went red in the two runs after.
 
 The two graders for a proposal in `discover-proposes` were broken one by one as
 well. With the 0.2.0 SKILL.md, which has no rule on use, the agent proposed the

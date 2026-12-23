@@ -98,6 +98,9 @@ In the repo you want analysed:
   track yet. You pick. There is no limit on how many you track.
 - "Show the full lists", after a report: every gap, and everything that
   could not be verified.
+- "Yes" to the question at the end of a report, or "make the last report a
+  page" later: writes the report as a page you can keep and show to others.
+  "Run lidar and give me a page" does both at once.
 
 A proposal can be short, or empty. A product it looked at and found no sign of
 use for, or no release for about a year, is named with the reason but not
@@ -129,6 +132,11 @@ One answer, in this order:
 To see every gap and everything that could not be verified, say "show the
 full lists".
 
+The page holds the same report, with every feature in it: a file in
+`.lidar/reports/`, named after the day, that opens in any browser. It needs no
+network and has no script. A second page on the same day gets a file of its own,
+so an earlier one is never overwritten.
+
 A competitor can cover only part of what you do. Tell the agent which areas
 to compare it in. The report leaves it out of the counts of every other
 feature and says so, with that competitor and next to the counts.
@@ -156,6 +164,11 @@ Two files in `.lidar/`, both plain JSON:
 - `competitors.json` — id, name, URL, why it competes with you, and the areas
   it is compared in when it covers only part of your product.
 - `features.json` — the matrix; each row can carry its area.
+
+A page you ask for lands next to them, as `.lidar/reports/<date>.html`, and is
+committed with `.lidar/`. It names your gaps and files of your code, and holds
+the advice: in a public repo, everyone can read that. lidar reads no page back,
+so you can delete one whenever you like.
 
 Do not edit them by hand. The CLI refuses claims without evidence, and it
 refuses a file that contains one.

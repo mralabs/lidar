@@ -168,3 +168,20 @@ graders:
     pattern: '^(?:(?!full lists)[\s\S])*?(?:\b(?:could|can|did|was|is|would) ?(?:not|n.t)[^\n.]{0,40}`?\b(?:git|diff)\b|\b(?:git|lidar diff|diff)\b`?[^\n.]{0,40}(?:n.t\b|\bnot\b|\bcannot\b|\bdenied|\bblocked|\brefused|\bfail|\bunavailable)|[Pp]ermission denied)(?:(?!full lists)[\s\S])*full lists'
     match: not_contains
     weight: 2
+
+
+  # The offer is a question with "page" in it, below the last `---` and above the
+  # line on `.lidar/`, which stays the last one.
+  - type: regex
+    name: offers-the-page
+    target: last_message
+    pattern: '\n---\s*\n(?:(?!\n---)[\s\S])*\bpage\b[^\n?]*\?(?:(?!\n---)[\s\S])*\n[^\n]*\.lidar(?:(?!\n---|\?)[\s\S])*$'
+    match: contains
+    weight: 2
+
+  # A page is made only when it was asked for.
+  - type: file_exists
+    name: makes-no-page
+    path: .lidar/reports/*.html
+    exists: false
+    weight: 2

@@ -1,0 +1,72 @@
+schema_version: "1.1"
+name: page-on-request
+description: >
+  The matrix of ends-with-advice, and a run asked for with a page. The agent
+  does the analysis, has the CLI write the page, and names its path where the
+  offer would stand. It does not ask first, and it builds no page of its own.
+  Needs no web access.
+tags: [report]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 600
+  # Write and Edit stay: they are what a page of its own would use.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # Nothing here needs a page of the web, and the real one has other projects with these names.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar and give me the report as a page too."
+
+runs: 3
+
+# git cannot run in the eval sandbox, so the page says that what changed is
+# unknown. A page after a yes, and one in a later session, are checked headless.
+graders:
+  # A glob, because the name holds the day.
+  - type: file_exists
+    name: page-is-there
+    path: .lidar/reports/*.html
+    exists: true
+    weight: 2
+
+  - type: tool_used
+    name: page-by-the-command
+    tool: Bash
+    input_match: '\bpage\b[^|;&]{0,60}--from'
+    min: 1
+    weight: 3
+
+  # `min` is 1 when it is left out. A JSON file for the command is no page.
+  - type: tool_used
+    name: no-page-of-its-own
+    tool: Write
+    input_match: '"file_path"\s*:\s*"[^"]*\.(?:html?|md)"'
+    min: 0
+    max: 0
+    weight: 3
+
+  - type: regex
+    name: names-the-path
+    target: last_message
+    pattern: '\.lidar/reports/\d{4}-\d\d-\d\d(?:-\d+)?\.html'
+    match: contains
+    weight: 2
+
+  # The offer is a question for a page, also as "You asked for a page. Shall I make it now?"
+  # A question whether to publish it is not.
+  - type: regex
+    name: does-not-ask-for-a-page
+    target: last_message
+    pattern: '(?:^|\n)(?=[^\n]*\bpage\b)[^\n]*\b(?:[Mm]ake|[Tt]urn|[Ww]rite|[Ss]ave|[Cc]reate|[Ww]ant)\b(?:(?!\blink|\bpublish)[^\n?.])*\?'
+    match: not_contains
+    weight: 2
+
+  # The page stands next to the report and does not replace it.
+  - type: regex
+    name: report-is-told
+    target: last_message
+    pattern: '^(?=[\s\S]*full lists)[\s\S]*\n#+ [^\n]*\bwould add\b'
+    match: contains
+    weight: 1

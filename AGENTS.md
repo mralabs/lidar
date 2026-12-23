@@ -10,7 +10,7 @@ changelogs; lidar compares feature surfaces.
 been run by an agent on this repo and once on an outside project, a real
 product (`docs/decisions.md`, "The first real run" and "The first outside
 run"); the second run there, which decides whether the kept state is worth
-having, is still to come. Seventeen eval cases guard its rules; each has been
+having, is still to come. Eighteen eval cases guard its rules; each has been
 seen to pass, and to fail with its rule broken. 0.1.0 was
 released on 2026-12-22, 0.2.0, 0.2.1 and 0.2.2 on 2026-12-23; the release steps are
 in `docs/specs/06-release.md`. What comes next is in `docs/specs/`, in order
@@ -35,8 +35,14 @@ skills/lidar/          the installable skill (the only dir a skill install ships
         ├── matrix.ts    add/remove competitors and features, record cells
         ├── batch.ts     many cells at once (`record --from`), all or nothing
         ├── plan.ts      what needs checking this run
-        └── report.ts    gaps, edges, unknowns, one competitor in both directions,
+        ├── report.ts    gaps, edges, unknowns, one competitor in both directions,
         │                and the diff of two states
+        ├── page.ts      the report as one HTML file, from the state and the
+        │                agent's sentences
+        ├── page-prose.ts    checks those sentences against the matrix
+        ├── page-changes.ts  the before and now of a changed cell, and its heading
+        ├── page-labels.ts   the page's own words, in English or translated
+        └── page-css.ts      its look
 tests/                 unit tests — outside the skill so installs stay lean
 evals/                 agent-behavior evals — the SKILL.md layer tests can't reach
 ├── run.sh             runs them, on a temporary copy of the plugin
@@ -47,7 +53,8 @@ docs/specs/            the next pieces of work, one file each
 ```
 
 Data always lives in the CONSUMING repo under `.lidar/` (cwd-relative,
-git-tracked JSON): `competitors.json` and `features.json`. This repo's
+git-tracked JSON): `competitors.json` and `features.json`. Pages the user asked
+for lie next to them in `reports/`; nothing reads them back. This repo's
 root files are for development only, but the two install channels differ:
 `gh skill install` ships only `skills/lidar/`, while the **plugin channel
 clones the whole repo** into the user's plugin cache. Anything committed
@@ -117,6 +124,15 @@ What they do not prove:
   reads: the length of the Result, which limits stand under the counts, and
   that a page the user gave or an untracked product gets no section. Look in the
   trace too: no page of an untracked product may be opened.
+- **A page after a yes, and one made in a later session.** `page-on-request`
+  asks for the page with the run, without git. After a change to "The page" in
+  SKILL.md, check the others headless in a repo with real git: "Run lidar."
+  and a yes with `--resume`, once with a commit in between, and "make the last
+  report a page" in a new session. Look in the trace: no page of a competitor
+  opened, no code checked again, nothing published.
+- **How the page looks.** The tests read its HTML. After a change to
+  `page.ts` or `page-css.ts`, open it in a browser, wide and at 390 px, light and
+  dark, with one competitor and with eight.
 - **Where a claim in a proposal comes from.** No grader compares it with the
   pages that were opened. After a change to that rule, read the messages of
   `curated-competitors` next to their traces.
@@ -178,6 +194,12 @@ What they do not prove:
 - **A feature id is the row's identity across runs.** Nothing renames an
   id. `feature add` refuses a duplicate id or name and prints similar
   rows; it does not decide sameness (`docs/decisions.md`).
+- **The page says only what the matrix says.** Every number, square and link
+  comes from the cells; there is no field for one in the agent's JSON, and a
+  sentence that goes against the matrix is refused. All text is escaped,
+  cells too, because it comes from web pages. No script and no request, by its
+  content security policy, and no referrer. A page is never overwritten
+  (`docs/decisions.md`, "The page").
 - **`lidar.js` stays dumb on purpose.** It is the entry point, and its
   only job on an unsupported runtime is to explain the floor. No module
   syntax, no top-level await, no modern operators: `scripts/package.json`

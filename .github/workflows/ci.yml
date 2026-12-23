@@ -94,3 +94,12 @@ jobs:
           bun "$cli" feature add csv-export --name "CSV export"
           echo '[{ "feature": "csv-export", "status": "missing" }]' | bun "$cli" record --from -
           grep -q '"status": "missing"' .lidar/features.json
+      # The page's sentences come through stdin too, and its plural forms and
+      # dates from the runtime's own Intl.
+      - name: page reads its sentences from stdin
+        run: |
+          cd "$RUNNER_TEMP/probe"
+          cli="$GITHUB_WORKSPACE/skills/lidar/scripts/lidar.js"
+          bun "$cli" competitor add inkwell --name Inkwell --url https://inkwell.example --why "same users"
+          echo '{ "project": "probe", "lang": "en", "result": "One gap.", "competitors": [], "limits": "None.", "wontAdd": [], "add": [], "addNote": "Nothing yet." }' | bun "$cli" page --from -
+          grep -q '<h1>' .lidar/reports/*.html

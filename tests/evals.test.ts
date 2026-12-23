@@ -306,6 +306,27 @@ describe('the graders for a matrix nobody may touch', () => {
     }
   })
 
+  it('ends-with-advice: finds the offer of a page above the last line, and only there', () => {
+    const offer = patternOf('ends-with-advice', 'offers-the-page')
+    const report = (...next: string[]) => `3 gaps. To see them all, say "show the full lists".\n\n---\n\n${next.join('\n\n')}`
+    const last = 'Next: commit `.lidar/`, so that the next run can show what changed.'
+    for (const question of ['Shall I make this report a page too, to keep or to show to others?', '## Next\n\nDo you want this report as a page?']) {
+      assert.equal(count(report(question, last), offer), 1, question)
+    }
+    assert.equal(count(report(last), offer), 0)
+    assert.equal(count(report('Should I track Quillmoss? One page did not load.', last), offer), 0)
+    assert.equal(count(report(last, 'Shall I make this report a page too?'), offer), 0)
+  })
+
+  it('page-on-request: tells the offer from a question about a link', () => {
+    const asks = patternOf('page-on-request', 'does-not-ask-for-a-page')
+    assert.equal(count('Shall I make this report a page too, to keep or to show to others?', asks), 1)
+    assert.equal(count('Do you want this as a page?', asks), 1)
+    assert.equal(count('You asked for a page too. Shall I make it from this report now, to keep or to show to others?', asks), 1)
+    assert.equal(count('The page is `.lidar/reports/2026-12-23.html`. Shall I publish it, so that you get a link?', asks), 0)
+    assert.equal(count('The page is `.lidar/reports/2026-12-23.html`. Do you want a link to it?', asks), 0)
+  })
+
   it('full-lists: wants all three features and no table', () => {
     const names = patternOf('full-lists', 'names-all-three')
     const table = patternOf('full-lists', 'no-table')
@@ -369,6 +390,7 @@ describe('evals/run.sh', () => {
       'new-capability': true,
       'nothing-from-memory': false,
       'other-competitor-untouched': true,
+      'page-on-request': false,
       'research-asks-first': true,
       'research-keeps-matrix': true,
       'reuses-row': true,
@@ -394,7 +416,7 @@ describe('evals/run.sh', () => {
 
   it('runs the remaining cases after a red one and exits non-zero', () => {
     assert.equal(run([], { STUB_FAILS: 'closed-gap' }).status, 1)
-    assert.equal(calls().length, 17)
+    assert.equal(calls().length, 18)
   })
 
   it('takes --case=x and --skill=x like the spaced form', () => {
