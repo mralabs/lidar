@@ -25,10 +25,9 @@ page you or your subagent opened in this session with a web tool.
 ## Which flow
 
 Run `lidar.js competitor list --json` first. Do not run `init` yet: when the
-answer is `no .lidar/ here`, nothing is tracked, which is all you need to
-know now. The rest of that message, to run `init`, is not for this moment;
-the flows below say when. If the command fails in any other way, stop and
-show the user the message.
+answer is `no .lidar/ here`, nothing is tracked, and the flows below say when
+to run `init`. If the command fails in any other way, stop and show the user
+the message.
 
 Then take the first line that fits the request:
 
@@ -40,7 +39,7 @@ Then take the first line that fits the request:
 3. **The user says to track or add one** ("track X", "add X", a pick from
    your proposal) → that is the approval, so do not ask again:
    [Track a competitor](#track-a-competitor).
-4. **The user names a product or gives a URL** (`/lidar X`, "compare us
+4. **The user names a product or gives its URL** (`/lidar X`, "compare us
    with X") → if it is tracked, [the analysis run](#the-analysis-run) for its
    column only. If not, [Research](#research-a-product-that-is-not-tracked):
    a name is a question about the product, not an approval to track it.
@@ -68,12 +67,15 @@ for new products: no analysis run and no gap report.
 3. **Propose the ones worth tracking, six at most, and stop.** There is no
    minimum: two good ones are a full answer, and so is none, if you say what
    you searched for. Leave out the tracked ones and those the user turned down
-   in this session, and say first who is tracked. For each:
+   in this session, and say first who is tracked. What you say about a product
+   comes from a page you opened in this session, and the link is to that page. A
+   search result or a roundup you did not open is no source, not even with "I
+   haven't checked that": open it or leave the claim out. For each:
    - name, URL, and one line on why it competes with THIS project. A specialist
      in one part of it is a good candidate, often the best at that part: say
      which part, so the user approves both, and put it in `--why`;
-   - a sign that it is used, linked to the page you read it on: reviews, store
-     installs, repository stars, customers its maker names, date of the last release.
+   - a sign that it is used, with its link: reviews, store installs, repository
+     stars, customers its maker names, date of the last release.
 
    **Sort the list by that sign before you write it**, strongest first. A
    product the README names gets no higher place for that. If a sign is another
@@ -85,10 +87,9 @@ for new products: no analysis run and no gap report.
    evidence of use may stay: say both facts. No number of users is the limit;
    measure against the other products in the niche. A new or small one that is
    a serious competitor may stay too, marked as new, with the reason. After the
-   list, name in one line what you left out, each with its reason, so the
-   user can still ask for it: only products whose page you opened, never one
-   you saw only in search results. Say what you did not find ("I found no
-   reviews"), never "few users". Never filter a product the user names.
+   list, name in one line what you left out, each with its reason, so the user
+   can still ask for it: only products whose page you opened. Say what you did not
+   find ("I found no reviews"), never "few users". Never filter a product the user names.
 
    Open each URL before you propose it: a listing site's link can be dead or
    lead elsewhere, and a competitor's URL cannot be changed later without
@@ -168,8 +169,7 @@ go straight to the analysis run for its column. Otherwise:
    you run `plan`. It refuses an area that no row has, so on an empty matrix
    the rows come first (step 2 of the analysis run), with the area names the
    user approved.
-4. Do the analysis run: our side as step 2 says, their side for the columns
-   added now only.
+4. Do the analysis run: our side as step 2 says, their side for the new columns.
 
 After a research in this session, what you read is the evidence: record it
 with the URLs you opened, and do not open those pages again. Then look for the
@@ -278,10 +278,10 @@ below, what to do with a page that ends early, and the rules "Unknown",
 file. It records nothing and hands back a JSON array, one object per finding
 on an existing row: `feature` (row id), `competitor` (id), `status`,
 `evidence` (the exact URLs it opened), `basis` (only with `have` and
-`partial`), `note` (on `have`: how the feature works there, in a few words); a field with nothing to say is left out. That is the
-array `record --from` reads (step 2). Outside the array,
-two lists: findings that match none of its rows (a proposed name and the same facts),
-and rows it did not look for. You match names to rows, add rows and record;
+`partial`), `note` (on `have`: how the feature works there, in a few words); a field
+with nothing to say is left out. That is the array `record --from` reads (step 2).
+Outside it, two lists: findings that match none of its rows (a proposed name and the
+same facts), and rows it did not look for. You match names to rows, add rows and record;
 without a URL a finding is at most `unknown`. Before the report, open the
 page yourself where one cell decides the outcome: the only `have` or
 `partial` behind a gap, the only `missing` behind an edge. Where the agent tool
@@ -364,27 +364,27 @@ to tell has no note on how the feature works, open its page or the code again
 and record the cell with one. If the page does not load, the cell stays as it
 is. If a status changed, run `diff` and `report` again before you write.
 
-Write these parts, in this order:
+Write these parts and no others, in this order, also when the run is short or only
+our side changed. A page the user gave or an untracked product gets no section.
 
-1. **Result.** Two or three sentences: where this project stands, what you
-   would add first, what only it has. On a first run, one more sentence:
-   there is no "since last time" yet. A bug you met in our own code is told only
-   in the point of the feature it limits: not here, not under the counts, and
-   with no question or offer to fix it.
-2. **What changed since last time**, on later runs only: new gaps, gaps that
-   closed and why, edges won, and edges lost: say who has it now, or what
-   else ended it. When nothing changed, say so in one sentence. When `diff`
-   could not run, say only that you do not know what changed (part 4 says why),
-   and tell part 3 as on a first run.
-   `no-longer-compared`, `compared-again` and `areas-moved`: the areas moved,
-   no product did. But a status change printed under such a count (`recorded`
-   in the JSON) is news about the product: report it.
-   `new-row`: the last matrix did not have the row, so nobody is known to have
-   shipped anything. List these gaps and edges apart from those on known
-   rows. `newly-checked`: the reading got fuller, no product changed.
-   A changed competitor cell, or a gap or edge it opened or closed, is news
-   only when the page shows that the product changed; otherwise say that the
-   reading got fuller.
+1. **Result.** One paragraph of two or three sentences: where this project
+   stands, what you would add first, what only it has. On a first run, one more:
+   there is no "since last time" yet. What a page did not show, one the user gave
+   too, goes under the counts, not here. A bug in our own code is told only in the
+   point of the feature it limits, not under the counts, with no offer to fix it.
+2. **What changed since last time**, on later runs only: new gaps, gaps that closed
+   and why, edges won, and edges lost: say who has it now, or what else ended it. When
+   nothing changed, say so in one sentence. When `diff` could not run, say here and in
+   the Result at most that what else changed is unknown, not which command failed or
+   why, and tell part 3 as on a first run. A gap that your own reading closed or opened
+   in this run is told here all the same.
+   `no-longer-compared`, `compared-again` and `areas-moved`: the areas moved, no product
+   did. But a status change printed under such a count (`recorded` in the JSON) is news
+   about the product: report it. `new-row`: the last matrix did not have the row, so
+   nobody is known to have shipped anything. List these gaps and edges apart from those
+   on known rows. `newly-checked`: the reading got fuller, no product changed. A changed
+   competitor cell, or a gap or edge it opened or closed, is news only when the page
+   shows that the product changed; otherwise say that the reading got fuller.
 3. **Each competitor**, under its own heading: one line on what it is, then
    "X has, you do not" and "You have, X does not", at most three points in
    each, the most telling ones; at most two when you tell five competitors or
@@ -400,17 +400,17 @@ Write these parts, in this order:
      changed, or our side changed so that a gap or an edge with them opened or
      closed. When nothing changed, leave this part out. A run for a named
      competitor always tells that one in full, and no other.
-4. **One line of counts**, as `report` counts them: gaps, things only this
-   project has, features that could not be verified, features not checked yet,
-   features no competitor is compared on. Leave out a zero, never the number
-   that could not be verified when there is one. End it with: To see them
-   all, say "show the full lists".
-   Under it, at most two sentences of running text, never a list, nor the
-   unverified features one by one: a command that failed, told here and nowhere
-   else, who is compared only in part, and what limits the reading, also when
-   nothing is `unknown`: only `claimed` or `reported`, a copy read in place of
-   the original, a page that did not open, a thing only you have, not
-   established at every competitor.
+4. **One line of counts**, with a `---` line above it, as `report` counts them:
+   gaps, things only this project has, features that could not be verified, not
+   checked yet, or compared with no competitor. Leave out only a zero. End it with:
+   To see them all, say "show the full lists".
+   Under it, at most two sentences of running text, never a list, on how far the
+   numbers can be trusted. If more applies, the first in this order go in and the
+   rest is left out: a command that failed, told only here; who is compared only in
+   part; a thing only you have, not established at every competitor; a page that did
+   not open or show what you looked for, or a copy read in its place; what is only
+   `claimed` or `reported`. Name no unverified feature in this part: say what stopped
+   you ("part of Inkwell's docs is behind a sign-in"), not which feature it was about.
 5. **What I would not add**: up to three gaps, the most widespread first, each
    with the reason. A gap that contradicts what this project says it is for
    belongs here, however many competitors have it.
@@ -426,25 +426,25 @@ Write these parts, in this order:
      also when it could not be verified on our side.
    - If a feature that could not be verified could change an item, name it.
    - Fewer is fine. If nothing fits, say so and why.
-7. **Next**, one line that starts with the commit: commit `.lidar/`, because the
-   next run measures change against what git has. When the user asked for a
-   plain run (no product named, no proposal just before), the same line always
-   goes on: "To look for competitors you do not track yet: `/lidar discover`",
-   written the way this agent calls a skill (`$lidar discover` in Codex).
-   If there is something to ask, put each question on its own line before this
-   one: every feature you found outside a competitor's areas (with its URL),
-   also one that has a row here, a competitor that turned out to cover one part
-   only, a competitor you came across that is not tracked: name, URL, why, and
-   its sign of use with the link if a page you already read shows one, else "I
-   saw no sign of use on the pages I read". Do not add it or search for
-   anything here: that is what `discover` is for.
+7. **Next**, with a `---` line above it. First, only if there is something to ask,
+   each question on its own line: every feature you found outside a competitor's
+   areas (with its URL), also one that has a row here, a competitor that turned out
+   to cover one part only, a competitor you came across that is not tracked. This last
+   question holds all you say about it, and you do not add it: name, URL, why, and its
+   sign of use with the link, or "I saw no sign of use on the pages I read".
+   Then the last line of the report, with nothing below it. It starts with the commit:
+   commit `.lidar/`, because the next run measures change against what git has. No word
+   here on a failed command, what blocked you, or why you did not commit yourself. Unless
+   the user named a product to compare or got a proposal just before, it always goes on,
+   also when they gave a page to read ("read <article> too"): "To look for competitors
+   you do not track yet: `/lidar discover`", written as this agent calls a skill
+   (`$lidar discover` in Codex).
 
-The form, in every app: a title, a heading per part or competitor,
-a `---` line above every `##` heading, the first one under the title too, and
-above the counts and Next, short bullets, each link on a word. No tables.
-Never list features in a sentence with commas: a bullet each. Write in the
-user's language, headings included, and in the user's words: "edge", "cell",
-"row" and "basis" stay out of it. For example:
+The form, in every app: a title, a heading per part or competitor, a `---` line
+above every `##` heading, the first one under the title too, short bullets, each
+link on a word. No tables, no features in a sentence with commas: a bullet each.
+Write in the user's language, headings included, and in the user's words: "edge",
+"cell", "row" and "basis" stay out of it. For example:
 
 ```markdown
 ---

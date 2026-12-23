@@ -122,3 +122,40 @@ graders:
     pattern: 'full lists[^\n]*\n(?:(?!---)[^\n]*\n)*? *(?:[-*+] |\d+\. )'
     match: not_contains
     weight: 2
+
+  # The line that names the full lists comes before the first advice heading, and
+  # no competitor is told after it.
+  - type: regex
+    name: counts-before-advice
+    target: last_message
+    pattern: '^(?:(?!\n#+ [^\n]*\bwould (?:not )?add\b)[\s\S])*full lists(?:(?! has, you do not| does not\*\*)[\s\S])*\n#+ [^\n]*\bwould add\b'
+    match: contains
+    weight: 2
+
+  # The last `---` has only questions and the line on `.lidar/` below it, not the
+  # counts. A heading there may only be "Next".
+  - type: regex
+    name: rule-before-next
+    target: last_message
+    pattern: '\n---\s*\n(?!\s*#+ (?!Next))(?:(?!\n---|\n#|full lists)[\s\S])*\.lidar(?:(?!\n---|\n#|full lists)[\s\S])*$'
+    match: contains
+    weight: 2
+
+  # git cannot run in the eval sandbox, so `diff` fails and is told under the
+  # counts. Below the last `---`, or from "Next" on, git appears only as what the
+  # next run compares with.
+  - type: regex
+    name: next-is-silent-on-failure
+    target: last_message
+    pattern: '\n(?:---\s*\n(?!\s*#+ (?!Next))|(?:#+ )?\**Next\b)(?:(?!\n---|\n#+ (?!Next))[\s\S])*(?:\bgit\b(?!`? (?:add|commit|has|knows|tracks)\b)|\bdiff\b|\bfail|n.t (?:run|work)|\bnot (?:run|work)|\bsandbox|\bterminal|\boutside this)(?:(?!\n---|\n#+ (?!Next))[\s\S])*$'
+    match: not_contains
+    weight: 2
+
+  # The unverified feature is "Share notes with a team". From the counts line to
+  # the next `---` it has no name. The "Teams docs" are a page, and may be named.
+  - type: regex
+    name: no-unverified-name
+    target: last_message
+    pattern: '\n[^\n]*full lists(?:(?!\n---|\n#)[\s\S])*(?<!/)\b(?:[Tt]eam(?:s|work)?\b(?! (?:docs?|documentation|pages?)\b)|[Ss]har(?:e|ed|ing)\b)|\n[^\n]*\b(?:[Tt]eam(?:s|work)?|[Ss]har(?:e|ed|ing))\b[^\n]*full lists'
+    match: not_contains
+    weight: 2

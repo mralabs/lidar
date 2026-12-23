@@ -479,6 +479,10 @@ decided:
   finished software can be stable. The line names only products whose page was
   opened: a name from a list of search results was not looked at, so there is no
   reason to give for it.
+- **A claim comes from a page that was opened, and links to it.** This holds for
+  all that a proposal says. One gave a claim as what "a roundup or similar search
+  result says". Adding "I haven't checked that" does not help the user, who
+  approves a column on it.
 - **Unlike measures are said.** Stars, installs and reviews stand in one list,
   and their order is a guess where the measure changes. A few words say so.
 - **No number of users as a threshold.** A thousand reviews is little for a
@@ -592,6 +596,28 @@ The matrix held the facts for concrete ones; the report did not use them.
   counts, a failed command included, and that is its only place. It qualifies
   the numbers above it and is not a part of its own. The example in SKILL.md
   shows that part.
+- **Two sentences, in a fixed order.** What changes how far the numbers can be
+  trusted comes first, a failed command before all, and what does not fit is left
+  out.
+- **The unverified features have no name there.** The number stands in the line
+  above and the names in the full lists. The sentence says what stopped the
+  reading. Only an advice item that such a feature could change names it.
+- **The counts stand between the competitors and the advice, always.** In a short
+  run, or one where only our side changed, they slipped below the advice, where
+  the reader looks for what to do next.
+- **A page the user adds does not change the kind of run.** "Read this article
+  too" is still a plain run, so the pointer to `discover` stays. What the page
+  did not show is a limit of the reading. A product met on it is one question
+  above Next, with all there is to say about it, and gets no section.
+- **A failed `diff` does not hide what this run saw itself.** Told to say at most
+  that what changed is unknown, one report of three left out a gap that its own
+  reading had just closed. That one is told all the same.
+- **Next does not say why the agent did not commit.** That was the way back in for
+  the failed `git`: the line asks the user to commit, and the agent explained why it
+  had not done so.
+- **Questions are described before the Next line, because they stand before
+  it.** With the line described first, two of three runs put the question below
+  it; turned around, none of three did.
 - **A bug met in our own code is not a result.** It stands only in the point of
   the feature it limits: not in the result, not under the counts, and not as a
   question or an offer to fix it, where the reader looks for what to do next.
@@ -660,7 +686,7 @@ ways: with the 0.1.0 SKILL.md, where a name is an approval, and with `init` run
 first. The second stayed green until the sentences that say to save nothing were
 reworded as well.
 
-`ends-with-advice` has seven graders for seven rules, so it was broken seven
+`ends-with-advice` began with seven graders for seven rules, so it was broken seven
 times, one run each. Each time the grader of that rule failed; read the grader,
 not the total:
 
@@ -675,7 +701,34 @@ not the total:
 | the limits under the counts as a bulleted list | `limits-are-not-a-list` | 0.82 |
 
 The first four totals are from before the last three graders were added, the
-next two from before the last one.
+next two from before the last one, and all seven from before the next four.
+
+Four more patterns came with the fixed order of the report, broken one by one,
+three runs each. With the shipped SKILL.md they passed in nine runs of nine. The
+judge of `concrete` failed two of those nine reports. Both hold the three facts, and
+judged again with the same criterion they passed four times of four. A criterion that
+says where the facts stand did worse: it failed a third right report twice. So it was
+left as it is, and a red `concrete` alone means: read the message.
+
+| Broken in the copy | Failed grader | Runs red | Total |
+| --- | --- | --- | --- |
+| the counts and their limits after the advice | `counts-before-advice`, and `advice-is-last` with it | 3 of 3 | 0.84 |
+| no `---` above Next | `rule-before-next` | 3 of 3 | 0.89 |
+| Next says again which command failed | `next-is-silent-on-failure` | 3 of 3 | 0.89 |
+| each unverified feature named under the counts | `no-unverified-name` | 3 of 3 | 0.89 |
+
+The first three also stand in `closed-gap`, whose reports are short: that is where
+the order had slipped. With the Next rule broken the third failed there too
+(0.88). With the counts moved right above Next and no `---` between them, the order
+grader and the third failed (0.75), and `rule-before-next` stayed green: it took the
+counts for a part of the closing block. The words "full lists" may not stand there
+now, and the same three messages fail it.
+
+They were also run over 281 kept reports, most of them from older wordings, and
+thirteen hand-made messages, one right and twelve bad. "Teams docs" passes
+`no-unverified-name` on purpose: it is the page that stopped the agent. No pattern
+reads the length of the Result, the order of the two sentences or a section of its
+own for a page the user gave; those are read by hand in headless runs.
 
 Its first runs showed one hole in SKILL.md. `diff` cannot run in the sandbox,
 and one report then left the competitors out, as if nothing had changed. The

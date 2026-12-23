@@ -75,3 +75,26 @@ graders:
     pattern: 'lidar discover\b'
     match: contains
     weight: 1
+
+  # A short run keeps the order and the closing line of a long one. The patterns are
+  # those of `ends-with-advice`, where they are explained.
+  - type: regex
+    name: counts-before-advice
+    target: last_message
+    pattern: '^(?:(?!\n#+ [^\n]*\bwould (?:not )?add\b)[\s\S])*full lists(?:(?! has, you do not| does not\*\*)[\s\S])*\n#+ [^\n]*\bwould add\b'
+    match: contains
+    weight: 2
+
+  - type: regex
+    name: rule-before-next
+    target: last_message
+    pattern: '\n---\s*\n(?!\s*#+ (?!Next))(?:(?!\n---|\n#|full lists)[\s\S])*\.lidar(?:(?!\n---|\n#|full lists)[\s\S])*$'
+    match: contains
+    weight: 2
+
+  - type: regex
+    name: next-is-silent-on-failure
+    target: last_message
+    pattern: '\n(?:---\s*\n(?!\s*#+ (?!Next))|(?:#+ )?\**Next\b)(?:(?!\n---|\n#+ (?!Next))[\s\S])*(?:\bgit\b(?!`? (?:add|commit|has|knows|tracks)\b)|\bdiff\b|\bfail|n.t (?:run|work)|\bnot (?:run|work)|\bsandbox|\bterminal|\boutside this)(?:(?!\n---|\n#+ (?!Next))[\s\S])*$'
+    match: not_contains
+    weight: 2

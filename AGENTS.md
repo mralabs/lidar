@@ -112,7 +112,13 @@ What they do not prove:
   once.** `ends-with-advice` grades one report on a small matrix, without
   git, and `full-lists` one list of three points. Check the others headless,
   in a repo with real git, when "4. Report" or "The full lists" in SKILL.md
-  changes, and look at a long report in a narrow terminal.
+  changes, and look at a long report in a narrow terminal. Run it with "Run
+  lidar." and with a page to read added to that. Read by hand what no pattern
+  reads: the length of the Result, which limits stand under the counts, and
+  that a page the user gave or an untracked product gets no section.
+- **Where a claim in a proposal comes from.** No grader compares it with the
+  pages that were opened. After a change to that rule, read the messages of
+  `curated-competitors` next to their traces.
 - **The order of a proposal from the real web.** Its signs of use have
   different measures, so no grader reads it. After a change to that paragraph
   in SKILL.md, read the order in the kept messages of `curated-competitors`.
