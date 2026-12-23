@@ -132,7 +132,9 @@ What they do not prove:
   opened, no code checked again, nothing published.
 - **How the page looks.** The tests read its HTML. After a change to
   `page.ts` or `page-css.ts`, open it in a browser, wide and at 390 px, light and
-  dark, with one competitor and with eight.
+  dark, with one competitor and with eight. Look at each mark where it can stand:
+  an advised feature with an unchecked competitor, a changed cell that entered
+  the comparison and one that left it.
 - **Where a claim in a proposal comes from.** No grader compares it with the
   pages that were opened. After a change to that rule, read the messages of
   `curated-competitors` next to their traces.

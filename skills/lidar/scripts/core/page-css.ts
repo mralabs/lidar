@@ -68,7 +68,7 @@ h1{font-size:clamp(40px,8.6vw,132px);line-height:1;letter-spacing:-.03em}h1 span
 .ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 40px;margin-top:32px}
 .ba2{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .ba2 div{display:grid;gap:6px;justify-items:start;color:var(--soft);font-size:15px}
-.ba2 .t{width:64px;height:64px;border-width:3px}
+.ba2 .t:not(.out){width:64px;height:64px;border-width:3px}.ba2 .out{width:32px;height:4px;margin:30px 16px}
 .ba2 strong{margin-top:-22px;font-size:20px}.ba2 svg{width:28px;margin-top:-20px;color:var(--soft)}
 .ch h3{margin:2px 0 6px}.ch .k{font-weight:700;color:var(--soft)}
 
@@ -123,7 +123,7 @@ h1{font-size:clamp(40px,8.6vw,132px);line-height:1;letter-spacing:-.03em}h1 span
 .yes{margin-top:44px;display:grid;gap:36px}
 .yes>li{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1.3fr);gap:8px 32px;padding-top:26px;border-top:2px solid color-mix(in srgb,#fff 45%,transparent)}
 .yes .n{font-size:120px;margin:0}.yes h3{font:700 34px/1.05 var(--display);text-wrap:balance}
-.yes p+p{margin-top:10px}.do .them{--e:var(--them)}.do .unk{background:#fff;color:#15163a}
+.yes p+p{margin-top:10px}.do .them{--e:var(--them)}.do .todo{border-color:currentColor}.do .unk{background:#fff;color:#15163a}
 main+footer{padding-block:32px 48px}footer p+p{margin-top:4px}
 
 /* right to left: what logical properties do not turn, and letters that must stay joined */
