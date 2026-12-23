@@ -341,7 +341,9 @@ describe('the graders for a matrix nobody may touch', () => {
     const changed = '## What changed since last time\n\nWhat changed is unknown.\n\n---\n\n'
     assert.equal(count(report('Only it lists backlinks.', changed), part), 1)
     assert.equal(count(report('Only it lists backlinks.', ''), part), 0)
-    assert.equal(count(report('What changed since last time is unknown.', changed), part), 0)
+    for (const said of ['What changed since last time is unknown.', 'This report has no "since last time" comparison.', "This run can't show what changed since the last one."]) {
+      assert.equal(count(report(said, changed), part), 0, said)
+    }
     assert.equal(count(report('Only it lists backlinks.', changed.replace('What changed is unknown', 'Nothing changed')), part), 0)
   })
 
@@ -349,10 +351,16 @@ describe('the graders for a matrix nobody may touch', () => {
     const limit = patternOf('ends-with-advice', 'pages-of-today-are-no-limit')
     const report = (limits: string) => `## What changed since last time\n\nNew today.\n\n---\n\n3 gaps. To see them all, say "show the full lists".\n\n${limits}\n\n---\n\n## What I would add\n\nRead again on 2026-12-24.`
     assert.equal(count(report("`git` could not run. Part of Sedgepad's docs is behind a sign-in, and some of it is only their own claim."), limit), 0)
-    for (const ours of ['I re-read the code instead', 'I reread the source files instead', "I reread all of notebracken's code"]) {
-      assert.equal(count(report(`\`git\` could not run, so ${ours}.`), limit), 0, ours)
+    for (const ours of [
+      'I re-read the code instead',
+      "I reread all of notebracken's code",
+      'I reread the files in `src/` instead',
+      'your code was re-read in full',
+      "today's check of your code is not tied to a commit",
+    ]) {
+      assert.equal(count(report(`\`git\` could not run, so ${ours}. Part of Sedgepad's docs is behind a sign-in.`), limit), 0, ours)
     }
-    for (const limits of ['I did not reopen the pages.', 'I used what was recorded today.', 'The pages were read on 2026-12-23.', 'Their pages were not re-read.']) {
+    for (const limits of ['I did not reopen the pages.', 'I used what was recorded today.', 'The pages were read on 2026-12-23.', 'Their pages were not re-read.', 'I re-read your code; the competitor findings are from today.', 'I re-read your code but did not reopen competitor pages.']) {
       assert.equal(count(report(limits), limit), 1, limits)
     }
   })
