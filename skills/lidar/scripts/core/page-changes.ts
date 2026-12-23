@@ -17,11 +17,21 @@ export interface Change {
 const hasIt = (state: CellState) => state === 'have' || state === 'partial'
 const lacksIt = (state: CellState) => state === 'missing' || state === 'partial'
 
-function stateNow(features: FeaturesFile, competitors: CompetitorsFile, featureId: string, competitorId?: string): CellState {
+export interface State {
+  features: FeaturesFile
+  competitors: CompetitorsFile
+}
+
+/**
+ * What a page made from this state shows for the cell. The areas come first:
+ * a cell without a record is "not compared" outside them, where the diff,
+ * which reads what was recorded, says "unchecked".
+ */
+function shownIn({ features, competitors }: State, featureId: string, competitorId?: string): CellState {
   const feature = features.features.find(f => f.id === featureId)!
   if (competitorId === undefined) return feature.ours?.status ?? 'unchecked'
-  const competitor = competitors.competitors.find(c => c.id === competitorId)!
-  if (!isCompared(competitor, feature)) return 'not-compared'
+  const competitor = competitors.competitors.find(c => c.id === competitorId)
+  if (competitor && !isCompared(competitor, feature)) return 'not-compared'
   return feature.theirs[competitorId]?.status ?? 'unchecked'
 }
 
@@ -53,20 +63,21 @@ function heading(diff: Diff, feature: string, competitor: string | undefined, fr
   return ours ? 'changedYours' : 'changedAt'
 }
 
-/** null when the cell is the same in both states, or a new row is not compared there */
+/** null when both states show the same, or a new row is not compared there */
 export function changeOf(
   diff: Diff,
-  features: FeaturesFile,
-  competitors: CompetitorsFile,
+  before: State,
+  now: State,
   feature: string,
   competitor?: string
 ): Change | null {
+  const to = shownIn(now, feature, competitor)
   if (diff.newFeatures.includes(feature)) {
-    const to = stateNow(features, competitors, feature, competitor)
     return to === 'not-compared' ? null : { from: 'unchecked', to, heading: 'newInComparison' }
   }
-  const cell = [...diff.oursChanges, ...diff.theirsChanges, ...diff.comparisonChanges].find(
+  const listed = [...diff.oursChanges, ...diff.theirsChanges, ...diff.comparisonChanges].some(
     c => c.feature === feature && c.competitor === competitor
   )
-  return cell ? { from: cell.from, to: cell.to, heading: heading(diff, feature, competitor, cell.from, cell.to) } : null
+  const from = shownIn(before, feature, competitor)
+  return listed && from !== to ? { from, to, heading: heading(diff, feature, competitor, from, to) } : null
 }

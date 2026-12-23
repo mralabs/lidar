@@ -313,6 +313,50 @@ describe('page: what changed', () => {
     assert.match(refusal(text, state, baseline), /"gap-part" did not change at marshlight/)
   })
 
+  describe('a cell without a record in one of the states', () => {
+    /** Inkwell on gap-part, area "Export". Without a letter there is no record */
+    type Side = { letter?: string; areas?: string[]; area?: string; listed?: boolean }
+    const stateOf = ({ letter, areas, area, listed = true }: Side): State => {
+      const state = everyKind()
+      const feature = state.features.features.find(f => f.id === 'gap-part')!
+      if (area) feature.area = area
+      if (letter) feature.theirs.inkwell = theirCell(letter, 'inkwell')!
+      else delete feature.theirs.inkwell
+      if (areas) state.competitors.competitors[0].areas = areas
+      if (!listed) state.competitors.competitors.shift()
+      return state
+    }
+    const text = { ...prose(), competitors: [], changed: { items: [{ feature: 'gap-part', competitor: 'inkwell', text: 'x' }] } }
+    const shown = (before: Side, now: Side) => {
+      const item = part(html(text, stateOf(now), { kind: 'matrix', ...stateOf(before) }), '<ul class="ch">', '</ul>')
+      return [...[...item.matchAll(/<i class="t them (\w+)"/g)].map(m => m[1]), /<p class="k">(.*?)<\/p>/.exec(item)![1].replace(/<[^>]+>/g, '')]
+    }
+
+    it('was not compared before the areas were widened', () => {
+      assert.deepEqual(shown({ areas: ['Search'] }, { letter: 'h' }), ['out', 'have', 'New in the comparison'])
+      assert.deepEqual(shown({ areas: ['Export'] }, { letter: 'h' }), ['todo', 'have', 'Changed at Inkwell'])
+    })
+
+    it('was not checked where the competitor was not on the list', () => {
+      assert.deepEqual(shown({ listed: false }, { letter: 'm' }), ['todo', 'none', 'Changed at Inkwell'])
+    })
+
+    it('is judged by the area the feature had in that state', () => {
+      const areas = ['Search']
+      assert.deepEqual(shown({ areas }, { areas, area: 'Search', letter: 'm' }), ['out', 'none', 'New in the comparison'])
+      assert.deepEqual(shown({ areas, area: 'Search' }, { letter: 'm' }), ['todo', 'none', 'Changed at Inkwell'])
+    })
+
+    it('is not compared now where the record went and the areas leave it out', () => {
+      assert.deepEqual(shown({ letter: 'm' }, { areas: ['Search'] }), ['none', 'out', 'No longer in the comparison'])
+    })
+
+    it('did not change on the page where neither state compares it', () => {
+      const [before, now] = [stateOf({ areas: ['Search'] }), stateOf({ areas: ['Search'], letter: 'h' })]
+      assert.match(refusal(text, now, { kind: 'matrix', ...before }), /"gap-part" did not change at inkwell/)
+    })
+  })
+
   it('calls an edge lost only where a competitor got the feature', () => {
     const state = everyKind()
     const before = everyKind()

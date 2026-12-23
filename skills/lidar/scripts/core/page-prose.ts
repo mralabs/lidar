@@ -206,7 +206,7 @@ export function readProse(
       if (entry.competitor !== undefined && !knownCompetitor(at, competitor)) continue
       if (!known) continue
       once(at, seen, `${feature} ${competitor ?? ''}`, 'the same cell')
-      const change = changeOf(diff, features, competitors, feature, competitor)
+      const change = changeOf(diff, baseline, { features, competitors }, feature, competitor)
       if (change) items.push({ feature, ...(competitor ? { competitor } : {}), text, ...change })
       else {
         const side = competitor ? `at ${competitor}` : 'on our side'
