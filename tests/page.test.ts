@@ -239,6 +239,18 @@ describe('page: direct and indirect competitors', () => {
     assert.match(PAGE_CSS.slice(PAGE_CSS.lastIndexOf('@media print{')), /\.wide \.g\{display:none\}.*\.lg:has\(\+\.wide\) \.ln\{display:flex\}/)
   })
 
+  it('fits many competitors on a tablet without scrolling, in columns that hold a long name', () => {
+    const wide = PAGE_CSS.slice(PAGE_CSS.indexOf('@media screen and (min-width:601px){.wide'))
+    const px = (rule: RegExp) => Number(wide.match(rule)?.[1])
+    const feature = px(/minmax\((\d+)px,1fr\) repeat\(var\(--k\),minmax\(var\(--cw\),/)
+    const column = px(/\.wide\{--cw:(\d+)px\}/)
+    // The room measured in a browser: 699 px at a viewport of 768, 983 at 1080. Our own column comes on top of theirs.
+    assert.ok(feature + 7 * column <= 699, 'six at 768 px')
+    assert.ok(feature + 11 * column <= 983, 'ten at 1080 px')
+    // "Burrowpad" is 65.5 px wide in the heading's type.
+    assert.ok(column - 2 * px(/\.wide \.hd span\{padding-inline:(\d+)px\}/) >= 65.5, 'a name of nine letters')
+  })
+
   it('needs no line when every one is indirect', () => {
     const page = html(prose(), grouped('sedgepad', 'fernleaf', 'marshlight')).split('</style>')[1]
     assert.doesNotMatch(page, /g2"|class="ln"/)
