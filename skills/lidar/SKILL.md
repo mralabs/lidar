@@ -439,9 +439,10 @@ our side changed. A page the user gave or an untracked product gets no section.
    compared with no competitor. Leave out only a zero. End it with: To see them all, say
    "show the full lists".
    Under it, at most two sentences of running text, never a list, on how far the numbers can be
-   trusted, also when nothing is `unknown`. If more applies, the first in this order go in,
-   the rest is left out: on a first run, that it is one; a command that failed, told only
-   here; who is compared only in part; a thing only you have, not established at every
+   trusted, also when nothing is `unknown`. When `diff` found no committed matrix, the first
+   one opens with "This is a first run", also when cells were already on disk. If more
+   applies, the first in this order go in, the rest is left out: a command that failed, told
+   only here; who is compared only in part; a thing only you have, not established at every
    competitor; the date of competitor cells from before today (not in part 2), never that
    today's were not reopened; a page that did not open or show what you looked for, or a
    copy read in its place; what is only `claimed` or `reported`. Name no unverified feature

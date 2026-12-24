@@ -1019,6 +1019,13 @@ report of the 20 had a part 2. The eval cannot show this, because without git `d
 fails on every run: after a change to parts 1, 2 or 4, read a few reports in a repo with
 real git and no committed matrix.
 
+With ten competitors the first run went missing again: 2 of 2 headless reports did not
+name it, then 1 of 4 on the same text (2026-12-24). That one told a correction of our own
+cells first and said only that "there is no committed earlier version to compare with". It
+was the first of the limits that compete for two sentences. Now it is no longer one of
+them: the first sentence opens with "This is a first run" when `diff` found no committed
+matrix. All of 4 reports say it.
+
 `pages-of-today-are-no-limit` reads sentence by sentence. It first looked for "today" and
 "reread" anywhere under the counts and failed four right reports that said it of our
 code. A sentence that names our code, and not their pages, is no hit.
