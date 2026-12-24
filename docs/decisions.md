@@ -1026,6 +1026,19 @@ was the first of the limits that compete for two sentences. Now it is no longer 
 them: the first sentence opens with "This is a first run" when `diff` found no committed
 matrix. All of 4 reports say it.
 
+With ten competitors a feature new to the reader was often told like a repeat, in one line:
+25 of 123 in 13 headless reports, and 12 of them left out what our project does or what it
+means for the user (2026-12-24). Of the features on a page that no longer opened about
+18 of 43 took one line, of the others 7 of 80, and none stood under the first competitor.
+The likely cause, not proven: the line allowed for a repeat was taken wherever there was
+little to say, and the rule spoke of "a one-line point" as of a normal thing. Now the
+three things have a line each, "only" stands before the exception, and a small feature and
+a dead page are named as none. In eight new reports 0 of 77 took one line; in eight on the
+old text, made in the same hour, 11 of 65 did and 7 left something out. The repeats still
+take one line. The reports are about a tenth longer (1064 words against 956), all of it in
+part 3, where fewer competitors with a dead site are passed over (one report of eight
+against five). No eval has ten competitors: after a change to part 3, count this by hand.
+
 `pages-of-today-are-no-limit` reads sentence by sentence. It first looked for "today" and
 "reread" anywhere under the counts and failed four right reports that said it of our
 code. A sentence that names our code, and not their pages, is no hit.

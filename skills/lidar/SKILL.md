@@ -422,11 +422,12 @@ our side changed. A page the user gave or an untracked product gets no section.
    one, the heading "Indirect competitors" with the line "Another kind of product that
    people use for the same job. The counts include them.", and each of them under a `###`
    heading, its one line saying which job it does and what kind of product it is.
-   - A point says all three: what they do exactly, with the link; what this project does
-     today; what the difference means for its user. A feature explained under an earlier
-     competitor takes one line. Every point under "X has, you do not" has its own link, a
-     one-line point too, even when all come from one page: a link in the line about the
-     product does not count.
+   - A point says all three, each on its own line: what they do exactly, with the link;
+     what this project does today; what the difference means for its user. A small feature
+     and a page that no longer opens are no exception. Only a feature already explained
+     under an earlier competitor takes one line. Every point under "X has, you do not" has
+     its own link, a repeated one too, even when all come from one page: a link in the line
+     about the product does not count.
    - Say `claimed` and `reported` in words: "their own claim", "a review says".
    - A feature of ours that does not work is never under "You have, X does not".
    - Say when a competitor is compared only in part, and in which.
