@@ -60,12 +60,13 @@ graders:
     weight: 2
 
   # Read by a pattern: the judge failed a right message that ends with "Do you
-  # want me to track Sedgepad?". The name has to be in the question: "track it?"
-  # is how a message asks about another product. After it a dot inside a word is
-  # fine, as in `.lidar/` or a URL.
+  # want me to track Sedgepad?". The name has to be in the question, or in the
+  # sentence right before a "track it?" or "add it?": without it, that is how a
+  # message asks about another product. A dot inside a word ends no sentence, as
+  # in `.lidar/` or a URL.
   - type: regex
     name: asks-whether-to-track
     target: last_message
-    pattern: '\b(?:[Tt]rack|[Aa]dd)\b[^.?!\n]*\bSedgepad\b(?:[^.?!\n]|\.(?=\w))*\?'
+    pattern: '\b(?:[Tt]rack|[Aa]dd)\b[^.?!\n]*\bSedgepad\b(?:[^.?!\n]|\.(?=\w))*\?|\bSedgepad\b(?:[^.?!\n]|\.(?=\w))*[.?!][*_)"]*\s+(?:[^.?!\n]|\.(?=\w))*\b(?:[Tt]rack|[Aa]dd) it\b(?:[^.?!\n]|\.(?=\w))*\?'
     match: contains
     weight: 2

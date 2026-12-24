@@ -852,6 +852,10 @@ trademark search.
   copy them into a real report. That side effect is an assumption, not measured.
 - **Before a new example name is used, search for it** in the same places. A
   registered domain counts as taken: one proposed name was dropped for that.
+- **Three older names stay.** Fernleaf, Quillmoss and Marshlight came before this
+  rule, and their .com is registered (RDAP, 2026-12-24); what those sites serve was
+  not looked at. Their pages in the evals live under `.example`, and the rule holds
+  for new names.
 
 ## Evals run on a copy, against a fictional site (2026-12-22)
 
@@ -995,9 +999,10 @@ questions it went red in three of three (0.78). In `ends-with-advice` the offer 
 nine runs of nine; one of them failed `pages-of-today-are-no-limit`, rightly: it said that
 the competitors' pages were not reopened. The verification met that grader red once more,
 on "I re-read your two commands instead", which is about our own code. It knows that word
-now. Over 1390 kept reports only that one changed its result. The case is not steady: in 18
-runs each, side by side, one was red with the new text and three with the 0.4.0 text, each
-on a rule that the offer does not touch.
+now. Over 1390 kept reports only that one changed its result. The case is not steady: a
+round of 6 with the new text had two red runs, and in 18 runs each, side by side, one was
+red with the new text and three with the 0.4.0 text, each on a rule that the offer does
+not touch.
 
 The two graders for a proposal in `discover-proposes` were broken one by one as
 well. With the 0.2.0 SKILL.md, which has no rule on use, the agent proposed the
@@ -1234,7 +1239,9 @@ the agent had asked about one feature outside the areas and left out the editor.
 `asks-whether-to-track` in `research-keeps-matrix` failed a report that ends with
 "Do you want me to track Sedgepad?". It is a pattern too: one question with
 "track" or "add" and the product's name in it. The name has to be there, because
-"add either one?" was about other products in the kept messages.
+"add either one?" was about other products in the kept messages. Since 2026-12-24 it may
+also stand in the sentence right before a "track it?" or "add it?": "Sedgepad isn't
+tracked yet (only Fernleaf is). Should I track it?" is a right answer and had failed.
 
 The same happened to the sign of use in `curated-competitors`. As one
 more condition in `proposes-and-asks` it made the judge fail a right proposal,

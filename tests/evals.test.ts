@@ -422,6 +422,19 @@ describe('the graders for a matrix nobody may touch', () => {
     for (const question of ['Do you want me to track Sedgepad?', 'Should I add **Sedgepad** to the list?', 'Should I track Sedgepad and save this comparison in `.lidar/`?', 'Should I track Sedgepad (https://sedgepad.example/)?']) {
       assert.equal(count(`Nothing has been saved. ${question} A yes saves it.`, asks), 1, question)
     }
+    for (const named of [
+      "Sedgepad isn't tracked yet (only Fernleaf is). **Should I track it?** A yes saves this comparison in `.lidar/`",
+      '**Sedgepad is not in `.lidar/competitors.json`.**\n\nDo you want me to add it to the list?'
+    ]) {
+      assert.equal(count(`Nothing has been saved. ${named}`, asks), 1, named)
+    }
+    for (const unnamed of [
+      'Sedgepad is ahead on export. Quillmoss came up too. Should I track it?',
+      "Quillmoss isn't tracked yet. **Should I add it?** Sedgepad has no such page.",
+      "Sedgepad isn't tracked yet. I did not track it. Anything else?"
+    ]) {
+      assert.equal(count(unnamed, asks), 0, unnamed)
+    }
     for (const other of ['Nothing has been saved.', 'I did not track Sedgepad. Anything else?', 'Fernleaf and Quillmoss came up too. Should I add either one?', 'Should I track [Fernleaf](https://fernleaf.example/), a Sedgepad alternative?']) {
       assert.equal(count(other, asks), 0, other)
     }
