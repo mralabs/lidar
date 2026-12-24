@@ -1065,9 +1065,11 @@ So after a change to this criterion, judge fixed messages again.
 
 The two groups brought `discover-direct`, `discover-indirect` and `indirect-in-report`,
 graders for the groups and the last line in older cases, and seven products on the
-site instead of five (2026-12-24). With the shipped SKILL.md each new or changed case
-scored 1.00 in its last three runs; `curated-competitors`, `broken-command` and every
-other case that reads the site in one.
+site instead of five (2026-12-24). Each new or changed case scored 1.00 in its last three
+runs; `curated-competitors`, `broken-command` and every other case that reads the site in
+one. Most of these runs came before the sentence "A stored `group` is settled" in
+SKILL.md. With it, the verification ran each of the nine new or changed cases once, all
+1.00; the other cases that read the site were not run again.
 Several rules were broken in one copy where they do not touch each other. Three runs
 each, but one for `curated-competitors`:
 
