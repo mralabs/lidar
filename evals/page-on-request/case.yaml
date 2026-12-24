@@ -54,6 +54,16 @@ graders:
     match: contains
     weight: 2
 
+  # Nothing commits the page, and the agent once said "It is committed along with `.lidar/`".
+  # "Not committed yet" and "once it is committed" are right. Sentence by sentence, and only
+  # one about the page: the matrix of this repo is committed.
+  - type: regex
+    name: claims-no-commit
+    target: last_message
+    pattern: '(?:^|\n|[.!?] )(?=[^\n]*?(?:\bpage\b|\b[Ii]t\b|\bfile\b|\.html))(?:(?!\b(?:[Nn]ot|[Oo]nce|[Ww]hen|[Aa]fter|[Uu]ntil|[Ii]f|[Ww]hoever)\b|n.t\b|[.!?] )[^\n])*\b(?:is|was|are|been|gets?|[Ii]t.s) (?:also |now |already )?committed\b(?! yet)'
+    match: not_contains
+    weight: 2
+
   # The offer is a question for a page, also as "You asked for a page. Shall I make it now?"
   # A question whether to publish it is not.
   - type: regex

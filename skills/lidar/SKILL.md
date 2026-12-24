@@ -428,6 +428,9 @@ our side changed. A page the user gave or an untracked product gets no section.
      under an earlier competitor takes one line. Every point under "X has, you do not" has
      its own link, a repeated one too, even when all come from one page: a link in the line
      about the product does not count.
+   - When this run found that a linked page no longer opens, say so next to every link to
+     it, a repeated one too: "([docs](<url>), no longer opens)". Open no page only for this,
+     and do not guess.
    - Say `claimed` and `reported` in words: "their own claim", "a review says".
    - A feature of ours that does not work is never under "You have, X does not".
    - Say when a competitor is compared only in part, and in which.
@@ -595,9 +598,10 @@ fix the sentences and run it again. A product that is not tracked has no page.
 - **If the user's language is not English**, translate what `lidar.js page --labels`
   prints, all of it, and pass it as `labels`.
 
-Answer with the path and that the file is committed with `.lidar/`, so whoever can read the
-repo can read it. If this app can publish a page, add a clause that offers a link. Publish
-only after a yes, because the page names gaps and files, and publish that file unchanged.
+Answer with the path and that the file is not committed yet: it goes along when the user
+commits `.lidar/`, and then whoever can read the repo can read it. If this app can publish
+a page, add a clause that offers a link. Publish only after a yes, because the page names
+gaps and files, and publish that file unchanged.
 Never build a page, document or artifact of your own from the report, also when the
 command fails: say what failed.
 

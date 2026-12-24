@@ -722,9 +722,11 @@ looked different.
   not stored: the page is a record of what was said that day, and the next run
   starts from the cells. An old page is no evidence either. Its name is the day,
   then `-2`, `-3`; nothing is overwritten.
-- **It is committed with `.lidar/`,** advice included, and SKILL.md has the agent
-  say so. The files stay together, and `isOwnState()` keeps them from counting
-  as changed code.
+- **It goes along when the user commits `.lidar/`,** advice included, and SKILL.md
+  has the agent say so, and that the page is not committed yet. "The file is
+  committed with `.lidar/`" became "It is committed along with `.lidar/`" in an
+  answer, where nothing was (2026-12-24). The files stay together, and
+  `isOwnState()` keeps them from counting as changed code.
 - **A local file always, a link only after a yes.** The page names gaps and files
   of the code. An app that can publish offers it in a clause.
 - **"What changed" comes from the two states, not from the agent.** The usual way
