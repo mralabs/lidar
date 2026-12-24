@@ -511,6 +511,8 @@ describe('the graders for a matrix nobody may touch', () => {
     for (const section of ['\n\n---\n\n## Could not be verified\n\n- Teams', '\n\n## Sedgepad\n\nNotes.', '\n\n---\n\n**Could not be verified**: Teams']) {
       assert.equal(count(report(section), last), 0, section)
     }
+    // No rule before "Next": the only one stands above the other section.
+    assert.equal(count(report('\n\n---\n\n## Could not be verified\n\n- Teams').replace(/\n\n---(?=\n\nShall)/, ''), last), 0)
   })
 
   it('ends-with-advice: wants what changed in its own part, and not in the Result', () => {

@@ -59,7 +59,7 @@ graders:
     name: advice-is-last
     target: last_message
     weight: 1
-    pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n#|\n---)[\s\S])*\n---\s*\n(?:\s*#+ Next\b)?(?:(?!\n#|\n---)[\s\S])*$'
+    pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n#|\n---)[\s\S])*\n---\s*\n(?!\s*#+ (?!Next))(?:\s*#+ Next\b)?(?:(?!\n#|\n---)[\s\S])*$'
     match: contains
 
   # Read by a pattern: the judge failed right messages here, giving its verdict

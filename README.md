@@ -188,7 +188,9 @@ so you can delete one whenever you like.
 Once you track an indirect competitor, everyone who runs lidar in the repo needs
 a version that knows the two groups. 0.2.2 and 0.3.0 would drop the group without
 a word, so they refuse `competitors.json` with "Update the lidar skill" and leave
-it as it is. Without an indirect competitor they keep working.
+it as it is. Without an indirect competitor they keep working, but when they save
+the file they drop `indirectSearchedAt` and a `direct` group, so the last line of
+the report, or a question about an older competitor, can come back.
 
 Do not edit the two JSON files by hand. The CLI refuses claims without evidence, and it
 refuses a file that contains one.
