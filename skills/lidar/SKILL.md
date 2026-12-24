@@ -474,9 +474,11 @@ our side changed. A page the user gave or an untracked product gets no section.
    you say about it, from pages you already read: name, URL, why, and its sign of use with
    the link, or "I saw no sign of use on the pages I read". Do not add it, open its site
    or search for it here: that is what `discover` is for.
-   Then, after every analysis run, the offer: a short question whether to make this
-   report a page too. If a page was asked for with the run, do not ask: make it before you
-   write the report, and its path stands here, as [The page](#the-page) says.
+   Then, after every analysis run, the offer of a page: a paragraph of its own right above
+   the last line, never a bullet or part of another question. One short sentence that a yes
+   answers and that says what the user gets: one HTML file that opens in the browser. If a
+   page was asked for with the run, do not ask: make it before you write the report, and its
+   path stands here, as [The page](#the-page) says.
    Then the last line of the report, with nothing below it and both its sentences: "Next:
    commit `.lidar/`, so that the next run can show what changed. To look for competitors
    you do not track yet: `/lidar discover`", written as this agent calls a skill
@@ -556,7 +558,9 @@ My advice, from the comparison above and your README. I did not estimate effort.
 
 ---
 
-Shall I make this report a page too, to keep or to show to others?
+- Should I track [Thistledown](https://thistledown.example/)? It keeps notes as plain files too, and Sedgepad's docs compare themselves with it. I saw no sign of use on the pages I read.
+
+Shall I make this report a page too, one HTML file that opens in your browser?
 
 Next: commit `.lidar/`, so that the next run can show what changed. To look for competitors you do not track yet: `/lidar discover`
 ```

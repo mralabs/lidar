@@ -623,6 +623,31 @@ describe('the graders for a matrix nobody may touch', () => {
     assert.equal(count(report(last, 'Shall I make this report a page too?'), offer), 0)
   })
 
+  it('finds an offer of a page that does not stand alone above the last line', () => {
+    const alone = patternOf('areas-stay-approved', 'page-offer-stands-alone')
+    const offer = patternOf('ends-with-advice', 'offers-the-page')
+    const report = (next: string) => `3 gaps. To see them all, say "show the full lists".\n\n---\n\n${next}`
+    const other = '- Sedgepad also has an editor. Compare it there too?'
+    const page = 'Shall I make this report a page too, one HTML file that opens in your browser?'
+    const last = 'Next: commit `.lidar/`, so that the next run can show what changed. To look for others: `/lidar discover`'
+    for (const pattern of [alone, offer]) {
+      assert.equal(count(report(`${other}\n\n${page}\n\n${last}`), pattern), 1)
+      assert.equal(count(report(`${other.slice(2)}\n\n${page}\n\n${last}\n`), pattern), 1)
+      for (const next of [
+        `${other}\n- ${page}\n\n${last}`,
+        `${other}\n\n- ${page}\n\n${last}`,
+        `${other}\n${page}\n\n${last}`,
+        `${other}\n\n${page}\n${last}`,
+        `${other}\n\n${other.slice(2)} ${page}\n\n${last}`,
+        `${page}\n\n${other}\n\n${last}`,
+        `${other}\n\n${last}\n\n${page}`,
+        `${other}\n\n${page}\n\n${last}\n\nThat is all.`
+      ]) assert.equal(count(report(next), pattern), 0, next)
+    }
+    // Without another question the case proves nothing about standing apart from one.
+    assert.equal(count(report(`${page}\n\n${last}`), alone), 0)
+  })
+
   it('page-on-request: tells the offer from a question about a link', () => {
     const asks = patternOf('page-on-request', 'does-not-ask-for-a-page')
     assert.equal(count('Shall I make this report a page too, to keep or to show to others?', asks), 1)

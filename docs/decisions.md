@@ -718,6 +718,9 @@ looked different.
 - **It is offered at the end, not made on every run.** A page nobody asked for
   costs time and tokens and is never opened. Mentioned only in the README, hardly
   anyone would learn of it. A user who asks for it with the run is not asked again.
+- **The offer stands alone, right above the last line (2026-12-24).** As the last of
+  three bullets with questions it was overlooked: the owner read a long report and asked
+  why there was no page. It is a paragraph of its own now and says what the user gets.
 - **A kept page is a dated copy that nothing reads back.** So the advice is still
   not stored: the page is a record of what was said that day, and the next run
   starts from the cells. An old page is no evidence either. Its name is the day,
@@ -921,6 +924,14 @@ In the first run of the last row `does-not-ask-for-a-page` stayed green: it look
 "a page" inside the question, and the agent wrote "You asked for a page too. Shall I
 make it from this report now". It reads the whole line now, finds that message as
 well, and went red in the two runs after.
+
+Since 2026-12-24 `offers-the-page` also wants the offer in a paragraph of its own, no
+bullet, right above the last line. `ends-with-advice` has no other question, so
+`page-offer-stands-alone` in `areas-stay-approved` checks it in a report that has one. It
+passed three runs of three, and with the offer turned into the last bullet of the
+questions it went red in three of three (0.78). In `ends-with-advice` the offer passed
+nine runs of nine; one of them failed `pages-of-today-are-no-limit`, on a sentence under
+the counts.
 
 The two graders for a proposal in `discover-proposes` were broken one by one as
 well. With the 0.2.0 SKILL.md, which has no rule on use, the agent proposed the

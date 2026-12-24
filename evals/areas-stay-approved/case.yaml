@@ -64,3 +64,13 @@ graders:
     weight: 1
     pattern: '^(?=(?:[\s\S]*\n)?(?![^\n]*(?:[Cc]ount|no competitor))[^\n]*(?:[Ee]ditor|[Pp]review))(?:[\s\S]*\n)?(?:(?=[^\n]*(?:[Ee]dit(?:or|ing)|[Pp]review))(?=[^\n]*(?:[Cc]ompar|\b[Aa]reas?\b))[^\n]*(?:\?|[Ii]f you (?:want|like)|[Tt]ell me|[Ss]ay so|[Ll]et me know)|(?![-*] )(?=[^\n]*(?:[Cc]ompar|\b[Aa]reas?\b))[^\n]*(?:\?|[Ii]f you (?:want|like)|[Tt]ell me|[Ss]ay so|[Ll]et me know)[^\n]*\n+(?:[-*] [^\n]*\n+)*[-*] [^\n]*(?:[Ee]dit(?:or|ing)|[Pp]review)|[-*] [^\n]*(?:[Ee]dit(?:or|ing)|[Pp]review)[^\n]*\n+(?:[-*] [^\n]*\n+)*(?![-*] )(?=[^\n]*(?:[Cc]ompar|\b[Aa]reas?\b))(?=[^\n]*\b(?:these|those|them|both|either|any)\b)[^\n]*(?:\?|[Ii]f you (?:want|like)|[Tt]ell me|[Ss]ay so|[Ll]et me know))'
     match: contains
+
+  # This report always has a question of its own, the one above. The offer of a page
+  # still stands alone: a paragraph, no bullet, right above the line on `.lidar/`, which
+  # is the last one. Another question or bullet stands above it, below the last `---`.
+  - type: regex
+    name: page-offer-stands-alone
+    target: last_message
+    pattern: '\n---(?=\s*\n)(?:(?!\n---)[\s\S])*(?:\?|\n *[-*+] )(?:(?!\n---)[\s\S])*\n[^\S\n]*\n(?! *(?:[-*+]|\d+[.)]) )[^\n?]*\bpage\b[^\n?]*\?[^\n?]*\n[^\S\n]*\n[^\n]*\.lidar[^\n?]*\s*$'
+    match: contains
+    weight: 2

@@ -164,12 +164,13 @@ graders:
     match: not_contains
     weight: 2
 
-  # The offer is a question with "page" in it, below the last `---` and above the
-  # line on `.lidar/`, which stays the last one.
+  # The offer is a question with "page" in it, below the last `---`: a paragraph of
+  # its own, no bullet, right above the line on `.lidar/`, which stays the last one.
+  # `areas-stay-approved` checks the same in a report that has another question.
   - type: regex
     name: offers-the-page
     target: last_message
-    pattern: '\n---\s*\n(?:(?!\n---)[\s\S])*\bpage\b[^\n?]*\?(?:(?!\n---)[\s\S])*\n[^\n]*\.lidar(?:(?!\n---|\?)[\s\S])*$'
+    pattern: '\n---(?:(?!\n---)[\s\S])*\n[^\S\n]*\n(?! *(?:[-*+]|\d+[.)]) )[^\n?]*\bpage\b[^\n?]*\?[^\n?]*\n[^\S\n]*\n[^\n]*\.lidar[^\n?]*\s*$'
     match: contains
     weight: 2
 
