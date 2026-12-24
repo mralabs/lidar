@@ -1,7 +1,7 @@
 {
   "name": "lidar",
   "displayName": "Lidar",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Competitive feature gap analysis that keeps state — approved competitors, a feature matrix checked against your code, and what changed since last time",
   "author": {
     "name": "mralabs"
