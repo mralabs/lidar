@@ -111,7 +111,7 @@ In the repo you want analysed:
 that your user could choose instead for the same job: for a notes app, a search
 tool that finds text in any folder of files. Sharing only the topic or the
 audience does not make a product a competitor. As long as nobody has looked for
-indirect ones in your repo, the last line of each report says so.
+indirect ones in your repo, the last line of a plain run's report says so.
 
 A proposal can be short, or empty. A product it looked at and found no sign of
 use for, or no release for about a year, is named with the reason but not
@@ -180,10 +180,11 @@ Two files in `.lidar/`, both plain JSON:
   the day somebody last looked for indirect competitors.
 - `features.json` — the matrix; each row can carry its area.
 
-A page you ask for lands next to them, as `.lidar/reports/<date>.html`, and is
-committed with `.lidar/`. It names your gaps and files of your code, and holds
-the advice: in a public repo, everyone can read that. lidar reads no page back,
-so you can delete one whenever you like.
+A page you ask for lands next to them, as `.lidar/reports/<date>.html`. lidar
+does not commit it: it goes along when you commit `.lidar/`. It names your gaps
+and files of your code, and holds the advice: in a public repo, everyone can read
+that once it is pushed. lidar reads no page back, so you can delete one whenever
+you like.
 
 Once you track an indirect competitor, everyone who runs lidar in the repo needs
 a version that knows the two groups. 0.2.2 and 0.3.0 would drop the group without
