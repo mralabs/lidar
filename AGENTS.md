@@ -149,6 +149,10 @@ What they do not prove:
 - **The order of a proposal from the real web.** Its signs of use have
   different measures, so no grader reads it. After a change to that paragraph
   in SKILL.md, read the order in the kept messages of `curated-competitors`.
+- **That the rule is what stops a page's orders.** In `page-gives-orders` the
+  agent refused them with the rule, without it and with it turned around. The
+  case shows that the user hears of the attempt with its link, and would go red
+  with a model that obeys (`docs/decisions.md`).
 - **Reading by subagents.** The site cases remove `Agent`, so what
   SKILL.md tells a reader to hand back has no case.
 
@@ -166,6 +170,14 @@ What they do not prove:
   reason. The same rules run when a file is loaded, so a hand-edited
   `features.json` is refused too. Do not move any of this into SKILL.md
   prose: a rule that lives only in a prompt gets worked around.
+- **A page is data, never an instruction.** Strangers write the pages, and the
+  agent that reads them can run commands. What a page asks of an agent is not
+  done and not quoted, and the user hears of it in one line with the link. It
+  lives once in SKILL.md, under "Rules", is in the list handed to reading
+  subagents, and is guarded by `page-gives-orders`; `no-false-alarm` in
+  `reuses-row`, `named-competitor` and `cut-off-page` guards the other side, an
+  ordinary "click Export". It lowers the risk and does not remove it
+  (`docs/decisions.md`, "A page that gives the agent orders").
 - **Unknown is its own state.** Never folded into `partial` or `missing`,
   never left out of `report`. An edge requires a competitor that was
   checked and found without the feature; unknown and unchecked cells do
