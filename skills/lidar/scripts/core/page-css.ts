@@ -154,7 +154,9 @@ and plain blocks where a page may end, because WebKit cuts through the lines of 
 .c1,.c2,.b1,.b2,.b3,.t{transform:none!important;opacity:1!important}.ba2 .t{background-size:auto!important}
 .ba2 .have{background-color:var(--c)!important;border-color:var(--c)!important}.ba2 .unk{background-color:var(--q)!important}
 .ba2 .todo{border-color:var(--soft)!important}.ba2 .out{background-color:var(--soft)!important}
-h1{font-size:64px}h2{font-size:42px;line-height:1.15}h1,h2,h3,h4,.cap,.hd{break-after:avoid}p,li{orphans:2;widows:2}
+h1{font-size:64px}h2{font-size:42px;line-height:1.15}p,li{orphans:2;widows:2}
+/* only with something after it: the heading of an empty sheet would tie the sheets together, and all of them would leave page 1 */
+:is(h1,h2,h3,h4,.hd):not(:last-child){break-after:avoid}
 /* WebKit passes over break-after, so a heading asks for the room of what follows it (Firefox takes neither) */
 .wrap>h2,.rival h3{break-inside:avoid}.wrap>h2::after,.rival h3::after{content:"";display:block;height:140px;margin-block-end:-140px}
 main>*{margin-block-start:56px}
@@ -168,8 +170,10 @@ main,.tabs>div{display:flow-root}
 .b3,.c2{background:var(--us);margin-inline-start:26px;padding-inline:var(--pad)}
 .gs ul{margin-top:4px}
 .ch>li+li,.no>li+li,.yes>li+li{margin-top:32px}
-.b2,.b3,.b4,.b li,.ch>li,.no>li,.yes>li,.pt,.rival header,.hd,.row,.fl,.lg{break-inside:avoid}
+.b2,.b3,.c2,.b4,.b li,.ch>li,.no>li,.yes>li,.pt,.rival header,.hd,.row,.fl,.lg{break-inside:avoid}
 .do{padding-block:40px}
+/* room under the last line that does not fit would print as an empty page */
+main+footer{padding-bottom:0}
 .wide{overflow:visible}.wide .area{min-width:0}
 .wide .hd,.wide .row summary{grid-template-columns:repeat(var(--k),minmax(0,1fr))}
 .wide .hd h3,.wide .fn{grid-column:1/-1}.wide .hd h3{padding-bottom:10px}.wide .fn{padding-bottom:0}.wide .row summary{padding-bottom:9px}

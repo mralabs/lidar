@@ -678,7 +678,8 @@ looked different.
   nothing else. WebKit also goes on with the movements on paper and cuts through
   the rows of a grid at the end of a page: hence the `!important` resting values
   and the plain blocks. Seen in PDFs from WebKit, Chrome and Firefox
-  (2026-12-24). Firefox can still leave a heading alone at the end of a page.
+  (2026-12-24). Two limits stay: Firefox can leave a heading alone at the end of a
+  page, and WebKit the heading of a table.
 - **No referrer.** A followed link would tell a competitor the address of a
   published page.
 - **The labels are translated by the agent.** A list of languages in the CLI would

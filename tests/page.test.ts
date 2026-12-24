@@ -443,7 +443,15 @@ describe('page: on paper', () => {
   it('lets a page end between blocks and rows, not through them', () => {
     assert.ok(paper.includes('main,.tabs>div{display:flow-root}'))
     assert.ok(paper.includes('.lead,.sheets,.ch,.no,.yes,.tabs,.gs>div{display:block}'))
-    assert.match(paper, /[^{}]*\.row,[^{}]*\{break-inside:avoid\}/)
+    const whole = paper.match(/([^{}]*)\{break-inside:avoid\}\n\.do/)![1].trim().split(',')
+    for (const block of ['.b2', '.b3', '.c2', '.b4', '.rival header', '.row']) assert.ok(whole.includes(block), block)
+  })
+
+  it('leaves no page empty', () => {
+    // a caption, or the heading of an empty sheet, that holds on to what follows sends all the sheets to page 2 in Chrome
+    const held = [...paper.matchAll(/([^{}]*)\{break-after:avoid\}/g)].map(m => m[1].split('\n').at(-1))
+    assert.deepEqual(held, [':is(h1,h2,h3,h4,.hd):not(:last-child)'])
+    assert.ok(paper.includes('main+footer{padding-bottom:0}'))
   })
 })
 
