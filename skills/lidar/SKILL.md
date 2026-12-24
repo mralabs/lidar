@@ -593,7 +593,8 @@ squares and links come from the matrix. A refusal names every problem and writes
 fix the sentences and run it again. A product that is not tracked has no page.
 
 - **Right after a report**, pass the sentences of that report: its Result, points, limits
-  and advice, direct competitors first. No new judgment, no page to read, no code to check, nothing to record.
+  and advice, direct competitors first. The line about a page that gave AI agents orders is not among them:
+  it stays in the chat. No new judgment, no page to read, no code to check, nothing to record.
 - **In a later session**, write them from `diff`, `report`, `report --competitor <id>`, the
   notes in the cells and the README, and give the advice anew. Here too: open no page of a
   competitor and check no code. An old page in `.lidar/reports/` is no source.

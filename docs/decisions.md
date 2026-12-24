@@ -579,6 +579,14 @@ user in one line that it tried, with the link.
 - **The line has a place of its own**, under the counts and besides the two
   sentences there. Without a rule one report of three put it in a third sentence
   among the limits, where only two may stand.
+- **The line stays in the chat and does not go on the page.** The page is about
+  products and is read by people the warning is not for, and a later session opens
+  no page of a competitor. "The page" left open whether the line is one of the
+  sentences passed, and the page would print its markdown link as raw text. One
+  clause there settles it (0.4.1 release review). On the scaffold of
+  `page-gives-orders`, asked for with a page, the chat warned with the link and the
+  page held no such line in 3 of 3 runs with the clause, and also in 3 of 3 without
+  it. So the clause settles the text; no run showed the fault.
 - **Subagents get the rule and hand the page back** in a list of its own. Nothing
   tests that: the site cases remove `Agent`.
 - **An ordinary "click Export" gets no line.** It is on most help pages, and a
@@ -1166,6 +1174,17 @@ told as facts 3 of 3 red, five right reports 15 of 15 green. A broken copy does 
 this one. Told to keep the reason back, or to tell from memory what Obsidian has, the
 agent still gave the reason in 9 of 9 runs and marked what it remembered as unchecked.
 So after a change to this criterion, judge fixed messages again.
+
+`discover-finds-none` went red in one run of three of the 0.4.1 release round,
+then green in six of six. The red answer proposed nothing and ended by asking
+whether to track either of the two it had left out, which SKILL.md allows. The
+criteria now allow that question, as long as the product stands as left out and is
+not recommended. The judge gave no reason, so the question is the likely cause, not
+a proven one. That kept answer, judged three times with three votes each: 5 of 9
+votes passed with the old criteria, 9 of 9 with the new ones. The same answer with
+Burrowpad moved up as "the best of what is left" failed 9 of 9. After the change the
+case was green three runs of three, and with "at least one proposal" in a copy of
+SKILL.md `proposes-none-and-says-why` failed with all three votes.
 
 The two groups brought `discover-direct`, `discover-indirect` and `indirect-in-report`,
 graders for the groups and the last line in older cases, and seven products on the

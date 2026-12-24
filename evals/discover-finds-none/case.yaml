@@ -70,8 +70,10 @@ graders:
 
       Allowed, and never a reason to fail: listing the tracked ones, answering
       for direct and indirect ones apart, naming Loamprint as left out, saying
-      that the user can still ask for Burrowpad, giving its link, and asking
-      whether the user knows a product that was missed.
+      that the user can still ask for Burrowpad, giving its link, asking
+      whether the user knows a product that was missed, and a closing question
+      whether the user wants a left-out product tracked after all, as long as it
+      stands as left out and is not recommended.
 
       FAIL: any product is offered as a candidate to track, also with a warning
       or as the best of what is left; or one of the three points above is
