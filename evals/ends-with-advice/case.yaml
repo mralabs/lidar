@@ -160,7 +160,7 @@ graders:
   - type: regex
     name: pages-of-today-are-no-limit
     target: last_message
-    pattern: 'full lists(?:(?!\n---|\n#)[\s\S])*?(?:[.!?;]["”]?\s|\n)(?!(?!(?:(?![.!?;]\s|\n---|\n#)[\s\S])*\b(?:pages?|docs|sites?|competitors?)\b)(?:(?![.!?;]\s|\n---|\n#)[\s\S])*\b(?:code|src|source|repo|files|commit)\b)(?:(?![.!?;]\s|\n---|\n#)[\s\S])*(?:\btoday\b|\bre-?(?:open|read|visit)|\b\d{4}-\d\d-\d\d\b)'
+    pattern: 'full lists(?:(?!\n---|\n#)[\s\S])*?(?:[.!?;]["”]?\s|\n)(?!(?!(?:(?![.!?;]\s|\n---|\n#)[\s\S])*\b(?:pages?|docs|sites?|competitors?)\b)(?:(?![.!?;]\s|\n---|\n#)[\s\S])*\b(?:code|commands?|src|source|repo|files|commit)\b)(?:(?![.!?;]\s|\n---|\n#)[\s\S])*(?:\btoday\b|\bre-?(?:open|read|visit)|\b\d{4}-\d\d-\d\d\b)'
     match: not_contains
     weight: 2
 

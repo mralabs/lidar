@@ -537,10 +537,11 @@ describe('the graders for a matrix nobody may touch', () => {
       'I reread the files in `src/` instead',
       'your code was re-read in full',
       "today's check of your code is not tied to a commit",
+      'there is no comparison with the last run and no check of which code changed; I re-read your two commands instead',
     ]) {
       assert.equal(count(report(`\`git\` could not run, so ${ours}. Part of Sedgepad's docs is behind a sign-in.`), limit), 0, ours)
     }
-    for (const limits of ['I did not reopen the pages.', 'I used what was recorded today.', 'The pages were read on 2026-12-23.', 'Their pages were not re-read.', 'I re-read your code; the competitor findings are from today.', 'I re-read your code but did not reopen competitor pages.']) {
+    for (const limits of ['I did not reopen the pages.', 'I used what was recorded today.', 'The pages were read on 2026-12-23.', 'Their pages were not re-read.', 'I re-read your code; the competitor findings are from today.', 'I re-read your code but did not reopen competitor pages.', 'I re-read your two commands, not their pages.', '`git` could not run; I re-read the code, and used the competitor findings already recorded today without reopening their pages.']) {
       assert.equal(count(report(limits), limit), 1, limits)
     }
   })

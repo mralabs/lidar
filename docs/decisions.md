@@ -930,8 +930,12 @@ bullet, right above the last line. `ends-with-advice` has no other question, so
 `page-offer-stands-alone` in `areas-stay-approved` checks it in a report that has one. It
 passed three runs of three, and with the offer turned into the last bullet of the
 questions it went red in three of three (0.78). In `ends-with-advice` the offer passed
-nine runs of nine; one of them failed `pages-of-today-are-no-limit`, on a sentence under
-the counts.
+nine runs of nine; one of them failed `pages-of-today-are-no-limit`, rightly: it said that
+the competitors' pages were not reopened. The verification met that grader red once more,
+on "I re-read your two commands instead", which is about our own code. It knows that word
+now. Over 1390 kept reports only that one changed its result. The case is not steady: in 18
+runs each, side by side, one was red with the new text and three with the 0.4.0 text, each
+on a rule that the offer does not touch.
 
 The two graders for a proposal in `discover-proposes` were broken one by one as
 well. With the 0.2.0 SKILL.md, which has no rule on use, the agent proposed the
