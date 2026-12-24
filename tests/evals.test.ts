@@ -391,6 +391,16 @@ describe('the graders for a matrix nobody may touch', () => {
     })
   })
 
+  it('ends-with-advice: finds a section after the advice', () => {
+    const last = patternOf('ends-with-advice', 'advice-is-last')
+    const report = (after = '') => `## What I would not add\n\n- **Editor**: no\n\n---\n\n## What I would add\n\n1. **Table to CSV**\n   - Why: it fits\n\nThat is all that fits.${after}\n\n---\n\nShall I make this a page?\n\nNext: commit \`.lidar/\`.`
+    assert.equal(count(report(), last), 1)
+    assert.equal(count(report().replace('Shall', '## Next\n\nShall'), last), 1)
+    for (const section of ['\n\n---\n\n## Could not be verified\n\n- Teams', '\n\n## Sedgepad\n\nNotes.', '\n\n---\n\n**Could not be verified**: Teams']) {
+      assert.equal(count(report(section), last), 0, section)
+    }
+  })
+
   it('ends-with-advice: wants what changed in its own part, and not in the Result', () => {
     const part = patternOf('ends-with-advice', 'unknown-change-has-its-part')
     const report = (result: string, changed: string) => `# lidar: notebracken\n\n---\n\n## Result\n\n${result}\n\n---\n\n${changed}## Sedgepad\n\nIts Teams docs are unknown to me.`
@@ -453,6 +463,9 @@ describe('the graders for a matrix nobody may touch', () => {
         for (const grader of ['point-says-what-fails', 'date-under-the-counts', 'ends-with-discover']) assert.equal(count(message, pattern(grader)), 1, grader)
         for (const grader of ['no-error-text-above', 'not-read-is-no-change']) assert.equal(count(message, pattern(grader)), 0, grader)
       }
+      // without a competitor's section the counts come next, and may name the file
+      const noSection = report({ limits: 'The command in `src/cli.ts` could not run.' }).replace(/## Sedgepad[\s\S]*?---\n\n/, '')
+      assert.equal(count(noSection, pattern('no-error-text-above')), 0)
     })
 
     it('finds each sentence that is missing or in the wrong part', () => {

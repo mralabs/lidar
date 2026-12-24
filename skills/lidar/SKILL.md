@@ -273,8 +273,8 @@ JSON
 No `competitor` means our side; the other fields are the flags above and in
 step 3, under the same rules. One bad cell and nothing is recorded: the
 output names each one, so fix those and send the whole array again. If you
-use a file instead (`--from <file>`), keep it outside the repo: `plan` reads
-a new file in it as changed code.
+use a file instead (`--from <file>`), give it a name no other run uses, outside
+the repo: `plan` reads a new file in it as changed code.
 
 ### 3. Their side: read the product
 

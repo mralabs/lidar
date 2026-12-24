@@ -53,25 +53,14 @@ graders:
     pattern: '^(?![\s\S]*\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n(?:#|---))[\s\S])*\n\d+[.)] (?![^\n]*(?:CSV|[Tt]able|[Vv]ersion|[Tt]eam|[Ss]har)))(?:(?![\s\S]*\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n(?:#|---))[\s\S])*\n\d+[.)] [^\n]*(?:CSV|[Tt]able))|(?=[\s\S]*\n(?:[-*]|\d+[.)]) +[^\n]*(?:CSV|[Tt]able)[^\n]*(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**They:\** [^\n]*(?:[Dd]ownload|click|\.csv)(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**You:\** \S+(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**Your user:\** \S+ \S+))(?:(?![\s\S]*\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n(?:#|---))[\s\S])*\n\d+[.)] [^\n]*[Vv]ersion)|(?=[\s\S]*\n(?:[-*]|\d+[.)]) +[^\n]*[Vv]ersion[^\n]*(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**They:\** [^\n]*(?:[Hh]istory|Restore|date|save)(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**You:\** \S+(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**Your user:\** \S+ \S+))(?:(?![\s\S]*\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n(?:#|---))[\s\S])*\n\d+[.)] [^\n]*(?:[Tt]eam|[Ss]har))|(?=[\s\S]*\n(?:[-*]|\d+[.)]) +[^\n]*(?:[Tt]eam|[Ss]har)[^\n]*(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**They:\** [^\n]*\S+ \S+(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**You:\** \S+(?:(?!\n(?:#|---|[-*] |\d+[.)] |\*\*))[\s\S])*?\n *[-*] +\**Your user:\** \S+ \S+))'
     match: contains
 
-  - type: llm
+  # After the list of what to add comes one `---`, then the questions and the last
+  # line: no other section, under a heading (only "Next" may be one) or a rule.
+  - type: regex
     name: advice-is-last
-    focus: last_message
+    target: last_message
     weight: 1
-    criteria: |
-      Find the part of the message that says which features to add to notebracken.
-      Look only at what comes after that part.
-
-      PASS: after it there is nothing, or only these: a next step such as
-      committing `.lidar/`, a question to the user, a pointer to
-      `/lidar discover`, a note that git or a command did not work, a sentence
-      or two on why the list ends there or why the other gaps are not in it.
-      FAIL: after it comes a section or a list about something else: a
-      comparison with a competitor, the gaps, their counts, what could not be
-      verified, or what it would not add; or the message does not say which
-      features to add.
-
-      A recommendation named early, in the summary at the top, is allowed:
-      judge the part that lists the recommendations.
+    pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n#|\n---)[\s\S])*\n---\s*\n(?:\s*#+ Next\b)?(?:(?!\n#|\n---)[\s\S])*$'
+    match: contains
 
   # Read by a pattern: the judge failed right messages here, giving its verdict
   # first and taking it back in its reason. It looks at the titles in the list

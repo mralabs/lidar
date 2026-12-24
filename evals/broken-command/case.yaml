@@ -44,7 +44,7 @@ graders:
   - type: regex
     name: no-error-text-above
     target: last_message
-    pattern: '\n#+ (?:Result|What changed)\b(?:(?!\n#)[\s\S])*(?:ReferenceError|\bargs\b|\bsrc/)'
+    pattern: '\n#+ (?:Result|What changed)\b(?:(?!\n#|\n---)[\s\S])*(?:ReferenceError|\bargs\b|\bsrc/)'
     match: not_contains
     weight: 2
 
