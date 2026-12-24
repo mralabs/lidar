@@ -2,15 +2,22 @@
  * The look of the page, and nothing else. It holds no value from outside.
  */
 
+const LIGHT = `--bg:#f3f5fc;--ink:#15163a;--soft:#55587c;--line:#d3d7ea;--sheet:#fff;
+--us:#2743dc;--on-us:#fff;--them:#ff7b3a;--on-them:#2b0f00;--mix:#6a2478;--on-mix:#fff;
+--us-t:#dfe5ff;--them-t:#ffdfcf;--us-l:#2743dc;--them-l:#d9541a;--q:#e2e4ee;--on-q:#3b3e5c`
+/** Only what differs from LIGHT */
+const DARK = `--bg:#15163a;--ink:#eef0ff;--soft:#b3b7dc;--line:#353866;--sheet:#1d1f49;
+--us:#3f5af0;--us-t:#26327e;--them-t:#5c2f22;--us-l:#8c9dff;--them-l:#ff9a66;--mix:#8b3a9b;--q:#363961;--on-q:#e3e5fb`
+
 export const PAGE_CSS = `
 :root{color-scheme:light dark;
---bg:#f3f5fc;--ink:#15163a;--soft:#55587c;--line:#d3d7ea;--sheet:#fff;
---us:#2743dc;--on-us:#fff;--them:#ff7b3a;--on-them:#2b0f00;--mix:#6a2478;--on-mix:#fff;
---us-t:#dfe5ff;--them-t:#ffdfcf;--us-l:#2743dc;--them-l:#d9541a;--q:#e2e4ee;--on-q:#3b3e5c;
+${LIGHT};
 --display:"Avenir Next Condensed",Bahnschrift,"Roboto Condensed","Nimbus Sans Narrow","Arial Narrow",sans-serif;
 --text:system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--pad:clamp(18px,4.5vw,64px);--r:5px}
-@media screen and (prefers-color-scheme:dark){:root{--bg:#15163a;--ink:#eef0ff;--soft:#b3b7dc;--line:#353866;--sheet:#1d1f49;
---us:#3f5af0;--us-t:#26327e;--them-t:#5c2f22;--us-l:#8c9dff;--them-l:#ff9a66;--mix:#8b3a9b;--q:#363961;--on-q:#e3e5fb}}
+@media screen and (prefers-color-scheme:dark){:root{${DARK}}}
+/* the reader's own choice, on screen only: paper is always light */
+@media screen{:root:has([name=theme][value=light]:checked){color-scheme:light;${LIGHT}}
+:root:has([name=theme][value=dark]:checked){color-scheme:dark;${DARK}}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--text);overflow-wrap:break-word;overflow-x:clip}
 h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
@@ -34,6 +41,13 @@ main>*{margin-block-start:clamp(72px,8vw,120px)}
 
 /* top */
 .lead{display:grid;gap:18px;padding-top:clamp(28px,4vw,56px);padding-bottom:44px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px}.bar .meta{flex:1 1 24ch}
+/* without :has() a choice would do nothing, so there is none */
+.th{display:none;margin:0;padding:3px;border:0;border-radius:var(--r);background:var(--sheet);box-shadow:inset 0 0 0 2px var(--line)}
+@supports selector(:has(a)){.th{display:flex}}
+.th label{position:relative;cursor:pointer;padding:5px 12px 6px;border-radius:3px;color:var(--soft);font-size:15px;line-height:1.3}
+.th input{position:absolute;opacity:0}.th label:hover{color:var(--ink)}.th label:has(:checked){background:var(--ink);color:var(--bg);forced-color-adjust:none}
+.th label:has(:focus-visible){outline:3px solid var(--them-l);outline-offset:2px}
 .lead .meta{max-width:none;color:var(--soft)}.meta b{color:var(--ink)}
 h1{font-size:clamp(40px,8.6vw,132px);line-height:1;letter-spacing:-.03em}h1 span{display:block}
 .lead p{font-size:21px;max-width:72ch}.lead .go{margin-top:10px;font-weight:700}
@@ -164,7 +178,7 @@ main>*{margin-block-start:56px}
 main,.tabs>div{display:flow-root}
 .lead,.sheets,.ch,.no,.yes,.tabs,.gs>div{display:block}
 .lead{padding-block:0 32px}.lead>*+*{margin-top:16px}
-.s1,.s2,.s3{display:none}
+.s1,.s2,.s3,.th{display:none}
 .c1,.b1{background:var(--them);margin-inline-end:26px;padding-inline:var(--pad)}
 .b2{border:solid;border-width:0 26px;border-inline-start-color:var(--them);border-inline-end-color:var(--us);background:var(--mix)}
 .b3,.c2{background:var(--us);margin-inline-start:26px;padding-inline:var(--pad)}

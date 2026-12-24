@@ -20,6 +20,10 @@ export const ENGLISH = {
   aloneSecond: { one: 'alone with {n}.', other: 'alone with {n}.' },
   aloneOnly: { one: 'Alone with {n} feature.', other: 'Alone with {n} features.' },
   neither: 'No gap and nothing of your own found so far.',
+  theme: 'Colours',
+  themeSystem: 'System',
+  themeLight: 'Light',
+  themeDark: 'Dark',
   result: 'Result',
   toAdvice: 'What I would add',
 

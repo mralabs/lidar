@@ -701,6 +701,10 @@ looked different.
 - **No script, so the filter is CSS.** A page that is passed around should not run
   anything, and hostile text that got through the escaping would not run either.
   The price is that there is no search box.
+- **The reader can choose light or dark, and the page starts on the system's.**
+  The switch is CSS like the filter, so a reload can forget the choice. It
+  counts on screen only. A browser without `:has()` shows no switch and goes on
+  following the system.
 - **Paper has one look, whatever the window is.** WebKit, Safari's engine, answers
   a width query on paper with the width of the window, so a page printed from a
   wide window broke its words into single letters. Print therefore takes the
@@ -709,8 +713,9 @@ looked different.
   nothing else. WebKit also goes on with the movements on paper and cuts through
   the rows of a grid at the end of a page: hence the `!important` resting values
   and the plain blocks. Seen in PDFs from WebKit, Chrome and Firefox
-  (2026-12-24). Three limits stay, and none loses text: Firefox can leave a
-  heading alone at the end of a page, WebKit the heading of a table, and in WebKit
+  (2026-12-24). Four limits stay, and none loses text: Firefox can leave a
+  heading alone at the end of a page, or an empty strip of the blue advice sheet
+  with its heading on the next page, WebKit the heading of a table, and in WebKit
   the "You have it" box can stand on the page after its sheet.
 - **No referrer.** A followed link would tell a competitor the address of a
   published page.

@@ -197,10 +197,15 @@ function render(features: FeaturesFile, { competitors }: CompetitorsFile, text: 
     .join('')}</div></section>`
 
   const date = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC', calendar: 'gregory', numberingSystem: 'latn' })
-  const top = `<header><div class="wrap lead"><p class="meta">${say('compared', {
+  const themeSwitch = `<fieldset class="th"><legend class="sr">${say('theme')}</legend>${(
+    [['system', 'themeSystem'], ['light', 'themeLight'], ['dark', 'themeDark']] as const
+  )
+    .map(([value, key]) => `<label><input type="radio" name="theme" value="${value}"${value === 'system' ? ' checked' : ''}>${say(key)}</label>`)
+    .join('')}</fieldset>`
+  const top = `<header><div class="wrap lead"><div class="bar"><p class="meta">${say('compared', {
     name: `<b>${own(text.project)}</b>`,
     names: sentence(competitors.map(c => c.name))
-  })} · ${count('features', rows.length)} · ${esc(date.format(new Date(today)))}</p>
+  })} · ${count('features', rows.length)} · ${esc(date.format(new Date(today)))}</p>${themeSwitch}</div>
 <h1>${headline()}</h1>
 <div><h2 class="sr">${say('result')}</h2><p>${prose(text.result)}</p><p class="go"><a href="#add">${say('toAdvice')}</a></p></div></div>
 <div class="sheets"><div class="s1"></div><div class="s2"></div><div class="s3"></div>

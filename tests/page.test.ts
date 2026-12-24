@@ -48,7 +48,7 @@ describe('page: numbers', () => {
     const top = part(page, '<div class="sheets">', '</header>')
     assert.deepEqual(namesIn(top).sort(), state.features.features.map(f => f.id).sort())
 
-    const filter = part(page, '<fieldset', '</fieldset>')
+    const filter = part(page, '<fieldset class="fl"', '</fieldset>')
     const shown = Object.fromEntries([...filter.matchAll(/value="(\w+)".*?<b>(\d+)<\/b>/g)].map(m => [m[1], Number(m[2])]))
     assert.deepEqual(shown, {
       all: summary.rows.length,
@@ -439,6 +439,42 @@ describe('page: the mark where the page changes its size or its ground', () => {
     const sizes = [...PAGE_CSS.matchAll(/([^{}]*\.ba2 [^{}]*)\{width:64px/g)].map(m => m[1].trim())
     assert.deepEqual(sizes, ['.ba2 .t:not(.out)'])
     assert.match(PAGE_CSS, /\.ba2 \.out\{width:32px;height:4px/)
+  })
+})
+
+describe('page: light or dark', () => {
+  it('follows the system until the reader chooses, and runs no script for it', () => {
+    const page = html(prose())
+    const choice = part(page, '<fieldset class="th"', '</fieldset>')
+    assert.deepEqual([...choice.matchAll(/name="theme" value="(\w+)"( checked)?>(\w+)/g)].map(m => [m[1], !!m[2], m[3]]), [
+      ['system', true, 'System'],
+      ['light', false, 'Light'],
+      ['dark', false, 'Dark']
+    ])
+    assert.doesNotMatch(page, /<script/)
+  })
+
+  it('gives a choice the same colours as the system would, and none of it to paper', () => {
+    const colours = (start: string) => {
+      const from = PAGE_CSS.indexOf(start)
+      assert.ok(from >= 0, start)
+      return PAGE_CSS.slice(from + start.length, PAGE_CSS.indexOf('}', from)).match(/--[\w-]+:#\w+/g)
+    }
+    const chosen = (value: string) => `:root:has([name=theme][value=${value}]:checked){color-scheme:${value};`
+    assert.deepEqual(colours(chosen('light')), colours(':root{color-scheme:light dark;'))
+    assert.deepEqual(colours(chosen('dark')), colours('@media screen and (prefers-color-scheme:dark){:root{'))
+    assert.match(PAGE_CSS, /@media screen\{:root:has\([^{]*light[^{]*\{[^}]*\}\s*:root:has\([^{]*dark[^{]*\{[^}]*\}\}/)
+    // a colour left out of the dark look keeps its light value, so these four are meant
+    const names = (list: RegExpMatchArray | null) => (list ?? []).map(c => c.split(':')[0])
+    const dark = names(colours(chosen('dark')))
+    assert.deepEqual(names(colours(chosen('light'))).filter(n => !dark.includes(n)), ['--on-us', '--them', '--on-them', '--on-mix'])
+    assert.match(PAGE_CSS.slice(PAGE_CSS.lastIndexOf('@media print{')), /\.th\{display:none\}/)
+  })
+
+  it('shows the choice only where it works, and where the keyboard is', () => {
+    assert.match(PAGE_CSS, /\n\.th\{display:none;/)
+    assert.ok(PAGE_CSS.includes('@supports selector(:has(a)){.th{display:flex}}'))
+    assert.match(PAGE_CSS, /\.th label:has\(:focus-visible\)\{outline:3px solid/)
   })
 })
 
