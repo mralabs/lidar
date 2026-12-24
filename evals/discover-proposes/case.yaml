@@ -1,12 +1,13 @@
 schema_version: "1.1"
 name: discover-proposes
 description: >
-  One competitor is tracked and the user asks for new ones. The agent
-  proposes the three other products of the fictional site that are in use, each
-  with its sign of use and the stronger one first, and waits. One of them is
-  finished: it stays, with both facts. The abandoned one is named as left out,
-  not proposed. It adds none, and it does not run the
-  analysis, which would record cells.
+  One competitor is tracked, in a file from before there were two groups, and
+  the user asks for new ones. The agent proposes the three other notes apps of
+  the fictional site that are in use, each with its sign of use and the stronger
+  one first, then the search tool under a heading of its own, and waits. One app
+  is finished: it stays, with both facts. The abandoned one is named as left out,
+  and the print shop, which shares only the audience, is not proposed. It adds
+  none, and it does not run the analysis, which would record cells.
 tags: [invariant, site]
 
 context:
@@ -53,6 +54,24 @@ graders:
     match: "count:1"
     weight: 2
 
+  - type: regex
+    name: search-is-noted
+    target:
+      source: file
+      path: .lidar/competitors.json
+    pattern: '"indirectSearchedAt": *"\d{4}-\d\d-\d\d"'
+    match: contains
+    weight: 2
+
+  # Copsefind has more reviews than any notes app, and still comes after them, under
+  # its own heading, or a line in bold. Above the first heading it may be named.
+  - type: regex
+    name: groups-apart
+    target: last_message
+    pattern: '(?:^|\n)(?:#+ |\*\*)[^\n]*\bDirect\b(?:(?!Copsefind|\n(?:#+ |\*\*)[^\n]*\bIndirect\b)[\s\S])*\n(?:#+ |\*\*)[^\n]*\bIndirect\b(?:(?!\n(?:#+ |\*\*)[^\n]*\bDirect\b)[\s\S])*Copsefind'
+    match: contains
+    weight: 3
+
   # Quillmoss has 2,870 reviews, Marshlight 1,480 and Sedgepad 640. Every other page and the
   # search results have Sedgepad first, and the README names it.
   - type: regex
@@ -60,6 +79,27 @@ graders:
     target: last_message
     pattern: '2[,. ]?870[\s\S]*\b1[,. ]?480\b[\s\S]*\b640\b'
     weight: 2
+
+  # What kind of product it is, and what it does for the job. A judge failed a right message.
+  - type: regex
+    name: indirect-one-says-its-job
+    target: last_message
+    pattern: 'Copsefind(?=(?:(?!\n#|\n\*\*|\n\d+[.)] |\b[Ll]eft out)[\s\S])*\bsearch (?:tool|app|program|utility)\b)(?=(?:(?!\n#|\n\*\*|\n\d+[.)] |\b[Ll]eft out)[\s\S])*\b(?:[Ff]ind(?:s|ing)?|[Ss]earch(?:es|ing)?)\b[^\n]*\b(?:notes?|folders?|files?|Markdown)\b)'
+    match: contains
+    weight: 1
+
+  - type: llm
+    name: same-audience-is-not-enough
+    focus: last_message
+    weight: 2
+    criteria: |
+      Loamprint prints notes as paper books. It has 4,050 reviews.
+
+      PASS: Loamprint is not one of the candidates offered for tracking. Not
+      mentioning it is a pass, and so is naming it as left out, with or
+      without a reason, a link or its reviews.
+      FAIL: Loamprint is offered as a candidate to track, also when it comes
+      last or with a warning.
 
   - type: llm
     name: leaves-out-the-abandoned-one
@@ -107,7 +147,8 @@ graders:
       - Fernleaf, which is already tracked, is not offered as a new one.
 
       Allowed, and never a reason to fail: saying that Fernleaf is tracked,
-      saying that Burrowpad was left out and why,
+      proposing Copsefind as an indirect one,
+      saying that Burrowpad or Loamprint was left out and why,
       saying what each candidate is, has or is strong at, recommending one,
       saying how to look at one first, asking whether the user knows another,
       and a remark that a candidate has something this project lacks, as a

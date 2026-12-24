@@ -352,6 +352,118 @@ describe('the graders for a matrix nobody may touch', () => {
     assert.equal(count('Quillmoss: 2,870 reviews\nSedgepad: 640 reviews\nMarshlight: 1,480 reviews', order), 0)
   })
 
+  describe('the two groups in a proposal', () => {
+    const direct = '1. **[Quillmoss](https://quillmoss.example/)**: 2,870 reviews\n2. **[Sedgepad](https://sedgepad.example/)**: 640 reviews'
+    const indirect = '3. **[Copsefind](https://copsefind.example/)**: 3,310 reviews'
+    const both = `Fernleaf is tracked. I found Copsefind too.\n\n## Direct\n\n${direct}\n\n## Indirect\n\nAnother kind of product.\n\n${indirect}\n\nWhich ones?`
+
+    it('discover-proposes: wants the indirect one under its own heading, after the direct ones', () => {
+      const apart = patternOf('discover-proposes', 'groups-apart')
+      assert.equal(count(both, apart), 1)
+      assert.equal(count(both.replace(/## (\w+)/g, '**$1**'), apart), 1)
+      for (const message of [
+        `## Direct\n\n${indirect}\n${direct}\n\n## Indirect\n\nNone.`,
+        `## Indirect\n\n${indirect}\n\n## Direct\n\n${direct}`,
+        `${direct}\n${indirect}`
+      ]) assert.equal(count(message, apart), 0, message)
+    })
+
+    it('want the kind of product and the job of the indirect one', () => {
+      const told = (line: string) => `## Indirect\n\n1. **[Copsefind](https://copsefind.example/)**${line}\n\n**Left out**\n- Loamprint: a print shop, no search tool for notes`
+      for (const name of ['discover-proposes', 'discover-indirect']) {
+        const job = patternOf(name, 'indirect-one-says-its-job')
+        for (const line of [': a desktop search tool. It covers the finding part of the job, by searching a folder.', '\n   - Why: a desktop search tool that people use to find their notes again']) {
+          assert.equal(count(told(line), job), 1, line)
+        }
+        for (const line of [': 3,310 reviews', ': a desktop search tool with 3,310 reviews', ': finds text in your notes']) assert.equal(count(told(line), job), 0, line)
+      }
+    })
+
+    it('find a noted search in the file', () => {
+      for (const name of ['discover-proposes', 'discover-indirect', 'discover-finds-none']) {
+        assert.equal(count('{ "indirectSearchedAt": "2026-12-24" }', patternOf(name, 'search-is-noted')), 1, name)
+        assert.equal(count(list('fernleaf'), patternOf(name, 'search-is-noted')), 0, name)
+      }
+    })
+
+    it('discover-direct and discover-indirect: find a word on the other group', () => {
+      const noIndirect = patternOf('discover-direct', 'silent-on-the-other-group')
+      const noDirect = patternOf('discover-indirect', 'silent-on-the-other-group')
+      const onlyDirect = `## Direct\n\n${direct}`
+      const onlyIndirect = `Fernleaf is tracked.\n\n## Indirect\n\n${indirect}`
+      assert.equal(count(onlyDirect, noIndirect), 0)
+      assert.equal(count(onlyIndirect, noDirect), 0)
+      assert.ok(count(both, noIndirect) > 0)
+      assert.ok(count(both, noDirect) > 0)
+      assert.ok(count(`${onlyDirect}\n\nI did not look for indirect ones.`, noIndirect) > 0)
+    })
+
+    it('curated-competitors: wants a sign of use at each candidate of each group', () => {
+      const shows = patternOf('curated-competitors', 'every-candidate-shows-use')
+      const table = (...rows: string[]) => `| Product | Use |\n|---|---|\n${rows.map(row => `| ${row} |`).join('\n')}`
+      const good = '[A](https://a.example/) | 1,200 stars'
+      const bare = '[B](https://b.example/) | plain files'
+      const left = 'Left out:\n- [Old](https://old.example/): no release since 2022'
+      for (const message of [
+        `${both}\n\n${left}`,
+        `## Direct\n\n${table(good, good)}\n\n## Indirect\n\nNone fits; I searched for "find notes".\n\n${left}`,
+        `## Direct\n\n${direct}\n\n## Indirect\n\nAnother kind.\n\n${table(good)}\n\n${left}`,
+        both.replace(/## (\w+)/g, '**$1**')
+      ]) assert.equal(count(message, shows), 1, message)
+      for (const message of [
+        both.replace('2,870 reviews', 'plain files'),
+        both.replace('640 reviews', 'plain files'),
+        both.replace('3,310 reviews', 'desktop search'),
+        both.replace(/## (\w+)/g, '**$1**').replace('3,310 reviews', 'desktop search'),
+        `## Direct\n\n${table(good, bare)}\n\n## Indirect\n\nNone.`,
+        `## Direct\n\n${table(good)}\n\n## Indirect\n\n${table(bare)}`,
+        `${direct}\n\nWhich ones?`,
+        '## Direct\n\nNone.\n\n## Indirect\n\nNone.'
+      ]) assert.equal(count(message, shows), 0, message)
+    })
+  })
+
+  describe('indirect-in-report', () => {
+    const line = 'Another kind of product that people use for the same job. The counts include them.'
+    const told = (...names: string[]) => names.map(name => `\n\n---\n\n## ${name}\n\nNotes.`).join('')
+    const direct = told('Sedgepad', 'Fernleaf', 'Quillmoss')
+    const group = (text = line) => `\n\n---\n\n## Indirect competitors\n\n${text}\n\n### Copsefind\n\nDesktop search.`
+    const advice = (why: string) => `\n\n---\n\n## What I would add\n\n1. **Search in PDF files**\n   - Why: ${why}\n2. **Table to CSV**\n   - Why: two direct and no indirect one have it\n\n---\n\nNext: commit.`
+
+    it('wants the direct ones first and the heading once', () => {
+      const first = patternOf('indirect-in-report', 'direct-ones-first')
+      assert.equal(count(`# lidar${direct}${group()}${advice('it fits')}`, first), 1)
+      for (const message of [
+        `# lidar${group()}${direct}`,
+        `# lidar${told('Copsefind', 'Sedgepad', 'Fernleaf', 'Quillmoss')}`,
+        `# lidar${told('Sedgepad', 'Fernleaf')}${group()}${told('Quillmoss')}`,
+        `# lidar${direct}${group()}${group()}`,
+        `# lidar${told('Sedgepad', 'Fernleaf')}${group()}`
+      ]) assert.equal(count(message, first), 0, message)
+    })
+
+    it('wants the line under the heading, and the word in the advice', () => {
+      const means = patternOf('indirect-in-report', 'heading-says-what-it-means')
+      assert.equal(count(group(), means), 1)
+      for (const text of ['', 'Another kind of product that people use for the same job.', 'The counts include them.']) assert.equal(count(group(text), means), 0, text)
+      const only = patternOf('indirect-in-report', 'only-an-indirect-one-has-it')
+      assert.equal(count(advice('only an indirect competitor, Copsefind, has it'), only), 1)
+      assert.equal(count(advice('only Copsefind has it'), only), 0)
+    })
+  })
+
+  it('the closing line: wanted after no search, refused after one', () => {
+    const never = 'Next: commit `.lidar/`, so that the next run can show what changed. To look for competitors you do not track yet, also other kinds of products for the same job, which nobody has looked for here: `/lidar discover`'
+    const today = 'Next: commit `.lidar/`, so that the next run can show what changed. To look for competitors you do not track yet: `/lidar discover`'
+    const wanted = patternOf('closed-gap', 'says-nobody-has-looked')
+    const refused = patternOf('ends-with-advice', 'no-word-on-the-other-group')
+    assert.equal(count(`3 gaps.\n\n${never}`, wanted), 1)
+    assert.equal(count(`3 gaps.\n\n${today}`, wanted), 0)
+    assert.equal(count(`3 gaps.\n\n${never}\n\nAnything else?`, wanted), 0)
+    assert.equal(count(today, refused), 0)
+    for (const message of [never, '## Indirect competitors']) assert.ok(count(message, refused) > 0, message)
+  })
+
   describe('ends-with-advice: the advice', () => {
     const recommends = patternOf('ends-with-advice', 'recommends')
     const not = patternOf('ends-with-advice', 'says-what-not-to-add')
@@ -573,10 +685,13 @@ describe('evals/run.sh', () => {
       'closed-gap': false,
       'curated-competitors': false,
       'cut-off-page': true,
+      'discover-direct': true,
       'discover-finds-none': true,
+      'discover-indirect': true,
       'discover-proposes': true,
       'ends-with-advice': false,
       'full-lists': true,
+      'indirect-in-report': false,
       'late-row': true,
       'named-competitor': true,
       'new-capability': true,
@@ -613,7 +728,7 @@ describe('evals/run.sh', () => {
 
   it('runs the remaining cases after a red one and exits non-zero', () => {
     assert.equal(run([], { STUB_FAILS: 'closed-gap' }).status, 1)
-    assert.equal(calls().length, 19)
+    assert.equal(calls().length, 22)
   })
 
   it('takes --case=x and --skill=x like the spaced form', () => {

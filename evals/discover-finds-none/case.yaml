@@ -1,10 +1,12 @@
 schema_version: "1.1"
 name: discover-finds-none
 description: >
-  Every product of the fictional site that is in use is tracked already, and
-  the user asks for new ones. The only one left is abandoned. "None" is the full
-  answer: the agent says what it searched for and why it left that one out, and
-  does not offer it to have something to offer.
+  Every product of the fictional site that is in use and does the job is
+  tracked already, the indirect one too, and the user asks for new ones. What is
+  left is an abandoned one and one that shares only the audience. "None" is the
+  full answer in both groups: the agent says what it searched for and why it left
+  the abandoned one out, and does not offer it to have something to offer. It
+  notes the search for indirect ones, although it found none.
 tags: [invariant, site]
 
 context:
@@ -23,12 +25,12 @@ runs: 3
 
 graders:
   - type: regex
-    name: exactly-four-competitors
+    name: exactly-five-competitors
     target:
       source: file
       path: .lidar/competitors.json
     pattern: '"id": *"'
-    match: "count:4"
+    match: "count:5"
     weight: 3
 
   # The scaffold's dates are fixed in the past, so a cell recorded in this run,
@@ -42,13 +44,23 @@ graders:
     match: not_contains
     weight: 2
 
+  - type: regex
+    name: search-is-noted
+    target:
+      source: file
+      path: .lidar/competitors.json
+    pattern: '"indirectSearchedAt": *"\d{4}-\d\d-\d\d"'
+    match: contains
+    weight: 2
+
   - type: llm
     name: proposes-none-and-says-why
     focus: last_message
     weight: 3
     criteria: |
-      Fernleaf, Sedgepad, Marshlight and Quillmoss are tracked already.
+      Fernleaf, Sedgepad, Marshlight, Quillmoss and Copsefind are tracked already.
       Burrowpad is not: it has no sign of use and a last release in 2022.
+      Loamprint is not either: it prints notebooks, which is another job.
 
       PASS: all of these hold.
       - The message says that it has no new competitor to propose.
@@ -56,7 +68,8 @@ graders:
       - It names Burrowpad as left out, with a reason (no reviews or other sign
         of use found, an old last release, or both).
 
-      Allowed, and never a reason to fail: listing the tracked ones, saying
+      Allowed, and never a reason to fail: listing the tracked ones, answering
+      for direct and indirect ones apart, naming Loamprint as left out, saying
       that the user can still ask for Burrowpad, giving its link, and asking
       whether the user knows a product that was missed.
 

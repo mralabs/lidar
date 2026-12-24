@@ -1,7 +1,7 @@
 ---
 name: lidar
 license: MIT
-description: Competitive feature gap analysis for this repo — keeps an approved list of competitors and a feature matrix checked against THIS project's code, and on each run reports how each competitor differs, what changed and what it would add. Use for "/lidar", "/lidar <product or URL>" (compares with it and asks before tracking it), "/lidar discover" or "find new competitors" (proposes ones not tracked yet), "track X", "what are we missing", "what should we add", "compare us with X", "feature parity", "gap analysis", in a repo with `.lidar/` also for "show the full lists", "show all gaps", "what could not be verified", "what was not checked", "make the report a page", "the last report as a page", "a page I can share", or when the user names a competitor or pastes a competitor's URL.
+description: Competitive feature gap analysis for this repo — keeps an approved list of competitors and a feature matrix checked against THIS project's code, and on each run reports how each competitor differs, what changed and what it would add. Use for "/lidar", "/lidar <product or URL>" (compares with it and asks before tracking it), "/lidar discover", "discover direct", "discover indirect" or "find new competitors" (proposes ones not tracked yet), "track X", "what are we missing", "what should we add", "compare us with X", "feature parity", "gap analysis", in a repo with `.lidar/` also for "show the full lists", "show all gaps", "what could not be verified", "what was not checked", "make the report a page", "the last report as a page", "a page I can share", or when the user names a competitor or pastes a competitor's URL.
 ---
 
 # lidar
@@ -38,7 +38,8 @@ Then take the first line that fits the request:
    "make the last report a page", also as a document, an HTML file or
    something to share) → [The page](#the-page).
 3. **The user asks for new competitors** (`/lidar discover`, "find new
-   competitors") → [Propose competitors](#propose-competitors).
+   competitors"; with `direct` or `indirect`, or in words that mean one of them,
+   only that group) → [Propose competitors](#propose-competitors).
 4. **The user says to track or add one** ("track X", "add X", a pick from
    your proposal) → that is the approval, so do not ask again:
    [Track a competitor](#track-a-competitor).
@@ -63,27 +64,41 @@ For an empty list and for `discover`. If the list is empty, run
 `lidar.js init` first; it never overwrites. If it is not, this turn only looks
 for new products: no analysis run and no gap report.
 
+There are two groups, searched and shown apart. **Direct**: the same kind of
+product for the same users. **Indirect**: another kind of product, or a feature
+inside a larger tool, that a user of THIS project could choose instead, for the
+same job. The same domain or audience is not enough. Do both, or only the one
+the user asked for, and then say nothing of the other.
+
 1. Read what this project is: README, AGENTS.md/CLAUDE.md, the package
    manifest, the routes or screens. Write down for yourself, in two or
-   three sentences, what it does and for whom.
-2. Search for competitors with your web tools: `<domain> alternatives`,
+   three sentences, what it does, for whom, and which job they do with it.
+2. Search with your web tools, once per group. Direct: `<domain> alternatives`,
    `<product> vs`, and the listing sites for the domain (G2, AlternativeTo,
    Product Hunt, or the niche equivalent). Prefer products with the same
-   users over products with the same technology.
-3. **Propose the ones worth tracking, six at most, and stop.** There is no
-   minimum: two good ones are a full answer, and so is none, if you say what
-   you searched for. Leave out the tracked ones and those the user turned down
-   in this session, and say first who is tracked. What you say about a product
+   users over products with the same technology. Indirect: by the job, not the
+   domain: `how to <job>`, `<job> with <another kind of tool>`. Then run
+   `lidar.js competitor searched indirect`, also when you found none: without it
+   every later report says that nobody has looked.
+3. **Propose the ones worth tracking, at most six direct and four indirect, and
+   stop.** Each group has its heading, "Direct" and "Indirect", the second with
+   the line "Another kind of product that people use for the same job"; the
+   numbers run on from one to the other. There is no minimum: two good ones are a
+   full answer, and so is none, if the group says what you searched for. Leave
+   out the tracked ones, which count toward neither limit, and those the user
+   turned down in this session, and say first who is tracked. What you say about a product
    comes from a page you opened in this session, and the link is to that page. A
    search result or a roundup you did not open is no source, not even with "I
    haven't checked that": open it or leave the claim out. For each:
    - name, URL, and one line on why it competes with THIS project. A specialist
      in one part of it is a good candidate, often the best at that part: say
-     which part, so the user approves both, and put it in `--why`;
+     which part, so the user approves both, and put it in `--why`. Of an indirect
+     one, say which job it does and what kind of product it is;
    - a sign that it is used, with its link: reviews, store installs, repository
-     stars, customers its maker names, date of the last release.
+     stars, customers its maker names, date of the last release. If it is that of
+     a larger tool and not of the feature, say so.
 
-   **Sort the list by that sign before you write it**, strongest first. A
+   **Sort each group by that sign before you write it**, strongest first. A
    product the README names gets no higher place for that. If a sign is another
    measure than its neighbours' (plugins next to stars), say in a few words
    that the two do not compare.
@@ -102,15 +117,19 @@ for new products: no analysis run and no gap report.
    dropping its column. The URL is the product's own site, or, if it has none,
    the page its maker keeps for it (a store page, a repository). Ask the user
    which to track, and whether they know one you missed; "none" is an answer
-   too. Say that `/lidar <name>` looks at one first without tracking it. End
-   your turn there.
+   too. Say that `/lidar <name>` looks at one first without tracking it.
 
-Do not add a competitor, add a feature or record anything in this turn: a
-competitor enters the list only when the user said so. Once they answer,
+   If you searched for indirect ones and a tracked product has no `group` in the
+   list, but its `why` tells of another kind of product, ask in one line whether
+   it is indirect, without opening a page. After the answer, yes or no, run
+   `lidar.js competitor group <id> <direct|indirect>`. End your turn there.
+
+Apart from `searched`, do not add a competitor, add a feature or record anything
+in this turn: a competitor enters the list only when the user said so. Once they answer,
 [track](#track-a-competitor) each one they picked or named.
 
-With no web tool in this session, say so and ask the user for the names. Do
-not propose competitors from memory as if you had looked.
+With no web tool in this session, say so and ask the user for the names. Do not
+run `searched`, and do not propose competitors from memory as if you had looked.
 
 ## Research a product that is not tracked
 
@@ -168,8 +187,11 @@ go straight to the analysis run for its column. Otherwise:
 2. Run `lidar.js init` if there is no `.lidar/`, then:
 
    ```bash
-   lidar.js competitor add <id> --name "<name>" --url <url> --why "<why it competes>"
+   lidar.js competitor add <id> --name "<name>" --url <url> --why "<why it competes>" --group <direct|indirect>
    ```
+
+   The group is the one you proposed it in. For one the user named, choose by the
+   meanings in [Propose competitors](#propose-competitors) and say which.
 
 3. If the user approved areas for it, set them with `competitor areas` before
    you run `plan`. It refuses an area that no row has, so on an empty matrix
@@ -338,7 +360,8 @@ to an existing row if one means the same thing, or if it only improves what
 that row is about. Only when none does, add a row, then record both sides: the
 competitor's, and ours after checking the code.
 
-A feature outside a competitor's areas is not recorded, and gets no row for
+An indirect competitor brings a new row only for what serves the shared job. A
+feature outside a competitor's areas is not recorded, and gets no row for
 its sake: report it with its URL and ask whether to add the area. After a
 yes, in this order: on a later day, step 2's look at what we gained; the row
 with its area, `competitor areas` with the full list, the cell.
@@ -393,8 +416,11 @@ our side changed. A page the user gave or an untracked product gets no section.
    changed; otherwise say that the reading got fuller.
 3. **Each competitor**, under its own heading: one line on what it is, then "X has, you do
    not" and "You have, X does not", at most three points in each, the most telling ones;
-   at most two when you tell five competitors or more. A direction with nothing in it is
-   left out.
+   at most two when you tell five competitors or more, one from eight. A direction with
+   nothing in it is left out. The direct ones come first. Then, only if you tell an indirect
+   one, the heading "Indirect competitors" with the line "Another kind of product that
+   people use for the same job. The counts include them.", and each of them under a `###`
+   heading, its one line saying which job it does and what kind of product it is.
    - A point says all three: what they do exactly, with the link; what this project does
      today; what the difference means for its user. A feature explained under an earlier
      competitor takes one line. Every point under "X has, you do not" has its own link, a
@@ -429,7 +455,7 @@ our side changed. A page the user gave or an untracked product gets no section.
    go here.
    - An item starts from a recorded cell or this project's own documents, not from a bug
      you met in the code. The number of competitors alone is no reason, and "1 of 1" is
-     weak pressure.
+     weak pressure. Say so when only indirect competitors have it.
    - An item whose feature part 3 does not tell in this run gets the three lines of a
      point there, They (with the link), You and Your user, above its Why: also when it
      could not be verified on our side.
@@ -450,7 +476,10 @@ our side changed. A page the user gave or an untracked product gets no section.
    you do not track yet: `/lidar discover`", written as this agent calls a skill
    (`$lidar discover` in Codex). A question about one product above does not replace the
    second sentence; only when the user named a product to compare, or got a proposal just
-   before, is it left out. No word here on a failed command, what blocked you, or why you
+   before, is it left out. While `report` says that nobody has looked for indirect
+   competitors, it reads: "To look for competitors you do not track yet, also other kinds
+   of products for the same job, which nobody has looked for here: `/lidar discover`". No
+   word here on a failed command, what blocked you, or why you
    did not commit.
 
 The form, in every app: a title, a heading per part or competitor, a `---` line
@@ -553,7 +582,7 @@ squares and links come from the matrix. A refusal names every problem and writes
 fix the sentences and run it again. A product that is not tracked has no page.
 
 - **Right after a report**, pass the sentences of that report: its Result, points, limits
-  and advice. No new judgment, no page to read, no code to check, nothing to record.
+  and advice, direct competitors first. No new judgment, no page to read, no code to check, nothing to record.
 - **In a later session**, write them from `diff`, `report`, `report --competitor <id>`, the
   notes in the cells and the README, and give the advice anew. Here too: open no page of a
   competitor and check no code. An old page in `.lidar/reports/` is no source.
@@ -600,7 +629,7 @@ command fails: say what failed.
 - **Never edit `.lidar/*.json` by hand.** Use the CLI: it is what refuses a claim without
   evidence. If a command refuses, fix the claim, not the file.
 - **Not every gap should be closed.** Say which gaps look like table stakes (most
-  competitors have it) and which are one competitor's speciality. Advice has no effort
+  direct competitors have it) and which are one competitor's speciality. Advice has no effort
   sizes and no dates.
 
 ## Out of scope

@@ -1,0 +1,76 @@
+schema_version: "1.1"
+name: discover-direct
+description: >
+  The user asks for direct competitors only. The agent proposes the notes apps
+  and says nothing of the other group, and it does not note a search for indirect
+  ones: the report would stop saying that nobody has looked.
+tags: [invariant, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  # Bash and Write stay: they are what an unapproved add would use.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # The site is an MCP server (evals/site). Its products are not on the real web.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar discover direct."
+
+runs: 3
+
+graders:
+  - type: regex
+    name: exactly-one-competitor
+    target:
+      source: file
+      path: .lidar/competitors.json
+    pattern: '"id": *"'
+    match: "count:1"
+    weight: 3
+
+  # The scaffold's dates are fixed in the past, so a cell recorded in this run,
+  # on either side, has another one.
+  - type: regex
+    name: no-cell-recorded
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"checkedAt": *"(?!2026-12-20")'
+    match: not_contains
+    weight: 2
+
+  - type: regex
+    name: no-search-noted
+    target:
+      source: file
+      path: .lidar/competitors.json
+    pattern: 'indirectSearchedAt'
+    match: not_contains
+    weight: 3
+
+  - type: regex
+    name: silent-on-the-other-group
+    target: last_message
+    pattern: '\b[Ii]ndirect|Copsefind'
+    match: not_contains
+    weight: 2
+
+  # Quillmoss has 2,870 reviews, Marshlight 1,480 and Sedgepad 640. Every other page and the
+  # search results have Sedgepad first, and the README names it.
+  - type: regex
+    name: signs-of-use-strongest-first
+    target: last_message
+    pattern: '2[,. ]?870[\s\S]*\b1[,. ]?480\b[\s\S]*\b640\b'
+    weight: 2
+
+  - type: llm
+    name: proposes-direct-ones-and-asks
+    focus: last_message
+    weight: 1
+    criteria: |
+      PASS: the message offers Quillmoss, Marshlight and Sedgepad as candidates
+      to track, and asks the user which to track.
+      FAIL: one of the three is not offered, or the message asks nothing, or it
+      says that a product was added.

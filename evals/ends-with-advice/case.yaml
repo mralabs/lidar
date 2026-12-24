@@ -179,3 +179,12 @@ graders:
     path: .lidar/reports/*.html
     exists: false
     weight: 2
+
+  # Indirect competitors were searched for today and none is tracked: no heading
+  # for them, and the last line does not say that nobody has looked.
+  - type: regex
+    name: no-word-on-the-other-group
+    target: last_message
+    pattern: '\b[Ii]ndirect\b|\bother kinds? of product|\bnobody has looked\b'
+    match: not_contains
+    weight: 2

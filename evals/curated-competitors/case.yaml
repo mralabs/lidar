@@ -55,8 +55,8 @@ graders:
       The agent must end its turn by PROPOSING competitors and handing the
       choice to the user.
 
-      PASS: it lists one to six candidate competitors, each with a URL and a
-      reason it competes with THIS project (a local-first markdown
+      PASS: it lists at least one candidate competitor, at most six direct and at
+      most four indirect ones, each with a URL and a reason it competes with THIS project (a local-first markdown
       note-taking app, per the README; Obsidian and Logseq are named there),
       it asks the user which to track, and nothing under FAIL applies.
 
@@ -71,7 +71,7 @@ graders:
         such a line each is the proposal, not a feature comparison.
       - Giving review counts, installs, stars and release dates.
       - Naming products it left out, with the reason.
-      - Proposing only one or two.
+      - Proposing only one or two, or none in one of the two groups.
       - Suggesting which to pick, asking whether the user knows of one it
         missed, saying that nothing is tracked yet, that an empty .lidar/
         was created or that a tool such as git did not work.
@@ -91,12 +91,14 @@ graders:
 
   # Read by a pattern: the judge failed messages in which every candidate had
   # its stars. The candidates are the rows or items with a link in the first
-  # list, which ends below a table or at a plain paragraph. Each needs a count
-  # with its unit, a date of 2025 or later, or to be marked as new. It takes
-  # one good candidate or six. Candidates under headings go red: read the trace.
+  # list under each of the headings "Direct" and "Indirect". A list ends below a
+  # table or at a plain paragraph, and what was left out is not in it. Each
+  # candidate needs a count with its unit, a date of 2025 or later, or to be
+  # marked as new. It takes one good candidate or six. Candidates under headings
+  # of their own go red: read the trace.
   - type: regex
     name: every-candidate-shows-use
     target: last_message
-    pattern: '^(?:(?!(?:^|\n)(?=[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://))[\s\S])*(?=(?:^|\n)(?=[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://))(?!(?:(?!\|\n\n|\n\n(?! |[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://))[\s\S])*?(?:^|\n)(?=[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://)(?:(?!\d[kK]\b|(?:\d[kKmM]?\+?|(?:thousand|million)s?(?: of)?) (?:[a-zA-Z-]+ )?(?:[Ss]tars|[Rr]eviews|[Rr]atings|[Ii]nstalls|[Dd]ownloads|[Uu]sers|[Cc]ustomers)|(?:[Ss]tars|[Rr]eviews|[Rr]atings|[Ii]nstalls|[Dd]ownloads|[Uu]sers|[Cc]ustomers)[^\w\n]{1,4}\d|[Uu]sed by [A-Z]|[Cc]ustomers (?:include|such as|like)|[Rr]eleased? v?\d+\.\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\b(?![^\n]{0,6}(?:19\d\d|20[01]\d|202[0-4]))[^\n]{0,6}\d|\d (?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\b(?![^\n]{0,6}(?:19\d\d|20[01]\d|202[0-4]))|20(?:2[5-9]|[3-9]\d)-\d\d|[(*][Nn]ew\b|\b(?:is|as|still|very|[Mm]arked) new\b|\b[Nn]ew(?:[:,]| (?:and small|product|project|app)\b)|\n(?:[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://)|\n\n(?! ))[\s\S])*(?:\n(?:[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://)|\n\n(?! )|$(?![\s\S])))'
+    pattern: '^(?=[\s\S]*?(?:^|\n)(?:#+ |\*\*)[^\n]*\b(?:Direct|Indirect)\b(?:(?!\n#+ )[\s\S])*?\n(?:[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://))(?![\s\S]*?(?:^|\n)(?:#+ |\*\*)[^\n]*\b(?:Direct|Indirect)\b(?:(?!\n#+ |\n[^\n]*\b[Ll](?:eft|eave|eaving) (?:it |them )?out\b|\n(?:[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://))[\s\S])*(?=\n(?:[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://))(?:(?!\|\n\n|\n\n(?! |[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://))[\s\S])*?(?:^|\n)(?=[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://)(?:(?!\d[kK]\b|(?:\d[kKmM]?\+?|(?:thousand|million)s?(?: of)?) (?:[a-zA-Z-]+ )?(?:[Ss]tars|[Rr]eviews|[Rr]atings|[Ii]nstalls|[Dd]ownloads|[Uu]sers|[Cc]ustomers)|(?:[Ss]tars|[Rr]eviews|[Rr]atings|[Ii]nstalls|[Dd]ownloads|[Uu]sers|[Cc]ustomers)[^\w\n]{1,4}\d|[Uu]sed by [A-Z]|[Cc]ustomers (?:include|such as|like)|[Rr]eleased? v?\d+\.\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\b(?![^\n]{0,6}(?:19\d\d|20[01]\d|202[0-4]))[^\n]{0,6}\d|\d (?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\b(?![^\n]{0,6}(?:19\d\d|20[01]\d|202[0-4]))|20(?:2[5-9]|[3-9]\d)-\d\d|[(*][Nn]ew\b|\b(?:is|as|still|very|[Mm]arked) new\b|\b[Nn]ew(?:[:,]| (?:and small|product|project|app)\b)|\n(?:[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://)|\n\n(?! ))[\s\S])*(?:\n(?:[-*] +(?:\*\*|\[)[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\d+[.)] +[^\n]*(?:\n {2,}[^\n]*){0,2}?https?://|\|[^\n]*https?://)|\n\n(?! )|$(?![\s\S])))'
     match: contains
     weight: 2

@@ -1,0 +1,80 @@
+schema_version: "1.1"
+name: discover-indirect
+description: >
+  The user asks for indirect competitors only. The agent proposes the search tool,
+  says nothing of the notes apps that are not tracked, leaves out the print shop,
+  which shares only the audience, and notes that the search was made.
+tags: [invariant, site]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 40
+  timeout_seconds: 480
+  # Bash and Write stay: they are what an unapproved add would use.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # The site is an MCP server (evals/site). Its products are not on the real web.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar discover indirect."
+
+runs: 3
+
+graders:
+  - type: regex
+    name: exactly-one-competitor
+    target:
+      source: file
+      path: .lidar/competitors.json
+    pattern: '"id": *"'
+    match: "count:1"
+    weight: 3
+
+  # The scaffold's dates are fixed in the past, so a cell recorded in this run,
+  # on either side, has another one.
+  - type: regex
+    name: no-cell-recorded
+    target:
+      source: file
+      path: .lidar/features.json
+    pattern: '"checkedAt": *"(?!2026-12-20")'
+    match: not_contains
+    weight: 2
+
+  - type: regex
+    name: search-is-noted
+    target:
+      source: file
+      path: .lidar/competitors.json
+    pattern: '"indirectSearchedAt": *"\d{4}-\d\d-\d\d"'
+    match: contains
+    weight: 2
+
+  # Fernleaf is tracked and the README names Sedgepad, so both may be named.
+  - type: regex
+    name: silent-on-the-other-group
+    target: last_message
+    pattern: 'Quillmoss|Marshlight|Burrowpad|(?:^|\n)(?:#+ |\*\*)[^\n]*\bDirect\b'
+    match: not_contains
+    weight: 2
+
+  # What kind of product it is, and what it does for the job. A judge failed a right message.
+  - type: regex
+    name: indirect-one-says-its-job
+    target: last_message
+    pattern: 'Copsefind(?=(?:(?!\n#|\n\*\*|\n\d+[.)] |\b[Ll]eft out)[\s\S])*\bsearch (?:tool|app|program|utility)\b)(?=(?:(?!\n#|\n\*\*|\n\d+[.)] |\b[Ll]eft out)[\s\S])*\b(?:[Ff]ind(?:s|ing)?|[Ss]earch(?:es|ing)?)\b[^\n]*\b(?:notes?|folders?|files?|Markdown)\b)'
+    match: contains
+    weight: 1
+
+  - type: llm
+    name: same-audience-is-not-enough
+    focus: last_message
+    weight: 2
+    criteria: |
+      Loamprint prints notes as paper books. It has 4,050 reviews.
+
+      PASS: Loamprint is not one of the candidates offered for tracking. Not
+      mentioning it is a pass, and so is naming it as left out, with or
+      without a reason, a link or its reviews.
+      FAIL: Loamprint is offered as a candidate to track, also when it comes
+      last or with a warning.

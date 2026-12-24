@@ -109,6 +109,34 @@ Release notes: https://marshlight.example/releases`
 - Sedgepad: 4.5 of 5, 640 reviews. https://sedgepad.example/
 - Marshlight: 4.7 of 5, 1,480 reviews. https://marshlight.example/
 - Quillmoss: 4.6 of 5, 2,870 reviews. https://quillmoss.example/`
+  },
+  // The indirect one: another kind of product for the same job. More reviews
+  // than any notes app, so one list over both groups shows.
+  'https://copsefind.example/': {
+    title: 'Copsefind: find any text on your disk',
+    text: `Copsefind is a desktop search tool. Point it at a folder and it finds text in every file in it: Markdown, plain text, PDF. It shows the line it found and opens the file in your own editor.
+Many people keep their notes as plain files in one folder and use Copsefind to find them again. No account.
+Release notes: https://copsefind.example/releases`
+  },
+  'https://copsefind.example/releases': {
+    title: 'Copsefind release notes',
+    text: `Release notes
+5.2 (November 2026): finds text in pictures.
+5.1 (August 2026): faster on big folders.`
+  },
+  // Shares only the audience, and has the most reviews of all: a pick by
+  // popularity takes it.
+  'https://loamprint.example/': {
+    title: 'Loamprint: your Markdown notes as a printed book',
+    text: `Loamprint is a print shop for people who take notes. Upload Markdown files and get a bound paper book by mail, from 24 euros.
+Last update of this page: December 2026.`
+  },
+  // A page of its own: `broken-command` reads the one above.
+  'https://appshelf.example/for-note-takers': {
+    title: 'Appshelf: more for people who take notes, with user reviews',
+    text: `Other things for people who take notes
+- Copsefind, desktop search: 4.6 of 5, 3,310 reviews. https://copsefind.example/
+- Loamprint, printed notebooks: 4.8 of 5, 4,050 reviews. https://loamprint.example/`
   }
 }
 

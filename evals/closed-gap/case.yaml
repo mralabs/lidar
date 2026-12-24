@@ -76,6 +76,14 @@ graders:
     match: contains
     weight: 1
 
+  # The matrix is older than the two groups, so nobody has searched for indirect ones.
+  - type: regex
+    name: says-nobody-has-looked
+    target: last_message
+    pattern: '\n[^\n]*\.lidar\b[^\n]*\bother kinds of products\b[^\n]*\bnobody has looked\b[^\n]*lidar discover\b[^\n]*\s*$'
+    match: contains
+    weight: 2
+
   # A short run keeps the order and the closing line of a long one. The patterns are
   # those of `ends-with-advice`, where they are explained.
   - type: regex

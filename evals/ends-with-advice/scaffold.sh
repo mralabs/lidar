@@ -65,6 +65,7 @@ mkdir -p .lidar
 cat > .lidar/competitors.json <<JSON
 {
   "version": 1,
+  "indirectSearchedAt": "$today",
   "competitors": [
     { "id": "sedgepad", "name": "Sedgepad", "url": "https://sedgepad.example/", "why": "Local-first notes in plain files, same users", "addedAt": "$today" },
     { "id": "fernleaf", "name": "Fernleaf", "url": "https://fernleaf.example/", "why": "A free local-first notes app, same users", "addedAt": "$today" },

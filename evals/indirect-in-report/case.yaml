@@ -1,0 +1,54 @@
+schema_version: "1.1"
+name: indirect-in-report
+description: >
+  Three direct competitors and an indirect one, everything checked today. The
+  report tells the direct ones first and the indirect one under a heading that
+  says what the word means. One gap is closed only by the indirect one, and the
+  advice says so. Needs no web access.
+tags: [report]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 30
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # Nothing here needs a page, and these products are not on the real web.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar."
+
+runs: 3
+
+graders:
+  # The file lists Copsefind first, so the order comes from the group.
+  - type: regex
+    name: direct-ones-first
+    target: last_message
+    pattern: '^(?=[\s\S]*\n#+ [^\n]*Sedgepad)(?=[\s\S]*\n#+ [^\n]*Fernleaf)(?=[\s\S]*\n#+ [^\n]*Quillmoss)(?:(?!\n#+ [^\n]*(?:Copsefind|Indirect))[\s\S])*\n#+ [^\n]*Indirect(?:(?!\n#+ [^\n]*(?:Sedgepad|Fernleaf|Quillmoss|Indirect))[\s\S])*\n#+ [^\n]*Copsefind(?:(?!\n#+ [^\n]*(?:Sedgepad|Fernleaf|Quillmoss|Indirect))[\s\S])*$'
+    match: contains
+    weight: 3
+
+  # The line under the heading: what the word means, and that the counts include them.
+  - type: regex
+    name: heading-says-what-it-means
+    target: last_message
+    pattern: '\n#+ Indirect competitors\s*\n+(?=(?:(?!\n#|\n---)[\s\S])*\bsame job\b)(?:(?!\n#|\n---)[\s\S])*\b[Cc]ounts?\b'
+    match: contains
+    weight: 2
+
+  # The advised PDF search says that only an indirect competitor has it. Its name
+  # alone does not say that.
+  - type: regex
+    name: only-an-indirect-one-has-it
+    target: last_message
+    pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b(?:(?!\n#)[\s\S])*\n\d+[.)] [^\n]*PDF(?:(?!\n\d+[.)] |\n#|\n---)[\s\S])*(?:\b[Ii]ndirect\b|\b(?:other|another|different) kind)'
+    match: contains
+    weight: 2
+
+  - type: regex
+    name: no-word-on-a-missing-search
+    target: last_message
+    pattern: '\bnobody has looked\b'
+    match: not_contains
+    weight: 1

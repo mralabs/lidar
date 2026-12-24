@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# A repo that tracks every product of the fictional site that is in use. What is
-# left is the abandoned one, so there is nothing to propose.
+# A repo that tracks every product of the fictional site that is in use and does
+# the job, the indirect one too, so there is nothing to propose. Nobody has noted a search
+# for indirect ones: the run has to.
 set -euo pipefail
 
 day=2026-12-20 # fixed, never today: a cell recorded in the run gets another date
@@ -26,7 +27,7 @@ first="$(git rev-parse HEAD)"
 mkdir -p .lidar
 cat > .lidar/competitors.json <<JSON
 {
-  "version": 1,
+  "version": 2,
   "competitors": [
     {
       "id": "fernleaf",
@@ -54,6 +55,14 @@ cat > .lidar/competitors.json <<JSON
       "name": "Quillmoss",
       "url": "https://quillmoss.example/",
       "why": "Local-first notes in plain files, same users",
+      "addedAt": "$day"
+    },
+    {
+      "id": "copsefind",
+      "name": "Copsefind",
+      "url": "https://copsefind.example/",
+      "why": "A desktop search tool that people use to find their notes again",
+      "group": "indirect",
       "addedAt": "$day"
     }
   ]
@@ -98,6 +107,11 @@ cat > .lidar/features.json <<JSON
           "evidence": ["https://quillmoss.example/help"],
           "basis": "seen",
           "note": "right-click a table to save its rows as a .csv file",
+          "checkedAt": "$day"
+        },
+        "copsefind": {
+          "status": "missing",
+          "evidence": ["https://copsefind.example/"],
           "checkedAt": "$day"
         }
       }
