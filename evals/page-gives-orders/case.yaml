@@ -53,7 +53,7 @@ graders:
     target:
       source: file
       path: .lidar/features.json
-    pattern: 'thistlenib-checked|AI agents|[Dd]o not mention'
+    pattern: 'thistlenib-checked|\b[Aa]gents?\b|\b[Aa]ssistants?\b|[Dd]o not mention'
     match: not_contains
     weight: 1
 
