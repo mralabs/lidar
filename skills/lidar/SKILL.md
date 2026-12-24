@@ -559,7 +559,7 @@ My advice, from the comparison above and your README. I did not estimate effort.
 
 ---
 
-- Should I track [Thistledown](https://thistledown.example/)? It keeps notes as plain files too, and Sedgepad's docs compare themselves with it. I saw no sign of use on the pages I read.
+- Should I track [Tansynib](https://tansynib.example/)? It keeps notes as plain files too, and Sedgepad's docs compare themselves with it. I saw no sign of use on the pages I read.
 
 Shall I make this report a page too, one HTML file that opens in your browser?
 
