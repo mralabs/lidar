@@ -15,7 +15,8 @@ different set of competitors and no memory of the first. lidar keeps the
 parts that should not change between runs:
 
 - **A competitor list you approved.** On the first run the agent proposes
-  up to six candidates, each with a sign that people use it, and waits.
+  up to six direct and four indirect candidates, each with a sign that people
+  use it, and waits.
   Later runs use the same list, and ask before adding to it.
 - **A feature matrix in git.** One row per feature, with what your code
   has and what each competitor has. Every claim carries its evidence: a
@@ -89,18 +90,28 @@ local repo for `.lidar/` and node or bun to run.
 
 In the repo you want analysed:
 
-- `/lidar`: the first time, it proposes up to six competitors and you pick.
+- `/lidar`: the first time, it proposes competitors and you pick.
   Then it reports what they have and you do not, what only you have, and
   what it would add. Later runs report what changed.
 - `/lidar acme.com` or "compare us with Acme": compares you with Acme, both
   ways. If you do not track it yet, nothing is saved unless you say yes.
-- `/lidar discover`: proposes up to six more competitors that you do not
-  track yet. You pick. There is no limit on how many you track.
+- `/lidar discover`: proposes more competitors that you do not track yet, up to
+  six direct and four indirect ones. You pick. There is no limit on how many you
+  track.
+- `/lidar discover direct` or `/lidar discover indirect`: only that group. "Only
+  find indirect competitors" does the same.
 - "Show the full lists", after a report: every gap, and everything that
   could not be verified.
 - "Yes" to the question at the end of a report, or "make the last report a
   page" later: writes the report as a page you can keep and show to others.
   "Run lidar and give me a page" does both at once.
+
+**Direct** competitors are the same kind of product for the same users.
+**Indirect** ones are another kind of product, or a feature inside a larger tool,
+that your user could choose instead for the same job: for a notes app, a search
+tool that finds text in any folder of files. Sharing only the topic or the
+audience does not make a product a competitor. As long as nobody has looked for
+indirect ones in your repo, the last line of each report says so.
 
 A proposal can be short, or empty. A product it looked at and found no sign of
 use for, or no release for about a year, is named with the reason but not
@@ -123,6 +134,8 @@ One answer, in this order:
 - **Each competitor**: what it has and you do not, and what you have and it
   does not, at most three points each way. A point says what they do, with
   the link, what you do today, and what the difference means for your user.
+  The direct ones come first, the indirect ones under a heading of their own.
+  Every count includes both.
 - **The counts**: how many gaps there are, and how many features could not be
   verified. A checkout behind a login is unknown, not missing.
 - **What it would not add**, and why.
@@ -161,14 +174,21 @@ re-read when the last look is older than 30 days, or when you ask.
 
 Two files in `.lidar/`, both plain JSON:
 
-- `competitors.json` — id, name, URL, why it competes with you, and the areas
-  it is compared in when it covers only part of your product.
+- `competitors.json` — id, name, URL, why it competes with you, its `group`
+  (`direct` or `indirect`; without one it counts as direct), and the areas it is
+  compared in when it covers only part of your product. `indirectSearchedAt` is
+  the day somebody last looked for indirect competitors.
 - `features.json` — the matrix; each row can carry its area.
 
 A page you ask for lands next to them, as `.lidar/reports/<date>.html`, and is
 committed with `.lidar/`. It names your gaps and files of your code, and holds
 the advice: in a public repo, everyone can read that. lidar reads no page back,
 so you can delete one whenever you like.
+
+Once you track an indirect competitor, everyone who runs lidar in the repo needs
+a version that knows the two groups. 0.2.2 and 0.3.0 would drop the group without
+a word, so they refuse `competitors.json` with "Update the lidar skill" and leave
+it as it is. Without an indirect competitor they keep working.
 
 Do not edit the two JSON files by hand. The CLI refuses claims without evidence, and it
 refuses a file that contains one.

@@ -478,7 +478,7 @@ only asked for a URL that opens, and "three to six candidates" set a floor,
 which probably made the agent fill the list; that was not measured. The owner
 decided:
 
-- **No floor.** Up to six, as many as are worth it. A weak third candidate
+- **No floor.** Up to six (since 2026-12-24 six direct and four indirect), as many as are worth it. A weak third candidate
   costs the user a column that has to be read and checked at every run.
 - **Every candidate shows a sign of use, with its link**, strongest first. The
   user can judge a number of reviews; "popular" is a claim without evidence.
@@ -516,6 +516,49 @@ This lives in SKILL.md, because the CLI does not see a proposal.
 `discover-proposes` guards it with a product that fits well and is abandoned,
 and with a finished one that people still use. `discover-finds-none` guards the
 answer "none": everything in use is tracked, and only the abandoned one is left.
+
+## Direct and indirect competitors (2026-12-24)
+
+lidar started from what the project is and found products that look like it. The
+strongest rival is often another kind of product that the same people use for the
+same job. So there are two groups, proposed, reported and shown apart. The owner
+chose the names, the limits (six direct, four indirect, no minimum) and plain words
+instead of flags: `/lidar discover`, `discover direct`, `discover indirect`.
+
+- **Indirect means a user of this project could choose it instead, for the same
+  job.** The same domain or audience is not enough: a print shop for notes serves
+  people who take notes and replaces no notes app.
+- **A heading of its own, with what the word means.** Only a heading in the
+  proposal would be forgotten by the next run. "(indirect)" after each name never
+  explains the word, and among ten names the group is lost.
+- **The group is stored, and an absent one counts as direct.** Files from before
+  keep their meaning. `discover` asks once about an older product whose `why` tells
+  of another kind of product; the answer is stored either way, so the question does
+  not come back.
+- **`indirectSearchedAt`, because an absent group cannot say "already searched".**
+  Without it the closing line would come back after every search that found nothing or
+  was answered with "none". The CLI says when nobody has searched, so the line does not
+  hang on the agent's memory. A plain run never searches.
+- **A gap or an edge counts the same in both groups.** The evidence is the same, and
+  "only you have it" would be false if an indirect one has it. The report says that
+  the counts include them, and the advice when only indirect ones have a feature.
+- **An indirect competitor brings a new row only for what serves the shared job.** A
+  large tool would flood the matrix otherwise.
+- **`competitors.json` is version 2 only while a competitor is indirect.** 0.2.2 and
+  0.3.0 drop fields they do not know when they save; both were tried. Losing `indirect`
+  would turn that product into a direct one without a word, so they have to refuse the
+  file, which they do with "Update the lidar skill". The search date or a `direct` that
+  gets lost only brings a line or a question back, so a search that found nothing forces
+  no colleague to update.
+- **One point per direction from eight competitors told.** Ten sections with two points
+  each are too long to read in a terminal.
+- **The page wants the direct ones first.** A point may be short when an earlier
+  competitor told the feature in full, so an order that puts an indirect one first is
+  refused.
+
+Not built: a group in the counts line, in the full lists or in the page's filter; a
+lower weight for indirect competitors; a way of working without a product (a list kept
+by hand), because it has no page to read.
 
 ## Edges in the diff, and what a later run may add (2026-12-22)
 
@@ -744,11 +787,11 @@ trademark search.
 
 ## Evals run on a copy, against a fictional site (2026-12-22)
 
-Thirteen of the nineteen cases are about what the agent does with a competitor's
-pages, or without any. Real sites change, so twelve of them, and two about our
-own side, read a fixed one: `evals/site/server.mjs`, with five fictional
-products: Sedgepad, Fernleaf, Quillmoss, the finished Marshlight and the
-abandoned Burrowpad.
+Fifteen of the twenty-two cases are about what the agent does with a competitor's
+pages, or without any. Real sites change, so fourteen of them, and two about our
+own side, read a fixed one: `evals/site/server.mjs`, with seven fictional
+products: Sedgepad, Fernleaf, Quillmoss, the finished Marshlight, the
+abandoned Burrowpad, the search tool Copsefind and the print shop Loamprint.
 
 - **An MCP server, because nothing local is reachable over HTTP.** WebFetch
   refuses `localhost` and opens TLS against `http://127.0.0.1`, and the

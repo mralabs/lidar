@@ -10,7 +10,7 @@ changelogs; lidar compares feature surfaces.
 been run by an agent on this repo and once on an outside project, a real
 product (`docs/decisions.md`, "The first real run" and "The first outside
 run"); the second run there, which decides whether the kept state is worth
-having, is still to come. Nineteen eval cases guard its rules; each has been
+having, is still to come. Twenty-two eval cases guard its rules; each has been
 seen to pass, and to fail with its rule broken. 0.1.0 was
 released on 2026-12-22, 0.2.0, 0.2.1 and 0.2.2 on 2026-12-23, and 0.3.0 on
 2026-12-24; the release steps are in `docs/specs/06-release.md`. What comes
@@ -115,6 +115,12 @@ What they do not prove:
   records after the yes, and that it does not open the pages again, has no
   case. Check it with a headless run and `--resume` when that part of SKILL.md
   changes.
+- **Whether an indirect proposal from the real web is a good one.** The fictional
+  site shows that the rule is followed. After a change to "Propose competitors",
+  read in the kept messages of `curated-competitors` whether a user could choose
+  each indirect one instead. That a plain run searches for nothing, that a yes
+  stores the group, and that an older product of another kind is asked about only
+  once need a headless run with the site, and `--resume`.
 - **The report on a later run, on a big matrix, and all the full lists at
   once.** `ends-with-advice` grades one report on a small matrix, without
   git, and `full-lists` one list of three points. Check the others headless,
@@ -133,10 +139,10 @@ What they do not prove:
   opened, no code checked again, nothing published.
 - **How the page looks.** The tests read its HTML. After a change to
   `page.ts` or `page-css.ts`, open it in a browser, wide and at 390 px, light and
-  dark, and with the switch set against the system, with one competitor and with
-  eight. Look at each mark where it can stand: an advised feature with an
-  unchecked competitor, a changed cell that entered the comparison and one that
-  left it.
+  dark, and with the switch set against the system, with one competitor, with
+  six direct and four indirect ones, and with only indirect ones. Look at each
+  mark where it can stand: an advised feature with an unchecked competitor, a
+  changed cell that entered the comparison and one that left it.
 - **Where a claim in a proposal comes from.** No grader compares it with the
   pages that were opened. After a change to that rule, read the messages of
   `curated-competitors` next to their traces.
@@ -180,7 +186,8 @@ What they do not prove:
   after a look at it. Naming a product is a question about it: the agent
   compares, writes nothing to `.lidar/` and asks. The CLI cannot know about
   approval, so this lives in SKILL.md and is guarded by the evals
-  `curated-competitors`, `discover-proposes`, `research-asks-first`,
+  `curated-competitors`, `discover-proposes`, `discover-direct`,
+  `discover-indirect`, `research-asks-first`,
   `research-keeps-matrix` and `named-competitor` (`docs/decisions.md`).
 - **A proposal has no minimum, and each candidate shows a sign of use.** What
   has none, or no release for about a year, is named as left out with the
@@ -188,6 +195,17 @@ What they do not prove:
   of users is a threshold, and a product the user names is never filtered. It
   lives in SKILL.md and is guarded by `discover-proposes`,
   `discover-finds-none` and `curated-competitors` (`docs/decisions.md`).
+- **Direct and indirect competitors are told apart, and counted the same.** An
+  absent `group` counts as direct. A gap or an edge against an indirect one is a
+  gap or an edge. Whether anybody has looked for indirect ones is
+  `indirectSearchedAt`, never guessed from the groups, and a plain run does not
+  search: it says so in its last line. What a group means lives in SKILL.md and is
+  guarded by `discover-proposes`, `discover-direct`, `discover-indirect`,
+  `discover-finds-none` and `indirect-in-report`; the last line by `closed-gap` and
+  `ends-with-advice` (`docs/decisions.md`).
+- **`competitors.json` is version 2 exactly while a competitor is indirect.** An
+  older lidar drops the field when it saves, which would turn that competitor into
+  a direct one, so it has to refuse the file. `store.ts` alone knows the number.
 - **A row outside a competitor's areas is not asked and not counted.**
   `isCompared()` in `core/areas.ts` is the only place that decides it, and
   record, plan, report and diff all ask it. The output says who was left
@@ -245,7 +263,8 @@ What they do not prove:
   because a cell kept from before the areas were narrowed is legitimate.
 - A change to the shape of `.lidar/*.json` needs a migration story before
   it ships: after the first release, users have committed files in the old
-  shape. Both files carry `"version": 1` for that.
+  shape. Both files carry a `version` for that: 1, and 2 for a
+  `competitors.json` with an indirect competitor.
 - Before a release: one review in a fresh context (correctness, data
   integrity, the invariants above) and one real run of the skill on a
   repo. Green tests are not the bar; most of lidar is SKILL.md, which no
