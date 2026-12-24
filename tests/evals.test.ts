@@ -712,6 +712,14 @@ describe('evals/run.sh', () => {
     assert.equal(readFileSync(join(home, 'zones'), 'utf8'), 'UTC\n')
   })
 
+  it('gives two runs of one case that start in the same second a results folder each', () => {
+    writeFileSync(join(home, 'bin', 'date'), '#!/usr/bin/env bash\necho 20261224-120000\n', { mode: 0o755 })
+    for (let i = 0; i < 2; i++) assert.equal(run(['--case', 'closed-gap']).status, 0)
+    const folders = calls().map(call => call[call.indexOf('--output-dir') + 1]!)
+    for (const folder of folders) assert.match(folder, /\/evals\/results\/20261224-120000-closed-gap-\w+$/)
+    assert.equal(new Set(folders).size, 2)
+  })
+
   it('declares the site in the copy and never in the shipped plugin', () => {
     run(['--case', 'closed-gap'])
     assert.ok(manifestOf(copyDir()).mcpServers.web)

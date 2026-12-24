@@ -80,8 +80,8 @@ evals/run.sh --case closed-gap --runs 1   # one case, once
 evals/run.sh                              # every case, as often as its `runs:` says
 ```
 
-Results and `report.html` land in `evals/results/` (ignored), one directory
-per case. A red regex grader says only that the pattern was not found; the
+Results and `report.html` land in `evals/results/` (ignored), a new directory each time
+for each case. A red regex grader says only that the pattern was not found; the
 kept trace under `~/evaltmp` shows why. The copies and traces there are
 never deleted by the script.
 

@@ -51,6 +51,9 @@ node -e '
 echo "plugin copy: $copy"
 
 stamp="$(date +%Y%m%d-%H%M%S)"
+# Two runs can start in the same second. mktemp gave each a copy of its own, so
+# the end of that name keeps their results apart, and says which copy they used.
+run="${copy##*.}"
 found=0
 status=0
 for file in "$copy"/evals/*/case.yaml; do
@@ -82,7 +85,7 @@ for file in "$copy"/evals/*/case.yaml; do
     --no-publish \
     --keep-temp \
     --max-cost-usd 2 \
-    --output-dir "$root/evals/results/$stamp-$name${skill:+-altered-skill}" \
+    --output-dir "$root/evals/results/$stamp-$name${skill:+-altered-skill}-$run" \
     ${site[@]+"${site[@]}"} \
     --allow-tools "${tools[@]}" \
     ${extra[@]+"${extra[@]}"} || status=1
