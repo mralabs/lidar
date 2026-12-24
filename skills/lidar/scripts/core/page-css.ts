@@ -135,7 +135,9 @@ h1{font-size:clamp(40px,8.6vw,132px);line-height:1;letter-spacing:-.03em}h1 span
 .g{display:block;grid-row:1;font:700 13px/1.2 var(--text);text-align:center;hyphens:auto;overflow-wrap:anywhere}
 .two .hd .g2{display:grid;align-self:stretch;align-items:end;justify-items:center;border-inline-start:2px solid var(--soft)}.lg .ln{display:none}}
 /* many competitors: the name on a line of its own on a phone, and what still does not fit scrolls in here */
-.wide{overflow-x:auto}.wide .area{min-width:calc(var(--k)*var(--cw) + 220px)}
+.wide{--cw:72px;overflow-x:auto}.wide .area{min-width:calc(var(--k)*var(--cw) + 200px)}
+/* the names lie side by side here: wider columns where there is room, and a name that fills its column breaks before it meets the next */
+@media screen and (min-width:601px){.wide .hd,.wide .row summary{grid-template-columns:minmax(200px,1fr) repeat(var(--k),minmax(var(--cw),84px))}.wide .hd span{padding-inline:4px}}
 
 /* advice */
 .who{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0;font-size:16px}.who li{display:flex;align-items:center;gap:8px}.who .t{width:20px;height:20px;font-size:13px}
