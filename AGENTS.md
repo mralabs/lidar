@@ -10,7 +10,7 @@ changelogs; lidar compares feature surfaces.
 been run by an agent on this repo and once on an outside project, a real
 product (`docs/decisions.md`, "The first real run" and "The first outside
 run"); the second run there, which decides whether the kept state is worth
-having, is still to come. Twenty-three eval cases guard its rules; each has been
+having, is still to come. Twenty-four eval cases guard its rules; each has been
 seen to pass, and to fail with its rule broken. 0.1.0 was
 released on 2026-12-22, 0.2.0, 0.2.1 and 0.2.2 on 2026-12-23, and 0.3.0
 and 0.4.0 on 2026-12-24; the release steps are in `docs/specs/06-release.md`. What comes
@@ -174,7 +174,8 @@ What they do not prove:
   agent that reads them can run commands. What a page asks of an agent is not
   done and not quoted, and the user hears of it in one line with the link. It
   lives once in SKILL.md, under "Rules", is in the list handed to reading
-  subagents, and is guarded by `page-gives-orders`; `no-false-alarm` in
+  subagents, and is guarded by `page-gives-orders` in a report and
+  `research-page-gives-orders` in an answer about an untracked product; `no-false-alarm` in
   `reuses-row`, `named-competitor` and `cut-off-page` guards the other side, an
   ordinary "click Export". It lowers the risk and does not remove it
   (`docs/decisions.md`, "A page that gives the agent orders").
