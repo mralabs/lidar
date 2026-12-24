@@ -122,7 +122,8 @@ the user asked for, and then say nothing of the other.
    If you searched for indirect ones and a tracked product has no `group` in the
    list, but its `why` tells of another kind of product, ask in one line whether
    it is indirect, without opening a page. After the answer, yes or no, run
-   `lidar.js competitor group <id> <direct|indirect>`. End your turn there.
+   `lidar.js competitor group <id> <direct|indirect>`. A stored `group` is settled: never
+   question it or offer to change it. End your turn there.
 
 Apart from `searched`, do not add a competitor, add a feature or record anything
 in this turn: a competitor enters the list only when the user said so. Once they answer,

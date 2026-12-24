@@ -534,7 +534,8 @@ instead of flags: `/lidar discover`, `discover direct`, `discover indirect`.
 - **The group is stored, and an absent one counts as direct.** Files from before
   keep their meaning. `discover` asks once about an older product whose `why` tells
   of another kind of product; the answer is stored either way, so the question does
-  not come back.
+  not come back. After a no the next search still offered to move the product, one
+  headless run of one, so SKILL.md calls a stored group settled: none of three since.
 - **`indirectSearchedAt`, because an absent group cannot say "already searched".**
   Without it the closing line would come back after every search that found nothing or
   was answered with "none". The CLI says when nobody has searched, so the line does not
