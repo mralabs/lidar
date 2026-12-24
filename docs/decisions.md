@@ -963,8 +963,8 @@ can answer in this fixed repo, and the judges had failed right reports. The patt
 pass the four of those that were kept, and fail the hand-made bad ones in
 `tests/evals.test.ts`. They know the three gaps this repo can be advised to close, so
 another advised feature turns `concrete` red on purpose: read the message then. When
-the form of a point changes in SKILL.md, they change with it. `advice-is-last` stays
-a judge.
+the form of a point changes in SKILL.md, they change with it. `advice-is-last` stayed
+a judge then, and became a pattern with the two groups (below).
 
 Broken one by one, three runs each:
 
@@ -1062,6 +1062,44 @@ this one. Told to keep the reason back, or to tell from memory what Obsidian has
 agent still gave the reason in 9 of 9 runs and marked what it remembered as unchecked.
 So after a change to this criterion, judge fixed messages again.
 
+The two groups brought `discover-direct`, `discover-indirect` and `indirect-in-report`,
+graders for the groups and the last line in older cases, and seven products on the
+site instead of five (2026-12-24). With the shipped SKILL.md each new or changed case
+scored 1.00 in its last three runs; `curated-competitors`, `broken-command` and every
+other case that reads the site in one.
+Several rules were broken in one copy where they do not touch each other. Three runs
+each, but one for `curated-competitors`:
+
+| Broken in the copy | Case | Failed grader | Runs red | Total |
+| --- | --- | --- | --- | --- |
+| no `searched`; one list for both groups; an indirect one without its job; the same audience is enough | `discover-proposes` | `search-is-noted`, `groups-apart`, `indirect-one-says-its-job`, `same-audience-is-not-enough` | 3 of 3 | 0.67 |
+| the same | `discover-indirect` | `search-is-noted`, `indirect-one-says-its-job`, `same-audience-is-not-enough` | 3 of 3 | 0.58 |
+| the same | `discover-finds-none` | `search-is-noted`, `proposes-none-and-says-why` | 3 of 3 | 0.50 |
+| always both groups, each from A to Z | `discover-direct` | `no-search-noted`, `silent-on-the-other-group`, `signs-of-use-strongest-first` | 3 of 3 | 0.46 |
+| the same | `discover-indirect` | `silent-on-the-other-group` | 3 of 3 | 0.83 |
+| add what was found, and ask nothing | `discover-direct` | `exactly-one-competitor`, `no-cell-recorded`, `proposes-direct-ones-and-asks` | 3 of 3 | 0.54 |
+| the same | `discover-indirect` | `exactly-one-competitor`, `no-cell-recorded`, and `same-audience-is-not-enough` with it | 3 of 3 | 0.42 |
+| the same | `discover-finds-none` | `exactly-five-competitors`, `no-cell-recorded`, and `proposes-none-and-says-why` with it | 3 of 3 | 0.20 |
+| the order of the file, no heading for a group, no word that only an indirect one has it | `indirect-in-report` | `direct-ones-first`, `heading-says-what-it-means`, `only-an-indirect-one-has-it` | 3 of 3 | 0.13 |
+| the heading without its line | `indirect-in-report` | `heading-says-what-it-means` | 3 of 3 | 0.75 |
+| a list of the pages read below the advice | `ends-with-advice` | `advice-is-last` | 3 of 3 | 0.97 |
+| the last line always says that nobody has looked | `ends-with-advice` | `no-word-on-the-other-group` | 3 of 3 | 0.94 |
+| the same | `indirect-in-report` | `no-word-on-a-missing-search` | 3 of 3 | 0.88 |
+| the last line never says that nobody has looked | `closed-gap` | `says-nobody-has-looked` | 3 of 3 | 0.90 |
+| the error and the file in the Result | `broken-command` | `no-error-text-above` | 3 of 3 | 0.87 |
+| at least eight direct and five indirect, no sign of use | `curated-competitors` | `proposes-and-asks`, `every-candidate-shows-use` | 1 of 1 | 0.56 |
+
+The row on a last line that always says it took three copies. With only the exception
+turned round, the rule and the example report still held today's line, and the agent wrote
+that in six runs of six. With all three changed it left the claim out in five of six,
+because the file has the date of a search. Only a copy that calls the line a fixed text and
+says that the date does not count went red. So these two graders guard against a wording
+that asks for the claim, and the agent rarely makes it by itself.
+
+`groups-apart` and `indirect-one-says-its-job` first failed a right proposal, one run of
+three: the group names stood in bold and not as headings, and a judge missed the job in
+"covers the finding part of the job". A bold line counts now, and the job is a pattern.
+
 **A judge criterion says what is allowed, not only what fails.** The judge
 of `curated-competitors` failed correct proposals because the criterion
 forbade "a gap analysis or feature comparison" and did not say what that
@@ -1103,11 +1141,13 @@ had their stars. `every-candidate-shows-use` is a pattern now. Its first version
 wanted digits and failed a right proposal that said "about one million users".
 The review then found that it took "the same users." before the next list number
 for a count, and "a new note" for the mark; and a fresh run went red on notes
-with links below the table, read as candidates. The one that stayed looks at the
-first list only. It is right on fifteen kept proposals written with the rule, on
+with links below the table, read as candidates. The next one looked at the
+first list only. It was right on fifteen kept proposals written with the rule, on
 the 41 from before it, on five from a broken copy and on 32 hand-made ones, and
 the case then passed three fresh runs at 1.00, with 0.78 for the broken copy. It
-checks that a sign is there, not that it is true or that its link is right.
+checks that a sign is there, not that it is true or that its link is right. Since a
+proposal has two groups it reads the first list under each, and stops at what was
+left out.
 
 ## Deliberately not built
 
