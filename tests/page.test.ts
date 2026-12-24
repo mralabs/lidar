@@ -412,11 +412,16 @@ describe('page: the mark where the page changes its size or its ground', () => {
     assert.doesNotMatch(advice, /class="t them out"|Fernleaf/)
   })
 
-  it('draws the "not compared" dash at 3:1 or more on every ground, light and dark', () => {
+  it('draws the "not compared" dash at 3:1 or more on every ground, light, dark and on paper', () => {
     const colour = PAGE_CSS.match(/\.t\.out\{[^}]*background:var\((--\w+)\)/)![1]!
-    assert.doesNotMatch(PAGE_CSS.replace(/\.t\.out\{[^}]*\}/, ''), /\.out\{[^}]*(?:background|opacity)/)
-    const themes = [...PAGE_CSS.matchAll(/:root\{([^}]*)/g)].map(m => new Map([...m[1]!.matchAll(/(--\w+):#([0-9a-f]+)/g)].map(v => [v[1]!, v[2]!])))
-    assert.equal(themes.length, 2)
+    // paper sets the colour again, and it has to be the same one
+    const again = new RegExp(`\\.out\\{background-color:var\\(${colour}\\)!important\\}`)
+    assert.match(PAGE_CSS, again)
+    assert.doesNotMatch(PAGE_CSS.replace(/\.t\.out\{[^}]*\}/, '').replace(again, ''), /\.out\{[^}]*(?:background|opacity)/)
+    const [light, dark, paper, ...more] = [...PAGE_CSS.matchAll(/:root\{([^}]*)/g)].map(m => new Map([...m[1]!.matchAll(/(--\w+):#([0-9a-f]+)/g)].map(v => [v[1]!, v[2]!])))
+    assert.deepEqual(more, [])
+    // paper is the light page with its own values on top
+    const themes = [light!, dark!, new Map([...light!, ...paper!])]
     const luminance = (hex: string) => {
       const full = hex.length === 3 ? [...hex].map(c => c + c).join('') : hex
       const [r, g, b] = [0, 2, 4].map(at => parseInt(full.slice(at, at + 2), 16) / 255).map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))

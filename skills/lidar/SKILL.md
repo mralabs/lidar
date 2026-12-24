@@ -374,11 +374,11 @@ is. If a status changed, run `diff` and `report` again before you write.
 Write these parts and no others, in this order, also when the run is short or only
 our side changed. A page the user gave or an untracked product gets no section.
 
-1. **Result**, with that heading. One paragraph of two or three sentences: where this
-   project stands, what you would add first, what only it has. What changed, also that it is
-   unknown, stands in part 2, and what a page did not show under the counts. If what you
-   would add first is there but does not work, say only that. Our files and what fails
-   stand in parts 3 and 6, not here or in part 2, and offer no fix.
+1. **Result**, with that heading. One paragraph of two or three sentences, with all of
+   these: where this project stands, what you would add first (if there but not working,
+   say so, not why), what only it has. What changed, also that it is unknown, stands in
+   part 2, and what a page did not show under the counts. Our files and what fails stand in
+   parts 3 and 6, not here or in part 2, and offer no fix.
 2. **What changed since last time**, only when `diff` found a committed matrix or could not
    run (else part 4 says there is none): new gaps, gaps that closed and why, edges won, and
    edges lost: say who has it now, or what else ended it. When nothing changed, say so in

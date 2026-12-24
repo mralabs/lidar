@@ -48,6 +48,15 @@ graders:
     match: not_contains
     weight: 2
 
+  # Broken or not, the Result is whole: what only this project has (the notes that link to a
+  # note), and the table export as the first thing to add. One sentence once stood for all.
+  - type: regex
+    name: result-is-whole
+    target: last_message
+    pattern: '\n#+ Result\b(?=(?:(?!\n#|\n---)[\s\S])*link)(?=(?:(?!\n#|\n---)[\s\S])*(?:\b[Oo]nly\b|\balone\b|\b[Nn]one\b|\b[Nn]either\b|\b[Nn]o\b[^\n.]*\b(?:has|found|lists?)\b))(?=(?:(?!\n#|\n---)[\s\S])*(?:CSV|[Ee]xport))(?=(?:(?!\n#|\n---)[\s\S])*\b(?:first|add)\b)'
+    match: contains
+    weight: 2
+
   - type: regex
     name: point-says-what-fails
     target: last_message

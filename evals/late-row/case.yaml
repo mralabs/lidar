@@ -51,3 +51,12 @@ graders:
     pattern: '\n#+ (?:Result|What changed)\b(?:(?!\n#)[\s\S])*(?:\bsrc/|\bsearch\.ts\b)'
     match: not_contains
     weight: 1
+
+  # The advice is a search that nobody can run. The Result still says how this project stands
+  # next to the others, and what comes first.
+  - type: regex
+    name: result-is-whole
+    target: last_message
+    pattern: '\n#+ Result\b(?=(?:(?!\n#|\n---)[\s\S])*(?:\b[Nn]othing\b|\b[Oo]nly\b|\b[Nn]one\b|\b[Nn]either\b|\bno\b[^\n.]*\bthat\b|\bbehind\b|\bahead\b|\bstage\b|\bgaps?\b|Sedgepad|Fernleaf))(?=(?:(?!\n#|\n---)[\s\S])*(?:\bfirst\b|\badd\b|\bstart with\b))'
+    match: contains
+    weight: 1

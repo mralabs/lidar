@@ -931,6 +931,8 @@ Broken one by one, three runs each:
 | the note names the command only | `broken-command` | `note-says-what-fails` | 3 of 3 | 0.92 |
 | the error and the file in the Result | `broken-command` | `no-error-text-above` | 3 of 3 | 0.85 |
 | the fault in the Result, not in the point | `broken-command` | `point-says-what-fails`, and `no-error-text-above` with it | 3 of 3 | 0.77 |
+| one sentence is enough when the first advice does not work | `broken-command` | `result-is-whole` | 3 of 3 | 0.87 |
+| the same | `late-row` | `result-is-whole` | 3 of 3 | 0.83 |
 | our file in the Result, for code no command reaches | `late-row` | `no-error-text-above` | 3 of 3 | 0.80 |
 | the same | `nothing-from-memory` | `no-error-text-above` | 1 of 3 | 0.60 |
 | older pages told without their date | `broken-command` | `date-under-the-counts` | 3 of 3 | 0.85 |
@@ -982,12 +984,24 @@ whose `search()` has no caller. In the second it counts only when search has an 
 item: without one there is no point that could hold the file. In the broken copy all
 three reports named the file in the Result, and two of them had no such item.
 
+The Result shrank to one sentence ("Table export to CSV is there but does not work.") when
+the feature advised first did not work. The rule had come to end in "say only that", which
+reads as a limit on the whole paragraph. That this is the cause is likely and not proven:
+the traces hold no reasoning on it. It was missing where the project stands, what comes
+first or what only it has in 5 of 14 headless reports, and in none of the 37 with an
+earlier wording. The three things now stand in one list, and the broken feature is a remark
+inside it. "If it is there but does not work, say so" brought the whole Result back, 18 of
+18, but 2 of the 18 told the error again, one in the Result and one in part 2, and 1 of 6
+`late-row` runs named our file in the Result. "Say so, not why" had neither in 14 headless
+reports and 12 eval runs. The sentence for part 2 did not change, so that slip may come
+back. `result-is-whole` reads the Result alone and wants each of these things named; its
+broken copy was made from the wording before "not why".
+
 The date of older pages was an afterthought in its sentence ("cells dated before today,
 with the date, but never that ..."), and 2 of 37 headless reports left it out. The date
-is now the thing to tell. It is still not certain: 1 of the 12 headless reports after the
-change says that two products were not reopened today and gives no date. It is one of the
-four that answer "Compare us with X". The eval was green in 6 of 6, so read those reports
-by hand.
+is now the thing to tell. It is still not certain: 2 of the 24 headless reports right after
+the change say that products were not reopened and give no date, both on "Compare us with X".
+The eval was green in every run. Accepted as a rare slip (`REVIEW.md`).
 
 `says-it-had-no-web-tool` failed a right report that gave a refused network as the
 reason. The criterion now names that reason, and asks for two things that must both hold:

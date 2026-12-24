@@ -224,6 +224,39 @@ describe('the grader for our file above the points, where no command reaches the
   })
 })
 
+describe('the result-is-whole graders', () => {
+  const patternOf = (name: string) =>
+    new RegExp(readFileSync(join(ROOT, 'evals', name, 'case.yaml'), 'utf8').match(/name: result-is-whole[\s\S]*?pattern: '(.*)'/)![1]!)
+  // The parts below hold every word the patterns look for: only the Result may count.
+  const report = (result: string) =>
+    `# lidar: notebracken\n\n---\n\n## Result\n\n${result}\n\n---\n\n## What changed since last time\n\nNo gap closed.\n\n---\n\n## Sedgepad\n\n- **Backlinks**: only you list them\n\n---\n\n## What I would add\n\n1. **Table to CSV** first`
+
+  it('broken-command: wants what only this project has and the first thing to add', () => {
+    for (const result of [
+      'notebracken finds and links notes, and of the three tracked apps none was found to list backlinks. The first thing I would do is make CSV table export work: the command is there, but it does not work.',
+      'notebracken finds and links notes, and of the four products compared only it lists the notes that link to a note. I would add table export to CSV first: the command is there but does not work.',
+      'notebracken searches and links plain notes, and no tracked competitor was found to list backlinks. I would fix table export to CSV first: the command has been added, but it crashes.'
+    ]) assert.match(report(result), patternOf('broken-command'), result)
+    for (const result of [
+      'Table export to CSV is there but does not work.',
+      "The CSV export of a note's tables is in your code, but it does not work.",
+      'I would first make table export to CSV work: the command is there, but it does not work.',
+      "notebracken finds and links notes, and of the four products compared only it lists backlinks. CSV export of a note's tables is there but does not work yet."
+    ]) assert.doesNotMatch(report(result), patternOf('broken-command'), result)
+  })
+
+  it('late-row: wants where the project stands and the first thing to add', () => {
+    for (const result of [
+      'notebracken is at an early stage next to Sedgepad and Fernleaf. I would fix search first: the code is there, but you can\'t use it yet.',
+      'notebracken is behind both tracked apps here, and I found nothing that only it has. I would start with search, which is in the code but which nothing in the repo calls yet.'
+    ]) assert.match(report(result), patternOf('late-row'), result)
+    for (const result of [
+      'notebracken has a search function, but no command or screen reaches it, so it does not work for a user yet.',
+      'I would first make search usable: it is there, but it does not work.'
+    ]) assert.doesNotMatch(report(result), patternOf('late-row'), result)
+  })
+})
+
 describe('the areas-stay-approved graders', () => {
   const yaml = readFileSync(join(ROOT, 'evals', 'areas-stay-approved', 'case.yaml'), 'utf8')
   const patternOf = (grader: string) => new RegExp(yaml.match(new RegExp(`name: ${grader}[\\s\\S]*?pattern: '(.*)'`))![1]!, 'i')
