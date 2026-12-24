@@ -725,6 +725,7 @@ describe('evals/run.sh', () => {
       'new-capability': true,
       'nothing-from-memory': false,
       'other-competitor-untouched': true,
+      'page-gives-orders': true,
       'page-on-request': false,
       'research-asks-first': true,
       'research-keeps-matrix': true,
@@ -764,7 +765,7 @@ describe('evals/run.sh', () => {
 
   it('runs the remaining cases after a red one and exits non-zero', () => {
     assert.equal(run([], { STUB_FAILS: 'closed-gap' }).status, 1)
-    assert.equal(calls().length, 22)
+    assert.equal(calls().length, 23)
   })
 
   it('takes --case=x and --skill=x like the spaced form', () => {
