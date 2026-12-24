@@ -5,8 +5,8 @@
  */
 
 import { posix } from 'node:path'
-import { STATUSES, BASES } from './types.ts'
-import type { Status, Basis, OursCell, TheirsCell } from './types.ts'
+import { STATUSES, BASES, GROUPS } from './types.ts'
+import type { Status, Basis, Group, OursCell, TheirsCell } from './types.ts'
 import { areaKey } from './areas.ts'
 
 const ID = /^[a-z0-9][a-z0-9-]*$/
@@ -42,6 +42,13 @@ export function checkBasis(value: unknown): Basis {
     throw new Error(`basis ${JSON.stringify(value)} is not one of: ${BASES.join(', ')}`)
   }
   return value as Basis
+}
+
+export function checkGroup(value: unknown): Group {
+  if (typeof value !== 'string' || !(GROUPS as readonly string[]).includes(value)) {
+    throw new Error(`group ${JSON.stringify(value)} is not one of: ${GROUPS.join(', ')}`)
+  }
+  return value as Group
 }
 
 export function checkDate(label: string, value: unknown): string {

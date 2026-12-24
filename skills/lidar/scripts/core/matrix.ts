@@ -10,6 +10,7 @@ import {
   checkAreas,
   checkId,
   checkCompetitorId,
+  checkGroup,
   checkOneLine,
   checkUrl,
   checkOurs,
@@ -32,6 +33,7 @@ export interface CompetitorInput {
   name?: string
   url?: string
   why?: string
+  group?: string
 }
 
 export function addCompetitor(file: CompetitorsFile, input: CompetitorInput, today: string): Competitor {
@@ -46,6 +48,7 @@ export function addCompetitor(file: CompetitorsFile, input: CompetitorInput, tod
     why: required('--why', input.why),
     addedAt: today
   }
+  if (input.group !== undefined) competitor.group = checkGroup(input.group)
   file.competitors.push(competitor)
   return competitor
 }
@@ -74,6 +77,12 @@ function findCompetitor(file: CompetitorsFile, id: string): Competitor {
   if (!competitor) {
     throw new Error(`competitor "${id}" is not tracked: the user approves competitors, then "competitor add" records them`)
   }
+  return competitor
+}
+
+export function setCompetitorGroup(file: CompetitorsFile, id: string, group: string): Competitor {
+  const competitor = findCompetitor(file, id)
+  competitor.group = checkGroup(group)
   return competitor
 }
 

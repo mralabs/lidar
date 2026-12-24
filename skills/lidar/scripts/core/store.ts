@@ -8,7 +8,7 @@
 
 import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs'
 import type { Competitor, CompetitorsFile, Feature, FeaturesFile, TheirsCell } from './types.ts'
-import { checkAreas, checkId, checkCompetitorId, checkDate, checkOneLine, checkOurs, checkTheirs, checkUrl } from './validate.ts'
+import { checkAreas, checkId, checkCompetitorId, checkDate, checkGroup, checkOneLine, checkOurs, checkTheirs, checkUrl } from './validate.ts'
 
 /** tmp + rename, so an interrupted process never leaves half a JSON file */
 function writeFileAtomic(path: string, data: string): void {
@@ -37,12 +37,12 @@ function text(label: string, value: unknown): string {
 
 /**
  * A file written by a later lidar may hold fields this one would drop on
- * the next save. Refuse it instead of quietly rewriting it as version 1.
+ * the next save. Refuse it instead of quietly rewriting it in an older format.
  */
-function checkVersion(parsed: Record<string, unknown>, label: string): void {
-  if (parsed.version !== undefined && parsed.version !== 1) {
+function checkVersion(parsed: Record<string, unknown>, label: string, readable: number[]): void {
+  if (parsed.version !== undefined && !readable.includes(parsed.version as number)) {
     throw new Error(
-      `${label} is format version ${JSON.stringify(parsed.version)}, and this lidar reads version 1. Update the lidar skill.`
+      `${label} is format version ${JSON.stringify(parsed.version)}, and this lidar reads version ${readable.join(' and ')}. Update the lidar skill.`
     )
   }
 }
@@ -60,7 +60,7 @@ export function parseCompetitors(raw: string, label: string): CompetitorsFile {
   if (typeof parsed !== 'object' || parsed === null || !Array.isArray(parsed.competitors)) {
     throw new Error(`${label} is not a competitors file: expected { competitors: [...] }`)
   }
-  checkVersion(parsed, label)
+  checkVersion(parsed, label, [1, 2])
   const seen = new Set<string>()
   const competitors = parsed.competitors.map((entry: unknown, i: number): Competitor => {
     const where = `${label} competitors[${i}]`
@@ -78,12 +78,21 @@ export function parseCompetitors(raw: string, label: string): CompetitorsFile {
         addedAt: checkDate('addedAt', e.addedAt)
       }
       if (e.areas !== undefined) competitor.areas = checkAreas(e.areas)
+      if (e.group !== undefined) competitor.group = checkGroup(e.group)
       return competitor
     } catch (err) {
       throw new Error(`${where}: ${err instanceof Error ? err.message : String(err)}`)
     }
   })
-  return { version: 1, competitors }
+  const file: CompetitorsFile = { version: 1, competitors }
+  if (parsed.indirectSearchedAt !== undefined) {
+    try {
+      file.indirectSearchedAt = checkDate('indirectSearchedAt', parsed.indirectSearchedAt)
+    } catch (err) {
+      throw new Error(`${label}: ${err instanceof Error ? err.message : String(err)}`)
+    }
+  }
+  return file
 }
 
 export function loadCompetitors(path: string): CompetitorsFile {
@@ -91,8 +100,15 @@ export function loadCompetitors(path: string): CompetitorsFile {
   return parseCompetitors(readFileSync(path, 'utf8'), path)
 }
 
-export function saveCompetitors(path: string, data: CompetitorsFile): void {
-  writeFileAtomic(path, JSON.stringify(data, null, 2) + '\n')
+/**
+ * Version 2 only while a competitor is indirect. A lidar that reads version 1
+ * alone drops `group` when it saves, which would make that one a direct
+ * competitor without a word, so it has to refuse the file. Losing the other
+ * new fields tells nothing wrong, and forces nobody to update.
+ */
+export function saveCompetitors(path: string, { indirectSearchedAt, competitors }: CompetitorsFile): void {
+  const version = competitors.some(c => c.group === 'indirect') ? 2 : 1
+  writeFileAtomic(path, JSON.stringify({ version, indirectSearchedAt, competitors }, null, 2) + '\n')
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -108,7 +124,7 @@ export function parseFeatures(raw: string, label: string): FeaturesFile {
   if (typeof parsed !== 'object' || parsed === null || !Array.isArray(parsed.features)) {
     throw new Error(`${label} is not a features file: expected { features: [...] }`)
   }
-  checkVersion(parsed, label)
+  checkVersion(parsed, label, [1])
   const seen = new Set<string>()
   const features = parsed.features.map((entry: unknown, i: number): Feature => {
     let where = `${label} features[${i}]`

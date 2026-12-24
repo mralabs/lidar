@@ -3,10 +3,11 @@
  * outside core/, spawns a process or touches the network.
  */
 
-export { STATUSES, BASES } from './types.ts'
+export { STATUSES, BASES, GROUPS } from './types.ts'
 export type {
   Status,
   Basis,
+  Group,
   Competitor,
   CompetitorsFile,
   OursCell,
@@ -31,6 +32,7 @@ export {
   addCompetitor,
   removeCompetitor,
   setCompetitorAreas,
+  setCompetitorGroup,
   addFeature,
   removeFeature,
   setFeatureArea,

@@ -15,6 +15,7 @@ import { parseArgs } from 'node:util'
 import {
   STATUSES,
   BASES,
+  GROUPS,
   emptyCompetitors,
   emptyFeatures,
   loadCompetitors,
@@ -26,6 +27,7 @@ import {
   addCompetitor,
   removeCompetitor,
   setCompetitorAreas,
+  setCompetitorGroup,
   addFeature,
   removeFeature,
   setFeatureArea,
@@ -155,12 +157,16 @@ function cmdCompetitor(args: string[]): void {
       name: { type: 'string' },
       url: { type: 'string' },
       why: { type: 'string' },
+      group: { type: 'string' },
       all: { type: 'boolean' },
       json: { type: 'boolean' }
     }
   })
   const [action, id, ...rest] = positionals
   if (values.all && action !== 'areas') throw new Error('--all is only for "competitor areas <id> --all"')
+  if (values.group !== undefined && action !== 'add') {
+    throw new Error('--group is only for "competitor add": "competitor group <id> <group>" changes it')
+  }
   requireInit()
   const competitors = loadCompetitors(COMPETITORS_PATH)
 
@@ -174,16 +180,17 @@ function cmdCompetitor(args: string[]): void {
     for (const c of competitors.competitors) {
       console.log(`${c.id}  ${c.name}  ${c.url}`)
       console.log(`    ${indentRest(c.why)}`)
+      if (c.group) console.log(`    group: ${c.group}`)
       if (c.areas) console.log(`    ${comparedOnlyIn(c.areas)}`)
     }
     return
   }
 
   if (action === 'add') {
-    if (!id) throw new Error(`Usage: ${RUNTIME} ${ENTRY} competitor add <id> --name <name> --url <url> --why <reason>`)
-    const added = addCompetitor(competitors, { id, name: values.name, url: values.url, why: values.why }, today())
+    if (!id) throw new Error(`Usage: ${RUNTIME} ${ENTRY} competitor add <id> --name <name> --url <url> --why <reason> [--group <${GROUPS.join('|')}>]`)
+    const added = addCompetitor(competitors, { id, name: values.name, url: values.url, why: values.why, group: values.group }, today())
     saveCompetitors(COMPETITORS_PATH, competitors)
-    log(GREEN, `Tracking ${added.name} (${added.id})`)
+    log(GREEN, `Tracking ${added.name} (${added.id})${added.group ? `, ${added.group}` : ''}`)
     return
   }
 
@@ -198,6 +205,20 @@ function cmdCompetitor(args: string[]): void {
     log(GREEN, `Stopped tracking ${id}`)
     if (dropped > 0) console.log(`  ${dropped} matrix cell${dropped === 1 ? '' : 's'} removed with it (git has the old state)`)
     return
+  }
+
+  if (action === 'group') {
+    if (!id || rest.length !== 1) throw new Error(`Usage: ${RUNTIME} ${ENTRY} competitor group <id> <${GROUPS.join('|')}>`)
+    const changed = setCompetitorGroup(competitors, id, rest[0])
+    saveCompetitors(COMPETITORS_PATH, competitors)
+    return log(GREEN, `${id}: group = ${changed.group}`)
+  }
+
+  if (action === 'searched') {
+    if (id !== 'indirect' || rest.length > 0) throw new Error(`Usage: ${RUNTIME} ${ENTRY} competitor searched indirect`)
+    competitors.indirectSearchedAt = today()
+    saveCompetitors(COMPETITORS_PATH, competitors)
+    return log(GREEN, `Noted: indirect competitors were looked for on ${competitors.indirectSearchedAt}`)
   }
 
   if (action === 'areas') {
@@ -220,7 +241,7 @@ function cmdCompetitor(args: string[]): void {
     return
   }
 
-  throw new Error(`unknown competitor action "${action}": use add, remove, areas or list`)
+  throw new Error(`unknown competitor action "${action}": use add, remove, group, searched, areas or list`)
 }
 
 /**
@@ -483,6 +504,7 @@ function reportOn(competitorId: string, features: FeaturesFile, competitors: Com
   const total = features.features.length
   console.log(`${c.id}  ${c.name}  ${c.url}`)
   console.log(`    ${indentRest(c.why)}`)
+  if (c.group) console.log(`    group: ${c.group}`)
   if (c.areas) console.log(`    ${comparedOnlyIn(c.areas)}`)
   console.log(`Compared on ${total - outside} of ${plural(total, 'row')}${outside > 0 ? `: ${outside} outside its areas` : ''}`)
   for (const [title, rows] of [
@@ -511,7 +533,7 @@ function cmdReport(args: string[]): void {
   const features = loadFeatures(FEATURES_PATH)
   if (values.competitor !== undefined) return reportOn(values.competitor, features, competitors, values.json === true)
   const summary = summarize(features, competitors)
-  if (values.json) return printJson(summary)
+  if (values.json) return printJson({ ...summary, indirectSearchedAt: competitors.indirectSearchedAt ?? null })
 
   console.log(`${plural(summary.rows.length, 'feature')}, ${plural(summary.competitors, 'competitor')}`)
   if (summary.partly.length > 0) {
@@ -565,6 +587,10 @@ function cmdReport(args: string[]): void {
   if (summary.unchecked.length > 0) {
     console.log('')
     log(YELLOW, `Not checked yet (${summary.unchecked.length}): run "plan" to see what is waiting`)
+  }
+  if (competitors.indirectSearchedAt === undefined) {
+    console.log('')
+    log(YELLOW, 'Nobody has looked for indirect competitors here (another kind of product for the same job): /lidar discover does')
   }
 }
 
@@ -709,7 +735,9 @@ Run from the root of the repo being analysed. State lives in .lidar/.
 
   init                                   create .lidar/ (never overwrites)
   competitor list [--json]
-  competitor add <id> --name <name> --url <url> --why <reason>
+  competitor add <id> --name <name> --url <url> --why <reason> [--group <${GROUPS.join('|')}>]
+  competitor group <id> <${GROUPS.join('|')}>  the same kind of product, or another kind for the same job
+  competitor searched indirect           note that indirect ones were looked for today, found or not
   competitor remove <id>                 also drops its matrix column
   competitor areas <id> <area>...        compare it only on rows in these areas (replaces the old list)
   competitor areas <id> --all            compare it on every row again

@@ -17,6 +17,13 @@ export type Status = (typeof STATUSES)[number]
 export const BASES = ['seen', 'claimed', 'reported'] as const
 export type Basis = (typeof BASES)[number]
 
+/**
+ * direct   — the same kind of product for the same users
+ * indirect — another kind of product that people use for the same job
+ */
+export const GROUPS = ['direct', 'indirect'] as const
+export type Group = (typeof GROUPS)[number]
+
 export interface Competitor {
   id: string
   name: string
@@ -25,11 +32,16 @@ export interface Competitor {
   why: string
   /** The only areas it is compared in. Absent = every row (core/areas.ts) */
   areas?: string[]
+  /** Absent = nobody has said, and it counts as direct */
+  group?: Group
   addedAt: string
 }
 
 export interface CompetitorsFile {
+  /** In memory only: what the file on disk says is decided in core/store.ts */
   version: 1
+  /** The day of the last search for indirect competitors. Absent = nobody has looked */
+  indirectSearchedAt?: string
   competitors: Competitor[]
 }
 

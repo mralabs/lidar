@@ -426,10 +426,27 @@ describe('files on disk are held to the same rules', () => {
     assert.deepEqual(parseCompetitors(list([' export ']), 'competitors.json').competitors[0].areas, ['export'])
   })
 
-  it('refuses a file from a later format instead of rewriting it as version 1', () => {
-    assert.throws(() => parseFeatures('{"version": 2, "features": []}', 'features.json'), /format version 2/)
-    assert.throws(() => parseCompetitors('{"version": 2, "competitors": []}', 'competitors.json'), /format version 2/)
+  it('refuses a file from a later format instead of rewriting it in an older one', () => {
+    assert.throws(() => parseFeatures('{"version": 2, "features": []}', 'features.json'), /format version 2, and this lidar reads version 1\./)
+    assert.throws(() => parseCompetitors('{"version": 3, "competitors": []}', 'competitors.json'), /format version 3, and this lidar reads version 1 and 2\./)
     assert.deepEqual(parseFeatures('{"features": []}', 'features.json'), { version: 1, features: [] })
+  })
+
+  it('reads the group and the search date in both versions, and refuses what is neither', () => {
+    const file = (version: number, group: unknown, indirectSearchedAt: unknown) =>
+      JSON.stringify({ version, indirectSearchedAt, competitors: [{ id: 'acme', name: 'Acme', url: 'https://acme.example', why: 'x', addedAt: TODAY, group }] })
+    for (const version of [1, 2]) {
+      const read = parseCompetitors(file(version, 'indirect', TODAY), 'competitors.json')
+      assert.deepEqual([read.version, read.indirectSearchedAt, read.competitors[0].group], [1, TODAY, 'indirect'])
+      const bare = parseCompetitors(file(version, undefined, undefined), 'competitors.json')
+      assert.ok(!('indirectSearchedAt' in bare) && !('group' in bare.competitors[0]))
+    }
+    for (const group of ['Indirect', '', null, 1]) {
+      assert.throws(() => parseCompetitors(file(2, group, TODAY), 'competitors.json'), /^Error: competitors\.json competitors\[0\]: group .* is not one of: direct, indirect/)
+    }
+    for (const date of ['today', '', null, true]) {
+      assert.throws(() => parseCompetitors(file(1, 'direct', date), 'competitors.json'), /^Error: competitors\.json: indirectSearchedAt .* is not a YYYY-MM-DD date/)
+    }
   })
 
   it('refuses duplicate ids', () => {
