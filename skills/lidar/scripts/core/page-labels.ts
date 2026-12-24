@@ -55,6 +55,12 @@ export const ENGLISH = {
   changedAt: 'Changed at {name}',
   changedYours: 'Changed on your side',
 
+  directGroup: 'Direct',
+  indirectGroup: 'Indirect',
+  afterLine: 'After this line: indirect competitors',
+  indirectTitle: 'Indirect competitors',
+  indirectMeans: 'Another kind of product that people use for the same job. The numbers on this page count them too.',
+
   onlyInAreas: 'Compared only in: {names}.',
   theyAhead: { one: '{n} feature where they are ahead', other: '{n} features where they are ahead' },
   youAhead: { one: '{n} feature where you are ahead', other: '{n} features where you are ahead' },
@@ -91,7 +97,8 @@ export const ENGLISH = {
   pages: 'Pages',
   next: 'Next',
   nextCommit: 'commit `.lidar/`, so that the next run can show what changed.',
-  nextDiscover: 'To look for competitors you do not track yet: `/lidar discover`'
+  nextDiscover: 'To look for competitors you do not track yet: `/lidar discover`',
+  nextDiscoverIndirect: 'To look for competitors you do not track yet, also other kinds of products for the same job, which nobody has looked for here: `/lidar discover`'
 } satisfies Record<string, string | Forms>
 
 export type LabelKey = keyof typeof ENGLISH

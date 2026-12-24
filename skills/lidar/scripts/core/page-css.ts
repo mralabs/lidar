@@ -101,6 +101,9 @@ h1{font-size:clamp(40px,8.6vw,132px);line-height:1;letter-spacing:-.03em}h1 span
 .side.them.have,.side.them.part{background:var(--them-t)}.side.us.have,.side.us.part{background:var(--us-t)}
 .side.none{border-color:var(--line)}
 
+/* where the indirect competitors begin */
+.grp{background:var(--them-t);padding-block:clamp(28px,3vw,44px)}.grp p{margin-top:10px}.grp+.rival{margin-block-start:56px}
+
 /* every feature */
 .fl{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:0;border:0}
 .fl label{position:relative;cursor:pointer;display:flex;align-items:center;gap:9px;padding:7px 16px 8px;border-radius:var(--r);background:var(--sheet);border:2px solid var(--line)}
@@ -126,6 +129,11 @@ h1{font-size:clamp(40px,8.6vw,132px);line-height:1;letter-spacing:-.03em}h1 span
 .list:has([value=unk]:checked) .row:not(.unk),.list:has([value=unk]:checked) .area:not(:has(.unk)),
 .list:has([value=todo]:checked) .row:not(.todo),.list:has([value=todo]:checked) .area:not(:has(.todo)),
 .list:has([value=unc]:checked) .row:not(.unc),.list:has([value=unc]:checked) .area:not(:has(.unc)){display:none}
+/* two groups of competitors: a line between them, and their names above, where a word fits above one column */
+.c.g2{align-self:stretch;border-inline-start:2px solid var(--soft)}.g{display:none}.ln i{width:2px;height:24px;background:var(--soft)}
+@media print,(min-width:601px){.two .hd{grid-template-rows:auto auto;row-gap:4px}.two .hd h3{grid-row:1/3;grid-column:1}.two .hd span{grid-row:2}
+.g{display:block;grid-row:1;font:700 13px/1.2 var(--text);text-align:center;hyphens:auto;overflow-wrap:anywhere}
+.two .hd .g2{display:grid;align-self:stretch;align-items:end;justify-items:center;border-inline-start:2px solid var(--soft)}.lg .ln{display:none}}
 /* many competitors: the name on a line of its own on a phone, and what still does not fit scrolls in here */
 .wide{overflow-x:auto}.wide .area{min-width:calc(var(--k)*var(--cw) + 220px)}
 
@@ -157,7 +165,7 @@ main+footer{padding-block:32px 48px}footer p+p{margin-top:4px}
 @media screen and (max-width:600px){body{font-size:17px}.lead p{font-size:18px}.ch{grid-template-columns:minmax(0,1fr)}
 .b1 .n{font-size:120px}.b1 h2{font-size:25px;gap:16px}.gs>div{grid-template-columns:minmax(0,1fr)}.gs ul{columns:1}.tabs{--cw:34px}.hd span{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;font-size:13px;line-height:1.1;text-align:start}
 .side{padding:12px 12px 14px}.tug .t{width:12px;height:22px}.tug b{font-size:36px}.tug{gap:10px 16px}
-.wide .area{min-width:calc(var(--k)*var(--cw))}.wide .hd,.wide .row summary{grid-template-columns:repeat(var(--k),minmax(var(--cw),1fr))}
+.wide{--cw:30px}.wide .area{min-width:calc(var(--k)*var(--cw))}.wide .hd,.wide .row summary{grid-template-columns:repeat(var(--k),minmax(var(--cw),1fr))}
 .wide .hd h3,.wide .fn{grid-column:1/-1}.wide .hd h3{padding-bottom:10px}.wide .fn{padding-bottom:0}.wide .row summary{padding-bottom:9px}}
 
 /* paper: no size from the window (vw), the colours that carry meaning even without "print backgrounds",
@@ -191,5 +199,7 @@ main+footer{padding-bottom:0}
 .wide{overflow:visible}.wide .area{min-width:0}
 .wide .hd,.wide .row summary{grid-template-columns:repeat(var(--k),minmax(0,1fr))}
 .wide .hd h3,.wide .fn{grid-column:1/-1}.wide .hd h3{padding-bottom:10px}.wide .fn{padding-bottom:0}.wide .row summary{padding-bottom:9px}
-.wide .hd span{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;line-height:1.1;text-align:start}}
+.wide .hd span{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;line-height:1.1;text-align:start}
+/* the names stand upright here as on a phone, so the legend explains the line instead of words above it */
+.wide .g{display:none}.wide.two .hd h3{grid-row:1;grid-column:1/-1}.wide.two .hd .g2{display:block;align-self:end;border:0}.lg:has(+.wide) .ln{display:flex}}
 `.trim()

@@ -114,7 +114,15 @@ function inColumns(areas: Area[]): Area[][] {
   return [areas.slice(0, best), areas.slice(best)].filter(column => column.length > 0)
 }
 
-function render(features: FeaturesFile, { competitors }: CompetitorsFile, text: Prose, today: string): string {
+const isIndirect = (competitor: Competitor) => competitor.group === 'indirect'
+
+function render(features: FeaturesFile, tracked: CompetitorsFile, text: Prose, today: string): string {
+  // Direct ones first, wherever products stand next to each other.
+  const direct = tracked.competitors.filter(c => !isIndirect(c))
+  const indirect = tracked.competitors.filter(isIndirect)
+  const competitors = [...direct, ...indirect]
+  /** Where the line between the groups goes: only a table with both has one */
+  const lineBefore = direct.length > 0 ? indirect[0] : undefined
   const { labels, lang } = text
   const listed: CompetitorsFile = { version: 1, competitors }
   const summary = summarize(features, listed)
@@ -260,9 +268,15 @@ function render(features: FeaturesFile, { competitors }: CompetitorsFile, text: 
 ${told ? points(competitor, 'theyHave', told.they, theyHave.length) + points(competitor, 'youHave', told.we, weHave.length) : ''}</section>`
   }
   // The ones the report tells first, in its order: a short point refers to an earlier one.
+  // readProse has seen to it that no direct one is told after an indirect one.
   const toldFirst = [
     ...text.competitors.map(told => competitors.find(c => c.id === told.id)!),
     ...competitors.filter(c => !text.competitors.some(told => told.id === c.id))
+  ]
+
+  const indirectPart = indirect.length === 0 ? [] : [
+    `<section class="grp"><div class="wrap"><h2>${say('indirectTitle')}</h2><p>${say('indirectMeans')}</p></div></section>`,
+    ...toldFirst.filter(isIndirect).map(rival)
   ]
 
   // ── every feature ──
@@ -307,28 +321,35 @@ ${told ? points(competitor, 'theyHave', told.they, theyHave.length) + points(com
   const rowHtml = (row: Row): string => {
     const feature = featureOf.get(row.id)!
     const kinds = FILTERS.filter(([, ids]) => ids.has(row.id)).map(([kind]) => ` ${kind}`)
+    const cell = (html: string, css = 'c') => `<span class="${css}">${html}</span>`
     const cells = [
-      tile(oursState(feature), 'us', stateLabel(you, oursState(feature))),
-      ...competitors.map(c => tile(theirState(feature, c), 'them', stateLabel(c.name, theirState(feature, c))))
+      cell(tile(oursState(feature), 'us', stateLabel(you, oursState(feature)))),
+      ...competitors.map(c => cell(tile(theirState(feature, c), 'them', stateLabel(c.name, theirState(feature, c))), c === lineBefore ? 'c g2' : 'c'))
     ]
-    return `<details class="row${kinds.join('')}"><summary><span class="fn"><bdi>${withArrow(row.name)}</bdi></span>${cells.map(c => `<span class="c">${c}</span>`).join('')}</summary><dl>${details(feature)}</dl></details>`
+    return `<details class="row${kinds.join('')}"><summary><span class="fn"><bdi>${withArrow(row.name)}</bdi></span>${cells.join('')}</summary><dl>${details(feature)}</dl></details>`
   }
   const press = (a: Row, b: Row) =>
     Number(gapIds.has(b.id)) - Number(gapIds.has(a.id)) || Number(edgeIds.has(a.id)) - Number(edgeIds.has(b.id)) || b.haveIt.length - a.haveIt.length
+  // The first column holds the feature, the second one our side.
+  const groupHead = (key: LabelKey, before: number, n: number) =>
+    n === 0 ? '' : `<b class="g" style="grid-column:${before + 3}/span ${n}" aria-hidden="true">${say(key)}</b>`
+  const groupHeads =
+    indirect.length === 0 ? '' : groupHead('directGroup', 0, direct.length) + groupHead('indirectGroup', direct.length, indirect.length)
   const areaHtml = (area: Area): string => {
     const numbers = ([['filterGaps', gapIds], ['filterEdges', edgeIds]] as const)
       .map(([key, ids]) => [key, area.rows.filter(r => ids.has(r.id)).length] as const)
       .filter(([, n]) => n > 0)
       .map(([key, n]) => count(key, n))
-    const heads = [`<span class="me" aria-hidden="true">${say('you')}</span>`, ...competitors.map(c => `<span aria-hidden="true">${own(c.name)}</span>`)]
-    return `<section class="area"><div class="hd"><h3>${area.name === null ? say('noArea') : own(area.name)}${numbers.length > 0 ? `<small>${numbers.join(', ')}</small>` : ''}</h3>${heads.join('')}</div>${[...area.rows].sort(press).map(rowHtml).join('')}</section>`
+    const heads = [`<span class="me" aria-hidden="true">${say('you')}</span>`, ...competitors.map(c => `<span${c === lineBefore ? ' class="g2"' : ''} aria-hidden="true">${own(c.name)}</span>`)]
+    return `<section class="area"><div class="hd"><h3>${area.name === null ? say('noArea') : own(area.name)}${numbers.length > 0 ? `<small>${numbers.join(', ')}</small>` : ''}</h3>${groupHeads}${heads.join('')}</div>${[...area.rows].sort(press).map(rowHtml).join('')}</section>`
   }
   const areas = areasOf(rows)
   const columns = competitors.length >= WIDE_FROM || areas.length === 1 ? [areas] : inColumns(areas)
-  const layout = `tabs${columns.length === 1 ? ' one' : ''}${competitors.length >= WIDE_FROM ? ' wide' : ''}`
+  const layout = `tabs${columns.length === 1 ? ' one' : ''}${competitors.length >= WIDE_FROM ? ' wide' : ''}${indirect.length > 0 ? ' two' : ''}`
   const legend = (['have', 'partial', 'missing'] as const)
     .map(state => `<li>${tile(state, 'us')}${tile(state, 'them')}${say(STATE[state].label)}</li>`)
     .concat((['unknown', 'unchecked', 'not-compared'] as const).map(state => `<li>${tile(state, 'them')}${say(STATE[state].label)}</li>`))
+    .concat(lineBefore ? [`<li class="ln"><i aria-hidden="true"></i>${say('afterLine')}</li>`] : [])
   const list = `<section class="wrap list" id="all"><h2>${say('allTitle')}</h2>
 <fieldset class="fl"><legend class="sr">${say('show')}</legend>${filterChoice('all', rows.length, 'filterAll')}${FILTERS.filter(([, ids]) => ids.size > 0)
     .map(([value, ids, key]) => filterChoice(value, ids.size, key))
@@ -380,11 +401,11 @@ ${PAGE_CSS}
 </style></head><body>
 ${top}
 <main>
-${changes()}${toldFirst.map(rival).join('\n')}
+${changes()}${[...toldFirst.filter(c => !isIndirect(c)).map(rival), ...indirectPart].join('\n')}
 ${list}
 ${wontAdd}${advices}
 </main>
-<footer class="wrap"><p><b>${say('next')}:</b> ${say('nextCommit')}</p><p>${say('nextDiscover')}</p></footer>
+<footer class="wrap"><p><b>${say('next')}:</b> ${say('nextCommit')}</p><p>${say(tracked.indirectSearchedAt === undefined ? 'nextDiscoverIndirect' : 'nextDiscover')}</p></footer>
 </body></html>
 `
 }

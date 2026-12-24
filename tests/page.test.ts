@@ -189,6 +189,81 @@ describe('page: parts', () => {
   })
 })
 
+describe('page: direct and indirect competitors', () => {
+  /** everyKind with the named ones indirect, which leaves them where they are on the list */
+  const grouped = (...ids: string[]): State => {
+    const state = everyKind()
+    for (const c of state.competitors.competitors) if (ids.includes(c.id)) c.group = 'indirect'
+    return state
+  }
+  const told = (page: string) => [...page.matchAll(/<section class="wrap rival"><header><div><h2><a[^>]*><bdi>(\w+)/g)].map(m => m[1])
+  const heads = (page: string) => part(page, '<div class="hd">', '</div>')
+
+  it('has no trace of a group without an indirect one', () => {
+    const state = everyKind()
+    state.competitors.competitors[0].group = 'direct'
+    assert.equal(html(prose(), state), html())
+    const body = html().split('</style>')[1]
+    assert.doesNotMatch(body, /class="(grp|g|ln|[^"]* two|[^"]*g2)"/)
+    for (const label of [ENGLISH.indirectTitle, ENGLISH.indirectMeans, ENGLISH.afterLine]) assert.ok(!body.includes(label), label)
+  })
+
+  it('shows the direct ones first everywhere, and the indirect ones under one heading that explains the word', () => {
+    // Sedgepad is first on the list and told first otherwise.
+    const text = prose()
+    text.competitors.reverse()
+    Object.assign(text.competitors[0].points[0], { you: 'Nothing yet', user: 'Copies by hand' })
+    const page = html(text, grouped('sedgepad'))
+    assert.deepEqual(told(page), ['Fernleaf', 'Marshlight', 'Sedgepad'])
+    const band = page.indexOf('<section class="grp">')
+    assert.ok(page.indexOf('>Marshlight</bdi></a></h2>') < band && band < page.indexOf('>Sedgepad</bdi></a></h2>'))
+    assert.equal(page.split('<section class="grp">').length, 2)
+    assert.ok(part(page, '<section class="grp">').includes(`<h2>${ENGLISH.indirectTitle}</h2><p>${ENGLISH.indirectMeans}</p>`))
+    assert.deepEqual([...heads(page).matchAll(/<bdi>(Fernleaf|Marshlight|Sedgepad)</g)].map(m => m[1]), ['Fernleaf', 'Marshlight', 'Sedgepad'])
+  })
+
+  it('draws one line in the table, before the first indirect one, and names both sides', () => {
+    const page = html(prose(), grouped('fernleaf', 'marshlight'))
+    assert.match(heads(page), /<b class="g" style="grid-column:3\/span 1"[^>]*>Direct<\/b><b class="g" style="grid-column:4\/span 2"[^>]*>Indirect<\/b>/)
+    assert.match(heads(page), /<span class="g2" aria-hidden="true"><bdi>Fernleaf/)
+    for (const row of page.split('<details class="row').slice(1)) {
+      const cells = [...row.split('</summary>')[0].matchAll(/<span class="(c|c g2)">/g)].map(m => m[1])
+      assert.deepEqual(cells, ['c', 'c', 'c g2', 'c'])
+    }
+    assert.ok(part(page, '<ul class="lg">', '</ul>').includes(`</i>${ENGLISH.afterLine}</li>`))
+  })
+
+  it('explains the line either by the words above it or in the legend, never by both', () => {
+    assert.match(PAGE_CSS, /\.g\{display:none\}[\s\S]*@media print,\(min-width:601px\)\{[^@]*\.g\{display:block;[^@]*\.lg \.ln\{display:none\}\}/)
+    // Paper turns the names of a wide table upright, as a phone does.
+    assert.match(PAGE_CSS.slice(PAGE_CSS.lastIndexOf('@media print{')), /\.wide \.g\{display:none\}.*\.lg:has\(\+\.wide\) \.ln\{display:flex\}/)
+  })
+
+  it('needs no line when every one is indirect', () => {
+    const page = html(prose(), grouped('sedgepad', 'fernleaf', 'marshlight')).split('</style>')[1]
+    assert.doesNotMatch(page, /g2"|class="ln"/)
+    assert.match(heads(page), /<b class="g" style="grid-column:3\/span 3"[^>]*>Indirect<\/b>/)
+    assert.doesNotMatch(heads(page), />Direct</)
+  })
+
+  it('shows the same numbers whatever the groups are', () => {
+    const numbers = (page: string) => [...part(page, '<div class="sheets">', '</header>').matchAll(/<span class="n">(\d+)/g), ...part(page, '<fieldset class="fl"', '</fieldset>').matchAll(/<b>(\d+)/g)].map(m => m[1])
+    assert.deepEqual(numbers(html(prose(), grouped('fernleaf'))), numbers(html()))
+  })
+
+  it('refuses a direct one told after an indirect one, because a short point may refer to it', () => {
+    assert.match(refusal(prose(), grouped('sedgepad')), /competitors\[1\] competitor "fernleaf" is direct and stands after an indirect one: put the direct ones first/)
+  })
+
+  it('says that nobody has looked for indirect ones, until somebody has', () => {
+    const next = (page: string) => part(page, '<footer', '</footer>')
+    const looked = everyKind()
+    looked.competitors.indirectSearchedAt = TODAY
+    assert.match(next(html()), /which nobody has looked for here: <code>\/lidar discover<\/code>/)
+    assert.match(next(html(prose(), looked)), /you do not track yet: <code>\/lidar discover<\/code>/)
+  })
+})
+
 describe('page: hostile text', () => {
   const HOSTILE = `</style><script>alert("1")</script><img src=x onerror='x'>&amp;`
 

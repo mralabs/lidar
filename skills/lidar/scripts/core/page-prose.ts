@@ -221,6 +221,7 @@ export function readProse(
 
   const told = new Set<string>()
   const toldCompetitors = new Set<string>()
+  let indirectAbove = false
   const proseCompetitors = list('', root, 'competitors').flatMap(([at, entry]): ProseCompetitor[] => {
     onlyFields(at, entry, ['id', 'line', 'points'])
     const id = required(at, entry, 'id')
@@ -228,6 +229,12 @@ export function readProse(
     const points = list(at, entry, 'points')
     if (!knownCompetitor(at, id)) return []
     once(at, toldCompetitors, id, `competitor ${JSON.stringify(id)}`)
+    // The page shows the direct ones first, and a short point refers to a full one above it.
+    const isIndirect = competitors.competitors.find(c => c.id === id)!.group === 'indirect'
+    if (indirectAbove && !isIndirect) {
+      problems.push(`${at}competitor ${JSON.stringify(id)} is direct and stands after an indirect one: put the direct ones first`)
+    }
+    indirectAbove ||= isIndirect
     const both = versus(features, competitors, id)
     const out: ProseCompetitor = { id, line, they: [], we: [] }
     const here = new Set<string>()
