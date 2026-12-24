@@ -9,7 +9,7 @@ export const PAGE_CSS = `
 --us-t:#dfe5ff;--them-t:#ffdfcf;--us-l:#2743dc;--them-l:#d9541a;--q:#e2e4ee;--on-q:#3b3e5c;
 --display:"Avenir Next Condensed",Bahnschrift,"Roboto Condensed","Nimbus Sans Narrow","Arial Narrow",sans-serif;
 --text:system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--pad:clamp(18px,4.5vw,64px);--r:5px}
-@media (prefers-color-scheme:dark){:root{--bg:#15163a;--ink:#eef0ff;--soft:#b3b7dc;--line:#353866;--sheet:#1d1f49;
+@media screen and (prefers-color-scheme:dark){:root{--bg:#15163a;--ink:#eef0ff;--soft:#b3b7dc;--line:#353866;--sheet:#1d1f49;
 --us:#3f5af0;--us-t:#26327e;--them-t:#5c2f22;--us-l:#8c9dff;--them-l:#ff9a66;--mix:#8b3a9b;--q:#363961;--on-q:#e3e5fb}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--text);overflow-wrap:break-word;overflow-x:clip}
@@ -131,17 +131,47 @@ main+footer{padding-block:32px 48px}footer p+p{margin-top:4px}
 [dir=rtl] :is(h1,h2){line-height:1.3;letter-spacing:0}
 [dir=rtl] :is(.s1,.c1,.b1){animation-name:r}[dir=rtl] :is(.s2,.c2,.b3){animation-name:l}
 
-@media (max-width:1100px){.tabs{grid-template-columns:minmax(0,1fr)}.ch{grid-template-columns:repeat(2,minmax(0,1fr))}.b1 .n{font-size:132px}.gs ul{columns:1}}
-@media (max-width:860px){
+/* paper always takes these two: WebKit answers a width query there with the width of the window */
+@media print,(max-width:1100px){.tabs{grid-template-columns:minmax(0,1fr)}.ch{grid-template-columns:repeat(2,minmax(0,1fr))}.b1 .n{font-size:132px}.gs ul{columns:1}}
+@media print,(max-width:860px){
 .rival header,.no{grid-template-columns:minmax(0,1fr)}
 .pt{grid-template-columns:repeat(2,minmax(0,1fr))}.what{grid-column:1/-1;padding:10px 0 0}
 .yes>li{grid-template-columns:64px minmax(0,1fr)}.yes .n{font-size:72px}.yes>li>:last-child{grid-column:2}
 .sheets{grid-template-columns:26px minmax(0,1fr) 26px;grid-template-rows:repeat(6,auto)}
 .s1{grid-area:1/1/4/3}.s2{grid-area:3/2/6/4}.s3{grid-area:3/2/4/3}
 .c1{grid-area:1/1/2/3}.b1{grid-area:2/1/3/3;padding-inline-end:18px}.b2{grid-area:3/2/4/3;padding:26px 18px}.b3{grid-area:4/2/5/4;padding:26px 18px}.c2{grid-area:5/2/6/4;padding-inline:18px;text-align:start}.b4{grid-area:6/1/7/4;padding-inline:var(--pad)}}
-@media (max-width:600px){body{font-size:17px}.lead p{font-size:18px}.ch{grid-template-columns:minmax(0,1fr)}
+@media screen and (max-width:600px){body{font-size:17px}.lead p{font-size:18px}.ch{grid-template-columns:minmax(0,1fr)}
 .b1 .n{font-size:120px}.b1 h2{font-size:25px;gap:16px}.gs>div{grid-template-columns:minmax(0,1fr)}.gs ul{columns:1}.tabs{--cw:34px}.hd span{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;font-size:13px;line-height:1.1;text-align:start}
 .side{padding:12px 12px 14px}.tug .t{width:12px;height:22px}.tug b{font-size:36px}.tug{gap:10px 16px}
 .wide .area{min-width:calc(var(--k)*var(--cw))}.wide .hd,.wide .row summary{grid-template-columns:repeat(var(--k),minmax(var(--cw),1fr))}
 .wide .hd h3,.wide .fn{grid-column:1/-1}.wide .hd h3{padding-bottom:10px}.wide .fn{padding-bottom:0}.wide .row summary{padding-bottom:9px}}
+
+/* paper: no size from the window (vw), the colours that carry meaning even without "print backgrounds",
+and plain blocks where a page may end, because WebKit cuts through the lines of a grid */
+@media print{
+:root{color-scheme:light;--bg:#fff;--pad:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* where every movement ends: WebKit goes on with one on paper, and only !important wins over it */
+.c1,.c2,.b1,.b2,.b3,.t{transform:none!important;opacity:1!important}.ba2 .t{background-size:auto!important}
+.ba2 .have{background-color:var(--c)!important;border-color:var(--c)!important}.ba2 .unk{background-color:var(--q)!important}
+.ba2 .todo{border-color:var(--soft)!important}.ba2 .out{background-color:var(--soft)!important}
+h1{font-size:64px}h2{font-size:42px;line-height:1.15}h1,h2,h3,h4,.cap,.hd{break-after:avoid}p,li{orphans:2;widows:2}
+/* WebKit passes over break-after, so a heading asks for the room of what follows it (Firefox takes neither) */
+.wrap>h2,.rival h3{break-inside:avoid}.wrap>h2::after,.rival h3::after{content:"";display:block;height:140px;margin-block-end:-140px}
+main>*{margin-block-start:56px}
+/* a first margin that collapses out of its parent makes WebKit miscount where the page ends, and cut there */
+main,.tabs>div{display:flow-root}
+.lead,.sheets,.ch,.no,.yes,.tabs,.gs>div{display:block}
+.lead{padding-block:0 32px}.lead>*+*{margin-top:16px}
+.s1,.s2,.s3{display:none}
+.c1,.b1{background:var(--them);margin-inline-end:26px;padding-inline:var(--pad)}
+.b2{border:solid;border-width:0 26px;border-inline-start-color:var(--them);border-inline-end-color:var(--us);background:var(--mix)}
+.b3,.c2{background:var(--us);margin-inline-start:26px;padding-inline:var(--pad)}
+.gs ul{margin-top:4px}
+.ch>li+li,.no>li+li,.yes>li+li{margin-top:32px}
+.b2,.b3,.b4,.b li,.ch>li,.no>li,.yes>li,.pt,.rival header,.hd,.row,.fl,.lg{break-inside:avoid}
+.do{padding-block:40px}
+.wide{overflow:visible}.wide .area{min-width:0}
+.wide .hd,.wide .row summary{grid-template-columns:repeat(var(--k),minmax(0,1fr))}
+.wide .hd h3,.wide .fn{grid-column:1/-1}.wide .hd h3{padding-bottom:10px}.wide .fn{padding-bottom:0}.wide .row summary{padding-bottom:9px}
+.wide .hd span{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;line-height:1.1;text-align:start}}
 `.trim()

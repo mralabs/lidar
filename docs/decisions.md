@@ -670,6 +670,15 @@ looked different.
 - **No script, so the filter is CSS.** A page that is passed around should not run
   anything, and hostile text that got through the escaping would not run either.
   The price is that there is no search box.
+- **Paper has one look, whatever the window is.** WebKit, Safari's engine, answers
+  a width query on paper with the width of the window, so a page printed from a
+  wide window broke its words into single letters. Print therefore takes the
+  narrow layout by name, is always light, and keeps the colours of the marks when
+  "print backgrounds" is off, because a filled and an empty square differ in
+  nothing else. WebKit also goes on with the movements on paper and cuts through
+  the rows of a grid at the end of a page: hence the `!important` resting values
+  and the plain blocks. Seen in PDFs from WebKit, Chrome and Firefox
+  (2026-12-24). Firefox can still leave a heading alone at the end of a page.
 - **No referrer.** A followed link would tell a competitor the address of a
   published page.
 - **The labels are translated by the agent.** A list of languages in the CLI would

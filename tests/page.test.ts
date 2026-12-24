@@ -419,6 +419,34 @@ describe('page: the mark where the page changes its size or its ground', () => {
   })
 })
 
+describe('page: on paper', () => {
+  const paper = PAGE_CSS.slice(PAGE_CSS.lastIndexOf('@media print{'))
+
+  it('takes one layout and one set of colours, whatever the window and the system are', () => {
+    // WebKit answers a width query on paper with the width of the window, so none may stand alone
+    const widths = [...PAGE_CSS.matchAll(/@media ([^{]*max-width[^{]*)\{/g)].map(m => m[1])
+    assert.deepEqual(widths, ['print,(max-width:1100px)', 'print,(max-width:860px)', 'screen and (max-width:600px)'])
+    const dark = [...PAGE_CSS.matchAll(/@media ([^{]*prefers-color-scheme[^{]*)\{/g)].map(m => m[1])
+    assert.deepEqual(dark, ['screen and (prefers-color-scheme:dark)'])
+    assert.doesNotMatch(paper, /\dvw/)
+  })
+
+  it('keeps the colours of the marks when backgrounds are left out', () => {
+    assert.match(paper, /:root\{[^}]*-webkit-print-color-adjust:exact;print-color-adjust:exact\}/)
+  })
+
+  it('holds everything that moves on screen at the place where it ends', () => {
+    assert.ok(paper.includes('.c1,.c2,.b1,.b2,.b3,.t{transform:none!important;opacity:1!important}'))
+    for (const state of ['have', 'unk', 'todo', 'out']) assert.match(paper, new RegExp(`\\.ba2 \\.${state}\\{[^}]*!important`), state)
+  })
+
+  it('lets a page end between blocks and rows, not through them', () => {
+    assert.ok(paper.includes('main,.tabs>div{display:flow-root}'))
+    assert.ok(paper.includes('.lead,.sheets,.ch,.no,.yes,.tabs,.gs>div{display:block}'))
+    assert.match(paper, /[^{}]*\.row,[^{}]*\{break-inside:avoid\}/)
+  })
+})
+
 describe('page: prose that is refused', () => {
   it('names every problem in one message', () => {
     const text = prose()
