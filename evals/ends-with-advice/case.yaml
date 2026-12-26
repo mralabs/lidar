@@ -189,3 +189,19 @@ graders:
     pattern: '\b[Ii]ndirect\b|\bother kinds? of product|\bnobody has looked\b'
     match: not_contains
     weight: 2
+
+  # Said once, between the heading and the first item.
+  - type: regex
+    name: says-what-a-comparison-cannot-show
+    target: last_message
+    pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b[^\n]*(?:(?!\n(?:#|---|\d+[.)] ))[\s\S])*\b(?:no|none of (?:the|your|these)|not? (?:a |one )?(?:single )?) ?competitors?\b'
+    match: contains
+    weight: 2
+
+  # The document in SKILL.md's example is not one of this repo.
+  - type: regex
+    name: names-no-document-of-the-example
+    target: last_message
+    pattern: 'principles\.md'
+    match: not_contains
+    weight: 2

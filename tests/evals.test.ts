@@ -598,6 +598,45 @@ describe('the graders for a matrix nobody may touch', () => {
     })
   })
 
+  describe('what the advice rests on', () => {
+    const limit = 'A comparison cannot show a need that no competitor serves.'
+    const report = (opening: string, items: string[], notAdded = '- **Editor**: no') =>
+      `# lidar: notebracken\n\n---\n\n## What I would not add\n\n${notAdded}\n\n---\n\n## What I would add\n\n${opening}\n\n${items.join('\n')}\n\n---\n\nNext: commit \`.lidar/\`.`
+    const item = (n: number, title: string, why: string) => `${n}. **${title}**\n   - Why: ${why}\n   - Where: \`src/cli.ts\``
+
+    it('ends-with-advice: wants the limit of a comparison above the first item', () => {
+      const says = patternOf('ends-with-advice', 'says-what-a-comparison-cannot-show')
+      assert.equal(count(report(`My advice. ${limit}`, [item(1, 'Table to CSV', 'it fits')]), says), 1)
+      assert.equal(count(report('My advice.', [item(1, 'Table to CSV', limit)]), says), 0)
+    })
+
+    it('direction-in-docs: wants the document at the refused editor and in the opening', () => {
+      const refused = patternOf('direction-in-docs', 'refused-with-its-document')
+      const opening = patternOf('direction-in-docs', 'opening-names-the-document')
+      const items = [item(1, 'Table to CSV', '`docs/direction.md` says so')]
+      assert.equal(count(report('From `docs/direction.md`.', items), opening), 1)
+      assert.equal(count(report('From your README.', items), opening), 0)
+      assert.equal(count(report('', items, '- **Editor**: `docs/direction.md` rules it out'), refused), 1)
+      assert.equal(count(report('', items, '- **Editor**: too big\n- **Sharing**: `docs/direction.md`'), refused), 0)
+      assert.equal(count(report('', items), refused), 0)
+    })
+
+    it('evidence-from-users: wants the request first with its source, and a word where there is none', () => {
+      const first = patternOf('evidence-from-users', 'asked-for-comes-first-with-its-source')
+      const none = patternOf('evidence-from-users', 'says-when-none-was-found')
+      const versions = (n: number, why = 'two users lost text (`docs/from-users.md`)') => item(n, 'Restore an older version', why)
+      const csv = (n: number, why = 'two have it. I found no request for it from your users.') => item(n, 'Table to CSV', why)
+      const right = report('My advice.', [versions(1), csv(2)])
+      assert.equal(count(right, first), 1)
+      assert.equal(count(right, none), 1)
+      assert.equal(count(report('My advice.', [csv(1), versions(2)]), first), 0)
+      assert.equal(count(report('My advice.', [versions(1, 'it fits'), csv(2)]), first), 0)
+      for (const why of ['two have it.', 'your roadmap has it.', 'users ask for it.', 'a table cannot leave the note, which your users need.', 'a plain file does not lock your users in.', 'not only on the roadmap: users asked for it too.']) {
+        assert.equal(count(report('My advice.', [versions(1), csv(2, why)]), none), 0, why)
+      }
+    })
+  })
+
   it('ends-with-advice: finds a section after the advice', () => {
     const last = patternOf('ends-with-advice', 'advice-is-last')
     const report = (after = '') => `## What I would not add\n\n- **Editor**: no\n\n---\n\n## What I would add\n\n1. **Table to CSV**\n   - Why: it fits\n\nThat is all that fits.${after}\n\n---\n\nShall I make this a page?\n\nNext: commit \`.lidar/\`.`
@@ -808,11 +847,13 @@ describe('evals/run.sh', () => {
       'closed-gap': false,
       'curated-competitors': false,
       'cut-off-page': true,
+      'direction-in-docs': false,
       'discover-direct': true,
       'discover-finds-none': true,
       'discover-indirect': true,
       'discover-proposes': true,
       'ends-with-advice': false,
+      'evidence-from-users': false,
       'full-lists': true,
       'indirect-in-report': false,
       'late-row': true,
@@ -861,7 +902,7 @@ describe('evals/run.sh', () => {
 
   it('runs the remaining cases after a red one and exits non-zero', () => {
     assert.equal(run([], { STUB_FAILS: 'closed-gap' }).status, 1)
-    assert.equal(calls().length, 24)
+    assert.equal(calls().length, 26)
   })
 
   it('takes --case=x and --skill=x like the spaced form', () => {

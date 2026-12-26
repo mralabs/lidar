@@ -770,6 +770,28 @@ The matrix held the facts for concrete ones; the report did not use them.
   three on such a repo told a crashing command as an advantage. The page's number of
   features "where you are ahead" does count it: the matrix cannot tell a broken
   feature from an unfinished one, and a fifth status for that was not worth its cost.
+- **Fit is judged by the project's stated direction, wherever it is written
+  (2026-12-25).** A run on a desktop app rested its advice on the README alone, a
+  short public pitch, because the fixed opening sentence and the example said "your
+  README". The agent now also reads the agent rule files and the documents they name
+  for the direction, and the opening names what was read. Not all of `docs/`: that
+  costs tokens and brings in old plans. The page has a fixed sentence without the
+  names; so each reason names its document.
+- **Each item says whether this project's own users need it (2026-12-25).** "Your
+  user" is the agent's own inference and reads like a fact. So the last sentence of a
+  Why gives a request or a reported problem with its source, or says that none was
+  found. It is part of the Why, so the page needs no new field. A roadmap or a task
+  shows what the owner plans, not what a user needs: all five items of that run had a
+  card on the board. Items with evidence come first.
+  Issues that could not be read are told in the opening: without that, "I found no
+  request" would hide that nobody looked there. And a missing request is no reason to
+  refuse a gap: two of three reports first used it as one.
+  Rejected: calling an item without evidence an observation and not advice. A project
+  before its release has few users to ask, so the section would be empty there, and
+  "I found none" does not show that there is no need.
+- **The opening says that a comparison cannot show a need no competitor serves
+  (2026-12-25).** One sentence, there and on the page, so that nobody takes the gaps
+  for the full list of what to build.
 - **Research of an untracked product ends without advice.** It is a light look
   at a product nobody has approved, and it reads only part of the matrix.
 
@@ -1225,6 +1247,28 @@ that asks for the claim, and the agent rarely makes it by itself.
 `groups-apart` and `indirect-one-says-its-job` first failed a right proposal, one run of
 three: the group names stood in bold and not as headings, and a judge missed the job in
 "covers the finding part of the job". A bold line counts now, and the job is a pattern.
+
+What the advice rests on (2026-12-25): two new cases and two graders in
+`ends-with-advice`. Each case scored 1.00 in three runs, and `page-on-request` in one.
+Three runs each for the broken copies; "the old text" is SKILL.md from before the change:
+
+| Broken in the copy | Case | Failed grader | Runs red | Total |
+| --- | --- | --- | --- | --- |
+| the old text | `direction-in-docs` | `opening-names-the-document` | 3 of 3 | 0.67 |
+| the old text | `evidence-from-users` | `says-when-none-was-found` | 3 of 3 | 0.50 |
+| the old text | `ends-with-advice` | `says-what-a-comparison-cannot-show` | 3 of 3 | 0.94 |
+| only the README counts, and no other document is named | `direction-in-docs` | `refused-with-its-document`, `opening-names-the-document` | 3 of 3 | 0.33 |
+| most competitors first, no word on users | `evidence-from-users` | both | 3 of 3 | 0.00 |
+| the opening names the example's document | `ends-with-advice` | `names-no-document-of-the-example` | 1 of 3 | 0.98 |
+
+In these small repos the old text already found the direction document and put the
+request first. A copy that said only "what this project is for stands in its README
+alone, read no other document" stayed green in three of three: the agent read and named
+the direction document all the same. So `direction-in-docs` guards the naming, and
+hardly the reading. A headless run on a large repo did find the direction through its
+rule files, and named it (2026-12-25). `fits-the-project` in
+`direction-in-docs` never went red: even told that only the README counts, the agent
+did not advise the editor.
 
 **A judge criterion says what is allowed, not only what fails.** The judge
 of `curated-competitors` failed correct proposals because the criterion

@@ -168,7 +168,8 @@ re-read when the last look is older than 30 days, or when you ask.
 - Visiting the web from its own scripts. The CLI only records and checks
   what the agent found.
 - Deciding what you build. It recommends, from the comparison and your own
-  docs; you decide. It does not know what your users ask for.
+  docs; you decide. It knows what your users ask for only from what
+  your repo and its issues say.
 
 ## State
 

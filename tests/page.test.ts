@@ -160,6 +160,13 @@ describe('page: parts', () => {
     assert.doesNotMatch(items[2], /href|class="who"/)
   })
 
+  it('says above the advice what it rests on and what a comparison cannot show', () => {
+    const opening = part(html(), '<p class="open">', '</p>')
+    assert.match(opening, /own documents/)
+    assert.match(opening, /a need that no competitor serves/)
+    assert.doesNotMatch(opening, /README/)
+  })
+
   it('puts features without an area last, and two spellings of an area together', () => {
     const state = everyKind()
     state.features.features[1].area = 'SEARCH'

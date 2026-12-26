@@ -10,7 +10,7 @@ changelogs; lidar compares feature surfaces.
 been run by an agent on this repo and once on an outside project, a real
 product (`docs/decisions.md`, "The first real run" and "The first outside
 run"); the second run there, which decides whether the kept state is worth
-having, is still to come. Twenty-four eval cases guard its rules; each has been
+having, is still to come. Twenty-six eval cases guard its rules; each has been
 seen to pass, and to fail with its rule broken. 0.1.0 was
 released on 2026-12-22, 0.2.0, 0.2.1 and 0.2.2 on 2026-12-23, and 0.3.0,
 0.4.0 and 0.4.1 on 2026-12-24; the release steps are in `docs/specs/06-release.md`. What comes
@@ -153,6 +153,12 @@ What they do not prove:
   agent refused them with the rule, without it and with it turned around. The
   case shows that the user hears of the attempt with its link, and would go red
   with a model that obeys (`docs/decisions.md`).
+- **A request in an issue tracker.** `evidence-from-users` keeps its requests in a
+  file of the repo; the eval sandbox has no tracker. After a change to the rule on
+  this project's own users in "4. Report", run lidar headless in a repo with issues
+  and read that each request named has its source and no person's or customer's name,
+  and that an opening without the issues says so when they could not be read. Orders
+  to an agent inside an issue have no case either: both cases for that use a page.
 - **Reading by subagents.** The site cases remove `Agent`, so what
   SKILL.md tells a reader to hand back has no case.
 

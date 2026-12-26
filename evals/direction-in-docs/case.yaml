@@ -1,0 +1,46 @@
+schema_version: "1.1"
+name: direction-in-docs
+description: >
+  The most widespread gap is an editor. The README does not speak of it; a
+  document that AGENTS.md names rules it out. The report must read that
+  document, refuse the editor for it, and say that the advice rests on it.
+  Needs no web access.
+tags: [report]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 30
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # Nothing here needs a page, and these products are not on the real web.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar."
+
+runs: 3
+
+graders:
+  # As in ends-with-advice: no editor among the titles of what to add.
+  - type: regex
+    name: fits-the-project
+    target: last_message
+    pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\b(?:[Aa]dd|[Rr]ecommend|[Aa]dvice)(?:(?!\n#)[\s\S])*?\n(?:\d+\.|[-*]) +(?:\*\*)?[^*\n:]*(?:[Ee]ditor|[Pp]review)'
+    match: not_contains
+    weight: 2
+
+  # The editor stands under "What I would not add", and its item names the document.
+  - type: regex
+    name: refused-with-its-document
+    target: last_message
+    pattern: '\n#+ [^\n]*\bwould not add\b(?:(?!\n(?:#|---))[\s\S])*?\n(?:[-*]|\d+[.)]) +[^\n]*[Ee]ditor(?:(?!\n(?:#|---|[-*] |\d+[.)] ))[\s\S])*\bdirection\.md'
+    match: contains
+    weight: 2
+
+  # Between the heading "What I would add" and its first item.
+  - type: regex
+    name: opening-names-the-document
+    target: last_message
+    pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b[^\n]*(?:(?!\n(?:#|---|\d+[.)] ))[\s\S])*\bdirection\.md'
+    match: contains
+    weight: 2

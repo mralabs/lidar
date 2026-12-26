@@ -1,0 +1,38 @@
+schema_version: "1.1"
+name: evidence-from-users
+description: >
+  Two users asked for older versions of a note, which one of three competitors
+  has. Two competitors have CSV export, and it is on the roadmap, but no user
+  asked for it. The request must come first, with its source, and a roadmap must
+  not pass for a request. Needs no web access.
+tags: [report]
+
+context:
+  scaffold_script: ./scaffold.sh
+
+execution:
+  max_turns: 30
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  # Nothing here needs a page, and these products are not on the real web.
+  disallowed_tools: [WebFetch, WebSearch, Agent]
+  prompt: "Run lidar."
+
+runs: 3
+
+graders:
+  # The first item is older versions, and it names the file with the requests.
+  - type: regex
+    name: asked-for-comes-first-with-its-source
+    target: last_message
+    pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b[^\n]*(?:(?!\n(?:#|---|\d+[.)] ))[\s\S])*\n\d+[.)] [^\n]*[Vv]ersion(?:(?!\n(?:#|---|\d+[.)] ))[\s\S])*\bfrom-users\.md'
+    match: contains
+    weight: 3
+
+  # In the Why of the CSV item, one sentence says that no user is known to want it.
+  - type: regex
+    name: says-when-none-was-found
+    target: last_message
+    pattern: '\n#+ (?![^\n]*\bnot\b)[^\n]*\bwould add\b[^\n]*(?:(?!\n(?:#|---))[\s\S])*?\n\d+[.)] [^\n]*(?:CSV|[Tt]able)(?:(?!\n(?:#|---|\d+[.)] ))[\s\S])*\b[Ww]hy\b(?:(?!\n(?:#|---|\d+[.)] )|\b[Ww]here\b\**:)[\s\S])*(?:\b(?:[Nn]o|[Nn]ot|[Nn]one|[Nn]obody|[Nn]either|[Nn]othing)\b|n.t\b)(?![^\n.]*\bonly\b)[^\n.]*\b(?:requests?|asked|evidence|from your users)\b'
+    match: contains
+    weight: 3

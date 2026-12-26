@@ -90,7 +90,7 @@ export const ENGLISH = {
 
   wontAddTitle: 'What I would not add',
   addTitle: 'What I would add',
-  adviceBasis: 'My advice, from the comparison above and your README. The first one first. I did not estimate effort.',
+  adviceBasis: 'My advice, from the comparison above and this project\'s own documents. The first one first. A comparison cannot show a need that no competitor serves. I did not estimate effort.',
   they: 'They',
   why: 'Why',
   where: 'Where',
